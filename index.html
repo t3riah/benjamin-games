@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>No 13th Floor Games</title>
-<meta name="description" content="Three small games. Pick one and play.">
+<meta name="description" content="Four small games. Pick one and play.">
 <style>
   :root {
     --void: #020205;
@@ -125,6 +125,8 @@
   .card.gumdrops .play { color: #fff; }
   .card.buttons { --accent: var(--green); }
   .card.buttons .play { color: #fff; }
+  .card.rps { --accent: var(--violet); }
+  .card.rps .play { color: #fff; }
   footer {
     text-align: center;
     margin-top: 28px;
@@ -138,7 +140,7 @@
 <div class="wrap">
   <header>
     <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Three small games. Each one is a hands-on way to feel an idea: resonance, pattern, light.</p>
+    <p>Four small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
   </header>
 
   <main class="games">
@@ -161,6 +163,13 @@
       <p class="desc">A Lights Out puzzle. Light the constellation, one tile at a time.</p>
       <p class="how"><strong>How to play:</strong> Turn every tile off. Fewer moves is better.</p>
       <a class="play" href="buttons.html">Play Buttons &rarr;</a>
+    </section>
+
+    <section class="card rps" aria-labelledby="rps-title">
+      <h2 id="rps-title">Rock, Paper, Scissors <span class="dot">&bull;</span></h2>
+      <p class="desc">First to 5 wins the match. Rock smashes scissors, scissors cut paper, and paper covers rock, each with its own animation.</p>
+      <p class="how"><strong>How to play:</strong> Tap Rock, Paper, or Scissors, or press 1, 2, 3 or R, P, S.</p>
+      <a class="play" href="rock-paper-scissors.html">Play Rock, Paper, Scissors &rarr;</a>
     </section>
   </main>
 
