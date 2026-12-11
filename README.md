@@ -17,7 +17,10 @@ resonance, pattern, light, chance.
 - **Rock, Paper, Scissors** (`rock-paper-scissors.html`): first to 5 wins
   the match. Rock smashes scissors, scissors cut paper, paper covers
   rock, each with its own animation. Tap or press 1, 2, 3 or R, P, S.
-  Scores are session-only. Restored to the hub Dec 10, 2026.
+  Play vs the computer, or switch to 2 Players and pass the phone back
+  and forth, Player 1's pick stays hidden until the reveal. Scores are
+  session-only. Restored to the hub Dec 10, 2026, two-player mode added
+  the same night.
 
 Four games from the earlier hub (Benjamin's Battleship, Monroe's
 Arrows, The Quantum Conduit, Fluid Matrix) were retired from the hub on

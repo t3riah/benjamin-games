@@ -437,6 +437,48 @@
       }
       .again-btn:hover { background: #ffd968; }
 
+      /* ---------- mode toggle ---------- */
+      .mode-toggle {
+        display: flex;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 14px;
+      }
+      .mode-btn {
+        appearance: none; border: 0; cursor: pointer; flex: 1;
+        background: transparent; color: var(--ink-soft);
+        font: 700 14px "IBM Plex Sans", sans-serif;
+        padding: 9px 12px; border-radius: 999px;
+      }
+      .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+      .mode-btn:disabled { opacity: 0.55; cursor: default; }
+      .mode-btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+      /* handoff overlay (2-player pass-and-play) */
+      .handoff {
+        position: absolute; inset: 0; z-index: 11;
+        background: rgba(10, 10, 14, 0.94);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+        padding: 20px;
+      }
+      .handoff.show { display: flex; }
+      .handoff .big {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: clamp(26px, 6.5vw, 40px);
+        color: #fff;
+        line-height: 1.1;
+      }
+      .handoff .small { color: rgba(244,242,234,0.75); font-size: 15px; max-width: 340px; }
+
       /* ---------- choices ---------- */
       .prompt {
         text-align: center;
@@ -552,9 +594,14 @@
         </div>
       </div>
 
+      <div class="mode-toggle" role="group" aria-label="Game mode">
+        <button class="mode-btn active" type="button" data-mode="cpu" aria-pressed="true">vs Computer</button>
+        <button class="mode-btn" type="button" data-mode="2p" aria-pressed="false">2 Players</button>
+      </div>
+
       <section class="scoreboard" aria-label="Scoreboard">
         <div class="score-card you">
-          <div class="score-label">You</div>
+          <div class="score-label" id="scoreLabelYou">You</div>
           <div class="score-num" id="scoreYou">0</div>
           <div class="pips" id="pipsYou" aria-label="Wins needed: first to 5"></div>
         </div>
@@ -564,7 +611,7 @@
           <div class="streak" id="streakLabel"></div>
         </div>
         <div class="score-card cpu">
-          <div class="score-label">Computer</div>
+          <div class="score-label" id="scoreLabelCpu">Computer</div>
           <div class="score-num" id="scoreCpu">0</div>
           <div class="pips" id="pipsCpu"></div>
         </div>
@@ -575,7 +622,7 @@
         <div class="particles" id="particles"></div>
         <div class="fighters">
           <div class="fighter" id="fighterYou">
-            <div class="fighter-tag">You</div>
+            <div class="fighter-tag" id="tagYou">You</div>
             <div class="fighter-stage">
               <div class="fighter-art" id="artYou"></div>
             </div>
@@ -584,7 +631,7 @@
           </div>
           <div class="vs-badge" id="vsBadge">VS</div>
           <div class="fighter" id="fighterCpu">
-            <div class="fighter-tag">Computer</div>
+            <div class="fighter-tag" id="tagCpu">Computer</div>
             <div class="fighter-stage">
               <div class="fighter-art" id="artCpu"></div>
             </div>
@@ -600,6 +647,11 @@
           <div class="big" id="matchTitle">You win the match!</div>
           <div class="small" id="matchSub"></div>
           <button class="again-btn" id="againBtn" type="button">Play again</button>
+        </div>
+        <div class="handoff" id="handoff">
+          <div class="big">Pass the phone to Player 2</div>
+          <div class="small">Player 1's pick is locked in and hidden. No peeking!</div>
+          <button class="again-btn" id="handoffBtn" type="button">I'm Player 2 — ready</button>
         </div>
       </section>
 
@@ -714,9 +766,10 @@
         var MATCH_TARGET = 5;
         var state = {
           you: 0, cpu: 0, draws: 0, round: 0,
-          streak: 0, bestStreak: 0,
+          streak: 0, streakSide: 0, bestStreak: 0, bestStreakSide: 1,
           busy: false, matchOver: false,
-          sound: true
+          sound: true,
+          mode: "cpu", turn: 1, p1Pick: null, handoffOpen: false
         };
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -732,8 +785,12 @@
             pipsYou = $("pipsYou"), pipsCpu = $("pipsCpu"),
             historyRow = $("historyRow"),
             matchBanner = $("matchBanner"), matchTitle = $("matchTitle"), matchSub = $("matchSub"),
-            promptText = $("promptText"), vsBadge = $("vsBadge");
+            promptText = $("promptText"), vsBadge = $("vsBadge"),
+            scoreLabelYou = $("scoreLabelYou"), scoreLabelCpu = $("scoreLabelCpu"),
+            tagYou = $("tagYou"), tagCpu = $("tagCpu"),
+            handoff = $("handoff");
         var choiceBtns = Array.prototype.slice.call(document.querySelectorAll(".choice-btn"));
+        var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".mode-btn"));
 
         function buildPips() {
           var i, h = "";
@@ -745,7 +802,13 @@
           scoreCpu.textContent = state.cpu;
           drawsLabel.textContent = state.draws + (state.draws === 1 ? " draw" : " draws");
           roundLabel.textContent = "Round " + (state.round + 1);
-          streakLabel.textContent = state.streak >= 2 ? state.streak + " wins in a row" : "";
+          if (state.streak >= 2 && (state.mode === "2p" || state.streakSide === 1)) {
+            streakLabel.textContent = state.mode === "2p"
+              ? "Player " + state.streakSide + " · " + state.streak + " wins in a row"
+              : state.streak + " wins in a row";
+          } else {
+            streakLabel.textContent = "";
+          }
           Array.prototype.forEach.call(pipsYou.children, function (p, i) {
             p.className = "pip" + (i < state.you ? " on-you" : "");
           });
@@ -878,29 +941,86 @@
         function setChoicesEnabled(on) {
           choiceBtns.forEach(function (b) { b.disabled = !on; });
         }
-        function addHistory(youPick, result) {
+        function addHistory(iconPick, cls, label) {
           var empty = historyRow.querySelector(".history-empty");
           if (empty) empty.remove();
           var chip = document.createElement("span");
-          chip.className = "chip " + (result === "win" ? "w" : result === "lose" ? "l" : "t");
-          chip.innerHTML = '<span class="mini">' + artFor(youPick) + "</span>" +
-            (result === "win" ? "Won" : result === "lose" ? "Lost" : "Tied");
+          chip.className = "chip " + cls;
+          chip.innerHTML = '<span class="mini">' + artFor(iconPick) + "</span>" + label;
           historyRow.insertBefore(chip, historyRow.firstChild);
           while (historyRow.children.length > 10) historyRow.removeChild(historyRow.lastChild);
         }
 
+        /* ============ mode ============ */
+        function setModeEnabled(on) {
+          modeBtns.forEach(function (b) { b.disabled = !on; });
+        }
+        function applyModeLabels() {
+          var twoP = state.mode === "2p";
+          scoreLabelYou.textContent = twoP ? "Player 1" : "You";
+          scoreLabelCpu.textContent = twoP ? "Player 2" : "Computer";
+          tagYou.textContent = twoP ? "Player 1" : "You";
+          tagCpu.textContent = twoP ? "Player 2" : "Computer";
+          modeBtns.forEach(function (b) {
+            var active = b.getAttribute("data-mode") === state.mode;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        }
+        function setMode(m) {
+          if (state.mode === m || state.busy) return;
+          state.mode = m;
+          applyModeLabels();
+          resetGame();
+        }
+
+        /* ============ picking & the handoff ============ */
+        function onPick(pick) {
+          if (state.busy || state.matchOver || state.handoffOpen) return;
+          if (state.mode === "2p" && state.turn === 1) {
+            /* Player 1 locks in: store the pick, reveal nothing, hand the phone over */
+            state.p1Pick = pick;
+            state.turn = 2;
+            showHandoff();
+            return;
+          }
+          if (state.mode === "2p") {
+            var p1 = state.p1Pick;
+            state.p1Pick = null;
+            runRound(p1, pick);
+          } else {
+            runRound(pick, CHOICES[Math.floor(Math.random() * 3)]);
+          }
+        }
+        function showHandoff() {
+          state.handoffOpen = true;
+          setChoicesEnabled(false);
+          setIdleArt();
+          nameYou.textContent = "Locked in";
+          nameCpu.textContent = "Waiting…";
+          verdictMain.textContent = "";
+          verdictMain.className = "verdict-main";
+          verdictSub.textContent = "";
+          promptText.textContent = "Hand the phone to Player 2.";
+          handoff.classList.add("show");
+          $("handoffBtn").focus();
+        }
+        function hideHandoff() {
+          state.handoffOpen = false;
+          handoff.classList.remove("show");
+        }
+
         /* ============ the round ============ */
-        async function playRound(youPick) {
+        async function runRound(youPick, cpuPick) {
           if (state.busy || state.matchOver) return;
           state.busy = true;
+          setModeEnabled(false);
           setChoicesEnabled(false);
           promptText.textContent = "Throwing…";
           verdictMain.textContent = "";
           verdictMain.className = "verdict-main";
           verdictSub.textContent = "";
           vsBadge.style.visibility = "hidden";
-
-          var cpuPick = CHOICES[Math.floor(Math.random() * 3)];
 
           /* countdown: both shake as rocks, words cycle */
           artYou.innerHTML = rockSVG();
@@ -947,6 +1067,7 @@
           if (tie) {
             state.draws++;
             state.streak = 0;
+            state.streakSide = 0;
             artYou.style.setProperty("--dir", "1");
             artCpu.style.setProperty("--dir", "-1");
             artYou.classList.add("tie-bump");
@@ -954,8 +1075,10 @@
             sfx.tie();
             verdictMain.textContent = "It's a tie!";
             verdictMain.classList.add("tie");
-            verdictSub.textContent = "You both threw " + cap(youPick) + ". Go again.";
-            addHistory(youPick, "tie");
+            verdictSub.textContent = state.mode === "2p"
+              ? "Both threw " + cap(youPick) + ". No points — go again."
+              : "You both threw " + cap(youPick) + ". Go again.";
+            addHistory(youPick, "t", "Tied");
           } else {
             /* outcome animation by winning move */
             var dir = youWin ? 1 : -1;
@@ -986,27 +1109,31 @@
             winnerArt.classList.add("winner-glow");
             if (!youWin) loserArt.classList.add("dim");
 
-            if (youWin) {
-              state.you++;
-              state.streak++;
-              state.bestStreak = Math.max(state.bestStreak, state.streak);
-              sfx.win();
-              addHistory(youPick, "win");
-            } else {
-              state.cpu++;
-              state.streak = 0;
-              sfx.lose();
-              addHistory(youPick, "lose");
+            var winSide = youWin ? 1 : 2;
+            if (state.streakSide === winSide) state.streak++;
+            else { state.streakSide = winSide; state.streak = 1; }
+            if ((state.mode === "2p" || winSide === 1) && state.streak > state.bestStreak) {
+              state.bestStreak = state.streak;
+              state.bestStreakSide = winSide;
             }
+            if (youWin) { state.you++; sfx.win(); } else { state.cpu++; sfx.lose(); }
+            if (state.mode === "2p") {
+              addHistory(winner, youWin ? "w" : "l", youWin ? "P1 won" : "P2 won");
+            } else {
+              addHistory(youPick, youWin ? "w" : "l", youWin ? "Won" : "Lost");
+            }
+            var flavor = winner === "rock" ? "Smashed flat. Brutal." :
+              winner === "scissors" ? "Snip snip — sliced clean in two." :
+              "Wrapped up and going nowhere.";
             verdictMain.textContent = cap(winner) + " " + VERB[winner] + " " + cap(loser) + "!";
             verdictMain.classList.add(youWin ? "win" : "lose");
-            verdictSub.textContent = youWin
-              ? (winner === "rock" ? "Smashed flat. Brutal." :
-                 winner === "scissors" ? "Snip snip — sliced clean in two." :
-                 "Wrapped up and going nowhere.")
-              : (winner === "rock" ? "Your scissors got flattened." :
-                 winner === "scissors" ? "Your paper got shredded." :
-                 "Your rock disappeared under there.");
+            verdictSub.textContent = state.mode === "2p"
+              ? flavor + " Point to Player " + winSide + "."
+              : youWin
+                ? flavor
+                : (winner === "rock" ? "Your scissors got flattened." :
+                   winner === "scissors" ? "Your paper got shredded." :
+                   "Your rock disappeared under there.");
           }
 
           paintScore();
@@ -1016,32 +1143,44 @@
           if (state.you >= MATCH_TARGET || state.cpu >= MATCH_TARGET) {
             state.matchOver = true;
             var youChamp = state.you >= MATCH_TARGET;
-            matchTitle.textContent = youChamp ? "You win the match!" : "Computer wins the match";
-            matchSub.textContent = "Final score — You " + state.you + ", Computer " + state.cpu +
-              ", with " + state.draws + (state.draws === 1 ? " draw" : " draws") +
-              (state.bestStreak >= 2 ? ". Your best streak: " + state.bestStreak + " in a row." : ".");
+            if (state.mode === "2p") {
+              matchTitle.textContent = youChamp ? "Player 1 wins the match!" : "Player 2 wins the match!";
+              matchSub.textContent = "Final score — Player 1 " + state.you + ", Player 2 " + state.cpu +
+                ", with " + state.draws + (state.draws === 1 ? " draw" : " draws") +
+                (state.bestStreak >= 2 ? ". Best streak: Player " + state.bestStreakSide + ", " + state.bestStreak + " in a row." : ".");
+            } else {
+              matchTitle.textContent = youChamp ? "You win the match!" : "Computer wins the match";
+              matchSub.textContent = "Final score — You " + state.you + ", Computer " + state.cpu +
+                ", with " + state.draws + (state.draws === 1 ? " draw" : " draws") +
+                (state.bestStreak >= 2 ? ". Your best streak: " + state.bestStreak + " in a row." : ".");
+            }
             matchBanner.classList.add("show");
-            if (youChamp) { sfx.fanfare(); confetti(); }
+            if (youChamp || state.mode === "2p") { sfx.fanfare(); confetti(); }
             promptText.textContent = "Match over.";
           } else {
             vsBadge.style.visibility = "visible";
-            promptText.textContent = "Your move — tap one:";
+            state.turn = 1;
+            promptText.textContent = state.mode === "2p" ? "Player 1 — pick your move:" : "Your move — tap one:";
             setChoicesEnabled(true);
           }
+          setModeEnabled(true);
           state.busy = false;
         }
 
         function resetGame() {
           state.you = 0; state.cpu = 0; state.draws = 0; state.round = 0;
-          state.streak = 0; state.bestStreak = 0;
+          state.streak = 0; state.streakSide = 0; state.bestStreak = 0; state.bestStreakSide = 1;
           state.matchOver = false; state.busy = false;
+          state.turn = 1; state.p1Pick = null;
+          hideHandoff();
+          setModeEnabled(true);
           matchBanner.classList.remove("show");
           historyRow.innerHTML = '<span class="history-empty">No rounds yet — your results will land here.</span>';
-          verdictMain.textContent = "Pick your move to start";
+          verdictMain.textContent = state.mode === "2p" ? "Player 1 picks first" : "Pick your move to start";
           verdictMain.className = "verdict-main";
           verdictSub.textContent = "First to 5 wins the match.";
           vsBadge.style.visibility = "visible";
-          promptText.textContent = "Your move — tap one:";
+          promptText.textContent = state.mode === "2p" ? "Player 1 — pick your move:" : "Your move — tap one:";
           setIdleArt();
           paintScore();
           setChoicesEnabled(true);
@@ -1049,16 +1188,26 @@
 
         /* ============ wiring ============ */
         choiceBtns.forEach(function (btn) {
-          btn.addEventListener("click", function () { playRound(btn.getAttribute("data-choice")); });
+          btn.addEventListener("click", function () { onPick(btn.getAttribute("data-choice")); });
+        });
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () { setMode(btn.getAttribute("data-mode")); });
+        });
+        $("handoffBtn").addEventListener("click", function () {
+          hideHandoff();
+          nameYou.textContent = "Locked in";
+          nameCpu.textContent = "Ready?";
+          promptText.textContent = "Player 2 — pick your move:";
+          setChoicesEnabled(true);
         });
         document.addEventListener("keydown", function (e) {
-          if (state.busy || state.matchOver) return;
+          if (state.busy || state.matchOver || state.handoffOpen) return;
           var k = e.key.toLowerCase();
           var pick = null;
           if (k === "1" || k === "r") pick = "rock";
           if (k === "2" || k === "p") pick = "paper";
           if (k === "3" || k === "s") pick = "scissors";
-          if (pick) playRound(pick);
+          if (pick) onPick(pick);
         });
         $("resetBtn").addEventListener("click", resetGame);
         $("againBtn").addEventListener("click", resetGame);
