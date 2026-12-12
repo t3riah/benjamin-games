@@ -1,1227 +1,859 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>Rock, Paper, Scissors</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        --bg: #f2f1ec;
-        --surface: #ffffff;
-        --surface-2: #e9e7df;
-        --ink: #1d1f24;
-        --ink-soft: #5c6068;
-        --line: #d9d6cb;
-        --rock: #d9501e;
-        --rock-deep: #a83a12;
-        --paper: #1f6fb2;
-        --paper-deep: #14507f;
-        --scissors: #c98a04;
-        --scissors-deep: #8f6200;
-        --win: #1e8a4c;
-        --lose: #c22f2f;
-        --arena: #23252c;
-        --arena-2: #2e3038;
-        --arena-ink: #f4f2ea;
-        --shadow: 0 10px 30px rgba(29, 31, 36, 0.10);
-        --radius: 18px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #131418;
-          --surface: #1e2026;
-          --surface-2: #26282f;
-          --ink: #f0eee6;
-          --ink-soft: #a7abb4;
-          --line: #33363f;
-          --rock: #f0652f;
-          --rock-deep: #ff8a5c;
-          --paper: #4b9bd8;
-          --paper-deep: #7db9e8;
-          --scissors: #e6ac14;
-          --scissors-deep: #f5c94d;
-          --arena: #0c0d10;
-          --arena-2: #17181d;
-          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        }
-      }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body {
-        background: var(--bg);
-        color: var(--ink);
-        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      .wrap {
-        max-width: 880px;
-        margin: 0 auto;
-        padding: 20px 16px 40px;
-      }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070812">
+<link rel="icon" href="data:,">
+<title>Rock, Paper, Scissors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p1:#ff2d92; --p1b:#ff6eb8; --p1d:#8f0047;
+  --p2:#00d9ff; --p2b:#7df3ff; --p2d:#005f7d;
+  --gold:#ffc81f; --goldb:#ffe98a; --goldd:#9a6a00;
+  --ink:#fff; --dim:#b9bde0; --panel:#12122b; --line:#34365e;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+html{overscroll-behavior:none}
+body{
+  height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  background:#070812;color:var(--ink);
+  font-family:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  position:fixed;inset:0;
+}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
-      /* ---------- top bar ---------- */
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-      h1 {
-        font-family: "Bricolage Grotesque", "IBM Plex Sans", sans-serif;
-        font-size: clamp(22px, 4.5vw, 32px);
-        font-weight: 800;
-        letter-spacing: -0.01em;
-        margin: 0;
-        line-height: 1.05;
-      }
-      h1 .dot-rock { color: var(--rock); }
-      h1 .dot-paper { color: var(--paper); }
-      h1 .dot-scissors { color: var(--scissors); }
-      .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
-      .icon-btn {
-        appearance: none;
-        border: 1.5px solid var(--line);
-        background: var(--surface);
-        color: var(--ink);
-        border-radius: 999px;
-        padding: 8px 14px;
-        font: 600 13px "IBM Plex Sans", sans-serif;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .icon-btn:hover { border-color: var(--ink-soft); }
-      .icon-btn:focus-visible, .choice-btn:focus-visible, .again-btn:focus-visible {
-        outline: 3px solid var(--paper);
-        outline-offset: 2px;
-      }
+/* ===== cabinet / CRT ===== */
+.cabinet{
+  position:relative;height:100dvh;width:100%;max-width:560px;margin:0 auto;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(var(--sat) + 8px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%,rgba(255,45,146,.28),transparent 60%),
+    radial-gradient(ellipse 90% 55% at 50% 108%,rgba(0,217,255,.24),transparent 60%),
+    repeating-conic-gradient(from -90deg at 50% 42%,rgba(255,255,255,.045) 0deg 6deg,transparent 6deg 12deg),
+    linear-gradient(180deg,#171736 0%,#0a0a20 55%,#070812 100%);
+}
+@media(min-width:700px){
+  .cabinet{border-left:4px solid var(--p1);border-right:4px solid var(--p2);
+    box-shadow:0 0 0 2px #000,0 0 60px rgba(255,45,146,.35),0 0 90px rgba(0,217,255,.25)}
+  body{background:radial-gradient(ellipse 70% 80% at 50% 50%,#1b1b3d,#05050e 75%)}
+}
+.crt{position:absolute;inset:0;pointer-events:none;z-index:60;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);}
+.crt::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 105% 90% at 50% 50%,transparent 62%,rgba(0,0,0,.5) 100%);}
+.halftone{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.7px);
+  background-size:18px 18px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 32%,transparent 72%,#000);
+          mask-image:linear-gradient(180deg,#000,transparent 32%,transparent 72%,#000);}
 
-      /* ---------- scoreboard ---------- */
-      .scoreboard {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        gap: 10px;
-        align-items: stretch;
-        margin-bottom: 14px;
-      }
-      .score-card {
-        background: var(--surface);
-        border: 1.5px solid var(--line);
-        border-radius: var(--radius);
-        padding: 12px 16px;
-        box-shadow: var(--shadow);
-      }
-      .score-card.cpu { text-align: right; }
-      .score-label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ink-soft);
-      }
-      .score-num {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-size: 40px;
-        font-weight: 800;
-        line-height: 1;
-        margin: 2px 0 6px;
-      }
-      .score-card.you .score-num { color: var(--win); }
-      .score-card.cpu .score-num { color: var(--lose); }
-      .pips { display: flex; gap: 5px; }
-      .score-card.cpu .pips { justify-content: flex-end; }
-      .pip {
-        width: 16px; height: 6px;
-        border-radius: 3px;
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-      }
-      .pip.on-you { background: var(--win); border-color: var(--win); }
-      .pip.on-cpu { background: var(--lose); border-color: var(--lose); }
-      .score-mid {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        padding: 0 2px;
-        min-width: 74px;
-      }
-      .score-mid .round {
-        font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--ink-soft);
-      }
-      .score-mid .draws { font: 600 13px "IBM Plex Sans", sans-serif; color: var(--ink-soft); }
-      .score-mid .streak {
-        font: 700 13px "IBM Plex Sans", sans-serif;
-        color: var(--scissors-deep);
-        min-height: 18px;
-      }
+/* ===== screens ===== */
+.screen{position:relative;z-index:2;flex:1;min-height:0;display:none;flex-direction:column}
+.screen.on{display:flex;animation:screenIn .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes screenIn{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
 
-      /* ---------- arena ---------- */
-      .arena {
-        position: relative;
-        background: var(--arena);
-        border-radius: 26px;
-        overflow: hidden;
-        box-shadow: var(--shadow);
-        padding: 26px 12px 20px;
-        min-height: 300px;
-        display: flex;
-        flex-direction: column;
-      }
-      .arena::before {
-        content: "";
-        position: absolute; inset: 0;
-        background:
-          radial-gradient(ellipse 60% 45% at 50% 88%, rgba(255,255,255,0.07), transparent 70%);
-        pointer-events: none;
-      }
-      .arena.shake { animation: arenaShake 0.45s ease-in-out; }
-      @keyframes arenaShake {
-        0%, 100% { transform: translate(0, 0); }
-        15% { transform: translate(-7px, 3px); }
-        30% { transform: translate(6px, -3px); }
-        45% { transform: translate(-5px, -2px); }
-        60% { transform: translate(5px, 2px); }
-        75% { transform: translate(-3px, 1px); }
-      }
-      .fighters {
-        position: relative;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-around;
-        flex: 1;
-        z-index: 2;
-      }
-      .fighter {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        width: 44%;
-      }
-      .fighter-tag {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.18em;
-        color: rgba(244, 242, 234, 0.55);
-        text-transform: uppercase;
-      }
-      .fighter-stage {
-        position: relative;
-        width: min(190px, 38vw);
-        height: min(190px, 38vw);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .fighter-art {
-        width: 82%;
-        height: 82%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        will-change: transform;
-        filter: drop-shadow(0 14px 14px rgba(0,0,0,0.35));
-      }
-      .fighter-art svg { width: 100%; height: 100%; overflow: visible; }
-      .fighter-shadow {
-        width: 62%;
-        height: 14px;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.45);
-        filter: blur(5px);
-        margin-top: -8px;
-      }
-      .fighter-name {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 700;
-        font-size: clamp(15px, 3vw, 19px);
-        color: var(--arena-ink);
-        min-height: 24px;
-        text-transform: capitalize;
-      }
-      .vs-badge {
-        position: absolute;
-        left: 50%; top: 44%;
-        transform: translate(-50%, -50%);
-        z-index: 5;
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-style: italic;
-        font-size: clamp(18px, 4vw, 26px);
-        color: var(--arena);
-        background: #f5c94d;
-        border-radius: 999px;
-        padding: 6px 16px 8px;
-        box-shadow: 0 6px 18px rgba(0,0,0,0.4);
-      }
-      .count-word {
-        position: absolute;
-        left: 50%; top: 36%;
-        transform: translate(-50%, -50%);
-        z-index: 6;
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-size: clamp(24px, 6vw, 40px);
-        letter-spacing: 0.04em;
-        color: #fff;
-        text-shadow: 0 4px 18px rgba(0,0,0,0.55);
-        opacity: 0;
-        pointer-events: none;
-        white-space: nowrap;
-      }
-      .count-word.pop { animation: wordPop 0.42s ease-out; }
-      @keyframes wordPop {
-        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-        25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-        100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      }
-      .particles { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
-      .particle {
-        position: absolute;
-        border-radius: 2px;
-        pointer-events: none;
-      }
+/* ===== shared arcade type ===== */
+.chrome{font-family:"Bungee","Chakra Petch",sans-serif;line-height:1.12;letter-spacing:.01em;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 3px 0 rgba(0,0,0,.8));padding-bottom:.06em}
+.chrome-gold{background-image:linear-gradient(180deg,#fff 0%,#fff3c4 28%,#ffc81f 55%,#c98a04 78%,#ffe98a 100%)}
+.chrome-p1{background-image:linear-gradient(180deg,#fff 0%,#ffc2df 28%,#ff4da6 55%,#c40063 80%,#ff8ac2 100%)}
+.chrome-p2{background-image:linear-gradient(180deg,#fff 0%,#c8fbff 28%,#2ee6ff 55%,#0086b3 80%,#8ff4ff 100%)}
+.blink{animation:blink .85s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bulbs{height:10px;flex:none;background-image:radial-gradient(circle,#ffe98a 4px,rgba(255,200,31,.35) 5.6px,transparent 6.6px);
+  background-size:26px 10px;background-repeat:repeat-x;animation:bulbs .7s steps(2) infinite}
+@keyframes bulbs{50%{background-position-x:13px;opacity:.75}}
+.big-btn{appearance:none;border:3px solid #000;border-radius:16px;color:#140a00;
+  font-family:"Bungee",sans-serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#ffe98a,#ffc81f 55%,#e0a81c);
+  box-shadow:0 7px 0 var(--goldd),0 16px 28px rgba(0,0,0,.5);
+  transition:transform .07s,box-shadow .07s}
+.big-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--goldd),0 8px 16px rgba(0,0,0,.5)}
+.pulse{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.14)}}
+.big-btn.pulse:active{animation:none;transform:translateY(5px)}
 
-      /* fighter motion states */
-      .bob { animation: bob 1.6s ease-in-out infinite; }
-      @keyframes bob {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-7px); }
-      }
-      .count-shake { animation: countShake 0.42s ease-in-out infinite; }
-      @keyframes countShake {
-        0%, 100% { transform: translateY(0) rotate(0deg); }
-        30% { transform: translateY(-16px) rotate(-4deg); }
-        60% { transform: translateY(2px) rotate(2deg); }
-      }
-      /* SMASH: rock dives onto scissors */
-      .smash-attack { animation: smashAttack 0.85s cubic-bezier(.3,.7,.4,1) forwards; z-index: 3; }
-      @keyframes smashAttack {
-        0% { transform: translate(0, 0) rotate(0); }
-        30% { transform: translate(calc(var(--dir) * 18%), -34%) rotate(calc(var(--dir) * -8deg)); }
-        52% { transform: translate(calc(var(--dir) * 52%), 16%) rotate(calc(var(--dir) * 6deg)); }
-        66% { transform: translate(calc(var(--dir) * 52%), -12%) rotate(0); }
-        80% { transform: translate(calc(var(--dir) * 52%), 14%) rotate(calc(var(--dir) * 4deg)); }
-        100% { transform: translate(calc(var(--dir) * 30%), 0) rotate(0); }
-      }
-      .smashed { animation: smashed 0.85s ease-out forwards; }
-      @keyframes smashed {
-        0%, 48% { transform: scale(1); filter: saturate(1); }
-        56% { transform: scale(1.08, 0.72) rotate(-7deg); filter: saturate(0.4) brightness(0.85); }
-        70% { transform: scale(0.94, 0.82) rotate(5deg); }
-        100% { transform: scale(1, 0.8) rotate(-9deg) translateY(9%); filter: saturate(0.35) brightness(0.8); }
-      }
-      /* CUT: scissors lunges and snips */
-      .cut-attack { animation: cutAttack 0.95s ease-in-out forwards; z-index: 3; }
-      @keyframes cutAttack {
-        0% { transform: translate(0,0) rotate(0); }
-        25% { transform: translate(calc(var(--dir) * 34%), -8%) rotate(calc(var(--dir) * 10deg)); }
-        45% { transform: translate(calc(var(--dir) * 52%), 2%) rotate(calc(var(--dir) * -6deg)); }
-        62% { transform: translate(calc(var(--dir) * 40%), -4%) rotate(calc(var(--dir) * 8deg)); }
-        80% { transform: translate(calc(var(--dir) * 54%), 0) rotate(calc(var(--dir) * -4deg)); }
-        100% { transform: translate(calc(var(--dir) * 26%), 0) rotate(0); }
-      }
-      .snip-blades { transform-origin: 50% 46%; animation: snip 0.24s ease-in-out 4; }
-      @keyframes snip {
-        0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(7deg) scale(0.96); }
-      }
-      /* paper split halves */
-      .paper-halves { position: relative; width: 100%; height: 100%; }
-      .paper-half {
-        position: absolute; inset: 0;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .paper-half svg { width: 100%; height: 100%; }
-      .paper-half.left { clip-path: inset(-10% 50% -10% -10%); }
-      .paper-half.right { clip-path: inset(-10% -10% -10% 50%); }
-      .is-cut .paper-half.left { animation: fallLeft 0.9s ease-in forwards; }
-      .is-cut .paper-half.right { animation: fallRight 0.9s ease-in forwards; }
-      @keyframes fallLeft {
-        0% { transform: translate(0,0) rotate(0); opacity: 1; }
-        30% { transform: translate(-7%, 2%) rotate(-7deg); opacity: 1; }
-        100% { transform: translate(-26%, 46%) rotate(-34deg); opacity: 0.25; }
-      }
-      @keyframes fallRight {
-        0% { transform: translate(0,0) rotate(0); opacity: 1; }
-        30% { transform: translate(7%, 2%) rotate(7deg); opacity: 1; }
-        100% { transform: translate(26%, 46%) rotate(34deg); opacity: 0.25; }
-      }
-      /* COVER: paper drapes over rock */
-      .cover-attack { animation: coverAttack 0.95s ease-in-out forwards; z-index: 3; }
-      @keyframes coverAttack {
-        0% { transform: translate(0,0) scale(1) rotate(0); }
-        35% { transform: translate(calc(var(--dir) * 30%), -20%) scale(1.18) rotate(calc(var(--dir) * 5deg)); }
-        70% { transform: translate(calc(var(--dir) * 56%), 4%) scale(1.28) rotate(calc(var(--dir) * -3deg)); }
-        85% { transform: translate(calc(var(--dir) * 56%), 0) scale(1.24) rotate(1deg); }
-        100% { transform: translate(calc(var(--dir) * 44%), 0) scale(1.18) rotate(0); }
-      }
-      .covered { animation: covered 0.95s ease-in forwards; }
-      @keyframes covered {
-        0%, 40% { transform: scale(1); filter: brightness(1); }
-        75% { transform: scale(0.62) translateY(14%); filter: brightness(0.55); }
-        100% { transform: scale(0.5) translateY(20%); filter: brightness(0.4); opacity: 0.55; }
-      }
-      /* tie + win/lose glow */
-      .tie-bump { animation: tieBump 0.7s ease-in-out; }
-      @keyframes tieBump {
-        0%, 100% { transform: translateX(0); }
-        35% { transform: translateX(calc(var(--dir) * 20%)); }
-        60% { transform: translateX(calc(var(--dir) * -4%)); }
-      }
-      .winner-glow { filter: drop-shadow(0 0 22px rgba(245, 201, 77, 0.75)) drop-shadow(0 14px 14px rgba(0,0,0,0.35)); }
-      .dim { opacity: 0.75; }
+/* ===== ATTRACT ===== */
+#screen-attract{align-items:center;text-align:center;justify-content:space-between;gap:6px;padding:2px 2px 4px}
+.coin{font-family:"Bungee",sans-serif;font-size:clamp(15px,4.6vw,21px);color:var(--goldb);
+  text-shadow:2px 2px 0 #000,0 0 18px rgba(255,200,31,.8);letter-spacing:.06em}
+.title{transform:skewX(-4deg) rotate(-1.5deg);margin:2px 0}
+.title div{font-size:clamp(38px,13.2vw,76px)}
+.title .t-paper{font-size:clamp(38px,13.2vw,76px)}
+.trio{display:flex;gap:clamp(10px,4vw,26px);justify-content:center;align-items:flex-end}
+.trio .t-icon{width:clamp(64px,20vw,104px);height:clamp(64px,20vw,104px);
+  filter:drop-shadow(0 12px 10px rgba(0,0,0,.55));animation:bob 1.5s ease-in-out infinite}
+.trio .t-icon:nth-child(2){animation-delay:.18s}.trio .t-icon:nth-child(3){animation-delay:.36s}
+.trio svg{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}
+.tagline{font-weight:700;letter-spacing:.22em;font-size:clamp(12px,3.6vw,16px);color:var(--dim);text-transform:uppercase}
+.tagline b{color:#fff}
+#startBtn{font-size:clamp(24px,7.5vw,36px);padding:16px 30px;width:min(100%,420px)}
+.credit{font-size:12px;font-weight:700;letter-spacing:.28em;color:#7d81ab;text-transform:uppercase}
 
-      /* verdict */
-      .verdict {
-        position: relative;
-        z-index: 2;
-        text-align: center;
-        margin-top: 14px;
-        min-height: 62px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-      }
-      .verdict-main {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-size: clamp(21px, 5vw, 30px);
-        color: #fff;
-        line-height: 1.15;
-      }
-      .verdict-main.win { color: #7ddb9f; }
-      .verdict-main.lose { color: #ff9c9c; }
-      .verdict-main.tie { color: #f5c94d; }
-      .verdict-sub { font-size: 14px; color: rgba(244,242,234,0.65); font-weight: 500; }
+/* ===== MODE SELECT ===== */
+#screen-mode{gap:12px;padding:2px 2px 4px}
+.mode-head{text-align:center}
+.mode-head .chrome{font-size:clamp(34px,11vw,56px)}
+.mode-head p{margin:2px 0 0;color:var(--dim);font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;font-size:clamp(11px,3.4vw,14px)}
+.mode-card{appearance:none;text-align:left;color:#fff;border:3px solid #000;border-radius:20px;
+  padding:16px 18px;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  transition:transform .07s,box-shadow .07s;position:relative;overflow:hidden}
+.mode-card:active{transform:translateY(5px)}
+.mode-card .m-kicker{font-weight:700;letter-spacing:.3em;font-size:12px;text-transform:uppercase;opacity:.9}
+.mode-card .m-name{font-family:"Bungee",sans-serif;font-size:clamp(28px,9vw,44px);line-height:1.1;
+  text-shadow:3px 3px 0 rgba(0,0,0,.65)}
+.mode-card .m-sub{font-weight:600;font-size:clamp(14px,4vw,17px);color:rgba(255,255,255,.92)}
+#modeCpu{background:linear-gradient(135deg,#8a5c00,#e0a81c 55%,#ffc81f);box-shadow:0 7px 0 #5e3f00,0 16px 28px rgba(0,0,0,.5)}
+#modeCpu:active{box-shadow:0 2px 0 #5e3f00}
+#mode2p{background:linear-gradient(100deg,#a3005c 0%,#ff2d92 42%,#7a3cff 62%,#0090c8 100%);
+  box-shadow:0 7px 0 #3d0050,0 16px 28px rgba(0,0,0,.5)}
+#mode2p:active{box-shadow:0 2px 0 #3d0050}
+.m-icons{display:flex;gap:14px;margin-top:10px}
+.m-icons .t-icon{width:clamp(44px,13vw,60px);height:clamp(44px,13vw,60px);filter:drop-shadow(0 8px 7px rgba(0,0,0,.45))}
+.m-icons svg{width:100%;height:100%}
+.m-versus{font-family:"Bungee",sans-serif;font-size:clamp(26px,8vw,38px);margin-top:10px;text-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.m-versus .v1{color:#ffd3ea}.m-versus .vv{color:var(--goldb);font-size:.62em;vertical-align:.18em}.m-versus .v2{color:#c8fbff}
+.rules{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--dim);
+  font-weight:700;font-size:clamp(12px,3.6vw,15px);text-transform:uppercase;letter-spacing:.06em}
+.rules span b{color:#fff}
+.ghost-btn{appearance:none;background:rgba(255,255,255,.06);border:2px solid var(--line);color:var(--dim);
+  border-radius:12px;padding:11px 18px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px}
+.ghost-btn:active{transform:translateY(2px);color:#fff;border-color:#fff}
 
-      /* match banner */
-      .match-banner {
-        position: absolute; inset: 0; z-index: 10;
-        background: rgba(10, 10, 14, 0.82);
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        text-align: center;
-        padding: 20px;
-      }
-      .match-banner.show { display: flex; }
-      .match-banner .big {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-size: clamp(28px, 7vw, 44px);
-        color: #fff;
-        line-height: 1.05;
-      }
-      .match-banner .small { color: rgba(244,242,234,0.75); font-size: 15px; }
-      .again-btn {
-        appearance: none; border: 0; cursor: pointer;
-        background: #f5c94d; color: #23252c;
-        font: 700 16px "IBM Plex Sans", sans-serif;
-        padding: 13px 28px; border-radius: 999px;
-        margin-top: 6px;
-      }
-      .again-btn:hover { background: #ffd968; }
+/* ===== GAME ===== */
+#screen-game{gap:8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.util{appearance:none;background:rgba(10,10,28,.75);border:2px solid var(--line);color:var(--dim);
+  border-radius:10px;padding:7px 12px;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  min-height:36px;transition:transform .07s}
+.util:active{transform:translateY(2px);color:#fff;border-color:#fff}
+.credit-mid{font-weight:700;font-size:11px;letter-spacing:.3em;color:#7d81ab;text-transform:uppercase;text-align:center}
 
-      /* ---------- mode toggle ---------- */
-      .mode-toggle {
-        display: flex;
-        background: var(--surface-2);
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        padding: 4px;
-        gap: 4px;
-        margin-bottom: 14px;
-      }
-      .mode-btn {
-        appearance: none; border: 0; cursor: pointer; flex: 1;
-        background: transparent; color: var(--ink-soft);
-        font: 700 14px "IBM Plex Sans", sans-serif;
-        padding: 9px 12px; border-radius: 999px;
-      }
-      .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-      .mode-btn:disabled { opacity: 0.55; cursor: default; }
-      .mode-btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;flex:none}
+.score{border:3px solid #000;border-radius:16px;padding:7px 12px 9px;background:rgba(10,10,28,.82);
+  box-shadow:0 5px 0 rgba(0,0,0,.65)}
+.score.right{text-align:right}
+.score .s-label{font-family:"Bungee",sans-serif;font-size:clamp(13px,4vw,17px);line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score.left{border-color:var(--p1)} .score.left .s-label,.score.left .s-num{color:var(--p1b)}
+.score.right{border-color:var(--p2)} .score.right .s-label,.score.right .s-num{color:var(--p2b)}
+body.cpu-mode .score.left{border-color:var(--gold)} body.cpu-mode .score.left .s-label,body.cpu-mode .score.left .s-num{color:var(--goldb)}
+body.cpu-mode .score.right{border-color:#8a8fb8} body.cpu-mode .score.right .s-label,body.cpu-mode .score.right .s-num{color:#d6d9f2}
+.score .s-num{font-family:"Bungee",sans-serif;font-size:clamp(28px,8vw,40px);line-height:1}
+.pips{display:flex;gap:4px;margin-top:5px}
+.score.right .pips{justify-content:flex-end}
+.pip{width:clamp(14px,4.5vw,22px);height:7px;border-radius:3px;background:#26264a;border:1px solid #3d3f6e}
+.pip.on-l{background:var(--p1);border-color:var(--p1b);box-shadow:0 0 8px var(--p1)}
+body.cpu-mode .pip.on-l{background:var(--gold);border-color:var(--goldb);box-shadow:0 0 8px var(--gold)}
+.pip.on-r{background:var(--p2);border-color:var(--p2b);box-shadow:0 0 8px var(--p2)}
+body.cpu-mode .pip.on-r{background:#aab0d8;border-color:#fff;box-shadow:none}
+.hud-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:78px}
+.hud-mid .round{font-family:"Bungee",sans-serif;font-size:clamp(13px,4vw,17px);color:#fff;text-shadow:2px 2px 0 #000}
+.hud-mid .meta{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;text-align:center}
+.hud-mid .streak{font-family:"Bungee",sans-serif;font-size:11px;color:var(--goldb);min-height:15px;text-align:center}
+body.active-p1 .score.left{box-shadow:0 0 0 3px var(--p1),0 0 26px rgba(255,45,146,.75)}
+body.active-p2 .score.right{box-shadow:0 0 0 3px var(--p2),0 0 26px rgba(0,217,255,.75)}
 
-      /* handoff overlay (2-player pass-and-play) */
-      .handoff {
-        position: absolute; inset: 0; z-index: 11;
-        background: rgba(10, 10, 14, 0.94);
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        text-align: center;
-        padding: 20px;
-      }
-      .handoff.show { display: flex; }
-      .handoff .big {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-size: clamp(26px, 6.5vw, 40px);
-        color: #fff;
-        line-height: 1.1;
-      }
-      .handoff .small { color: rgba(244,242,234,0.75); font-size: 15px; max-width: 340px; }
+.banner{flex:none;text-align:center;transform:skewX(-3deg);border:3px solid var(--gold);border-radius:18px;
+  background:linear-gradient(180deg,rgba(29,29,58,.95),rgba(8,8,22,.95));
+  padding:10px 8px 9px;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 34px rgba(255,200,31,.14)}
+.banner .who{font-size:clamp(30px,10vw,52px)}
+.banner .what{font-family:"Bungee",sans-serif;font-size:clamp(21px,6.8vw,36px);line-height:1.14;color:#fff;
+  text-shadow:3px 3px 0 rgba(0,0,0,.8);animation:pulse 1.5s ease-in-out infinite}
+.banner .hint{margin-top:3px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  font-size:clamp(11px,3.4vw,14px);color:var(--goldb)}
+.banner.side-p1{border-color:var(--p1);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 26px rgba(255,45,146,.5),inset 0 0 34px rgba(255,45,146,.2)}
+.banner.side-p1 .what{text-shadow:3px 3px 0 var(--p1d)}
+.banner.side-p1 .hint{color:#ffc2df}
+.banner.side-p2{border-color:var(--p2);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 26px rgba(0,217,255,.5),inset 0 0 34px rgba(0,217,255,.2)}
+.banner.side-p2 .what{text-shadow:3px 3px 0 var(--p2d)}
+.banner.side-p2 .hint{color:#bffbff}
 
-      /* ---------- choices ---------- */
-      .prompt {
-        text-align: center;
-        font: 600 15px "IBM Plex Sans", sans-serif;
-        color: var(--ink-soft);
-        margin: 20px 0 12px;
-      }
-      .choices {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-      }
-      .choice-btn {
-        appearance: none;
-        cursor: pointer;
-        background: var(--surface);
-        border: 2px solid var(--line);
-        border-radius: 22px;
-        padding: 18px 8px 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        box-shadow: var(--shadow);
-        transition: transform 0.12s ease, border-color 0.12s ease;
-        color: var(--ink);
-      }
-      .choice-btn:hover:not(:disabled) { transform: translateY(-4px); }
-      .choice-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
-      .choice-btn:disabled { opacity: 0.55; cursor: default; }
-      .choice-btn[data-choice="rock"]:hover:not(:disabled) { border-color: var(--rock); }
-      .choice-btn[data-choice="paper"]:hover:not(:disabled) { border-color: var(--paper); }
-      .choice-btn[data-choice="scissors"]:hover:not(:disabled) { border-color: var(--scissors); }
-      .choice-btn .c-icon { width: clamp(52px, 12vw, 74px); height: clamp(52px, 12vw, 74px); }
-      .choice-btn .c-icon svg { width: 100%; height: 100%; }
-      .choice-btn .c-name {
-        font-family: "Bricolage Grotesque", sans-serif;
-        font-weight: 800;
-        font-size: clamp(16px, 3.6vw, 21px);
-      }
-      .choice-btn .c-beats { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
-      .choice-btn .c-key {
-        font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
-        border: 1.5px solid var(--line); border-radius: 6px;
-        padding: 1px 6px; color: var(--ink-soft);
-      }
+.arena{position:relative;flex:1;min-height:0;border:3px solid #000;border-radius:22px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 55% 65% at 16% 58%,rgba(255,45,146,.24),transparent 70%),
+    radial-gradient(ellipse 55% 65% at 84% 58%,rgba(0,217,255,.22),transparent 70%),
+    linear-gradient(180deg,#1c1c40,#0b0b22 70%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 10px 26px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;padding:10px 8px 8px}
+body.cpu-mode .arena{background:
+  radial-gradient(ellipse 55% 65% at 16% 58%,rgba(255,200,31,.22),transparent 70%),
+  radial-gradient(ellipse 55% 65% at 84% 58%,rgba(140,150,220,.2),transparent 70%),
+  linear-gradient(180deg,#1c1c40,#0b0b22 70%)}
+.arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,217,255,.16) 0 2px,transparent 2px 44px),
+    linear-gradient(180deg,transparent,rgba(0,217,255,.13));
+  transform:perspective(220px) rotateX(58deg);transform-origin:bottom}
+.arena.shake{animation:shake .45s ease-in-out}
+@keyframes shake{15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-3px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(5px,2px)}75%{transform:translate(-3px,1px)}}
+.fighters{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:space-around}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:4px;width:44%;min-height:0}
+.f-tag{font-family:"Bungee",sans-serif;font-size:clamp(14px,4.4vw,19px);text-shadow:2px 2px 0 #000;white-space:nowrap}
+#tagYou{color:var(--p1b)} #tagCpu{color:var(--p2b)}
+body.cpu-mode #tagYou{color:var(--goldb)} body.cpu-mode #tagCpu{color:#d6d9f2}
+body.active-p1 #tagYou{text-decoration:underline 4px;text-underline-offset:5px}
+body.active-p2 #tagCpu{text-decoration:underline 4px;text-underline-offset:5px}
+.f-stage{width:min(38vw,24dvh,190px);height:min(38vw,24dvh,190px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;transition:box-shadow .2s}
+body.active-p1 #fighterYou .f-stage{box-shadow:0 0 0 3px var(--p1),0 0 38px rgba(255,45,146,.65)}
+body.active-p2 #fighterCpu .f-stage{box-shadow:0 0 0 3px var(--p2),0 0 38px rgba(0,217,255,.65)}
+.f-art{width:86%;height:86%;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 14px 12px rgba(0,0,0,.5));will-change:transform}
+.f-art svg{width:100%;height:100%;overflow:visible}
+.f-name{font-family:"Bungee",sans-serif;font-size:clamp(15px,4.6vw,21px);text-transform:uppercase;
+  text-shadow:2px 2px 0 #000;min-height:1.2em;white-space:nowrap}
+#nameYou{color:var(--p1b)} #nameCpu{color:var(--p2b)}
+body.cpu-mode #nameYou{color:var(--goldb)} body.cpu-mode #nameCpu{color:#d6d9f2}
+.vs{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-7deg);z-index:5;
+  font-family:"Bungee",sans-serif;font-size:clamp(17px,5vw,25px);color:#140a00;
+  background:linear-gradient(180deg,#ffe98a,#ffc81f);border:3px solid #000;border-radius:999px;
+  padding:5px 15px 7px;box-shadow:4px 4px 0 rgba(0,0,0,.6)}
+.count-word{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;
+  font-size:clamp(40px,13vw,72px);opacity:0;pointer-events:none;white-space:nowrap}
+.count-word.pop{animation:wordPop .4s ease-out}
+@keyframes wordPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-4deg)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.14) rotate(2deg)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.particles{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.particle{position:absolute;pointer-events:none;border-radius:2px}
+.verdict{position:relative;z-index:2;text-align:center;flex:none;min-height:58px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 4px}
+.verdict-main{font-family:"Bungee",sans-serif;font-size:clamp(20px,6vw,32px);line-height:1.15;
+  text-transform:uppercase;text-shadow:3px 3px 0 rgba(0,0,0,.8);overflow-wrap:break-word;max-width:100%}
+.verdict-main.win{color:#5dff9d}.verdict-main.lose{color:#ff7a7a}.verdict-main.tie{color:var(--goldb)}
+.verdict-main.v-p1{color:var(--p1b)}.verdict-main.v-p2{color:var(--p2b)}
+.verdict-sub{font-weight:600;font-size:clamp(13px,3.8vw,16px);color:#dfe2ff}
 
-      /* ---------- history + rules ---------- */
-      .lower {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin-top: 22px;
-      }
-      .panel {
-        background: var(--surface);
-        border: 1.5px solid var(--line);
-        border-radius: var(--radius);
-        padding: 14px 16px;
-        box-shadow: var(--shadow);
-      }
-      .panel h2 {
-        font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--ink-soft);
-        margin: 0 0 10px;
-      }
-      .history-row { display: flex; flex-wrap: wrap; gap: 7px; min-height: 34px; align-items: center; }
-      .chip {
-        display: inline-flex; align-items: center; gap: 6px;
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        padding: 4px 10px 4px 5px;
-        font: 700 12px "IBM Plex Sans", sans-serif;
-      }
-      .chip .mini { width: 20px; height: 20px; display: inline-flex; }
-      .chip .mini svg { width: 100%; height: 100%; }
-      .chip.w { border-color: var(--win); color: var(--win); }
-      .chip.l { border-color: var(--lose); color: var(--lose); }
-      .chip.t { border-color: var(--scissors); color: var(--scissors-deep); }
-      .history-empty { font-size: 13px; color: var(--ink-soft); }
-      .rules-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-      .rules-list li {
-        display: flex; align-items: center; gap: 9px;
-        font-size: 14px; font-weight: 500;
-      }
-      .rules-list .mini { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; }
-      .rules-list .mini svg { width: 100%; height: 100%; }
-      .rules-list .vs-word { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
-      .foot-note {
-        text-align: center; font-size: 12.5px; color: var(--ink-soft);
-        margin-top: 18px;
-      }
+/* fighter motion */
+.bob{animation:bob 1.6s ease-in-out infinite}
+.count-shake{animation:countShake .42s ease-in-out infinite}
+@keyframes countShake{30%{transform:translateY(-16px) rotate(-4deg)}60%{transform:translateY(2px) rotate(2deg)}}
+.smash-attack{animation:smash .85s cubic-bezier(.3,.7,.4,1) forwards;z-index:3}
+@keyframes smash{30%{transform:translate(calc(var(--dir)*18%),-34%) rotate(calc(var(--dir)*-8deg))}
+  52%{transform:translate(calc(var(--dir)*52%),16%) rotate(calc(var(--dir)*6deg))}
+  66%{transform:translate(calc(var(--dir)*52%),-12%)}
+  80%{transform:translate(calc(var(--dir)*52%),14%) rotate(calc(var(--dir)*4deg))}
+  100%{transform:translate(calc(var(--dir)*30%),0)}}
+.smashed{animation:smashed .85s ease-out forwards}
+@keyframes smashed{0%,48%{transform:scale(1)}56%{transform:scale(1.08,.72) rotate(-7deg);filter:saturate(.4) brightness(.85)}
+  70%{transform:scale(.94,.82) rotate(5deg)}
+  100%{transform:scale(1,.8) rotate(-9deg) translateY(9%);filter:saturate(.35) brightness(.8)}}
+.cut-attack{animation:cut .95s ease-in-out forwards;z-index:3}
+@keyframes cut{25%{transform:translate(calc(var(--dir)*34%),-8%) rotate(calc(var(--dir)*10deg))}
+  45%{transform:translate(calc(var(--dir)*52%),2%) rotate(calc(var(--dir)*-6deg))}
+  62%{transform:translate(calc(var(--dir)*40%),-4%) rotate(calc(var(--dir)*8deg))}
+  80%{transform:translate(calc(var(--dir)*54%),0) rotate(calc(var(--dir)*-4deg))}
+  100%{transform:translate(calc(var(--dir)*26%),0)}}
+.snip-blades{transform-origin:50% 46%;animation:snip .24s ease-in-out 4}
+@keyframes snip{50%{transform:rotate(7deg) scale(.96)}}
+.paper-halves{position:relative;width:100%;height:100%}
+.paper-half{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.paper-half svg{width:100%;height:100%}
+.paper-half.left{clip-path:inset(-10% 50% -10% -10%)}
+.paper-half.right{clip-path:inset(-10% -10% -10% 50%)}
+.is-cut .paper-half.left{animation:fallL .9s ease-in forwards}
+.is-cut .paper-half.right{animation:fallR .9s ease-in forwards}
+@keyframes fallL{30%{transform:translate(-7%,2%) rotate(-7deg)}100%{transform:translate(-26%,46%) rotate(-34deg);opacity:.25}}
+@keyframes fallR{30%{transform:translate(7%,2%) rotate(7deg)}100%{transform:translate(26%,46%) rotate(34deg);opacity:.25}}
+.cover-attack{animation:cover .95s ease-in-out forwards;z-index:3}
+@keyframes cover{35%{transform:translate(calc(var(--dir)*30%),-20%) scale(1.18) rotate(calc(var(--dir)*5deg))}
+  70%{transform:translate(calc(var(--dir)*56%),4%) scale(1.28) rotate(calc(var(--dir)*-3deg))}
+  85%{transform:translate(calc(var(--dir)*56%),0) scale(1.24)}
+  100%{transform:translate(calc(var(--dir)*44%),0) scale(1.18)}}
+.covered{animation:covered .95s ease-in forwards}
+@keyframes covered{0%,40%{transform:scale(1)}75%{transform:scale(.62) translateY(14%);filter:brightness(.55)}
+  100%{transform:scale(.5) translateY(20%);filter:brightness(.4);opacity:.55}}
+.tie-bump{animation:tieBump .7s ease-in-out}
+@keyframes tieBump{35%{transform:translateX(calc(var(--dir)*20%))}60%{transform:translateX(calc(var(--dir)*-4%))}}
+.winner-glow{filter:drop-shadow(0 0 24px rgba(255,200,31,.85)) drop-shadow(0 14px 12px rgba(0,0,0,.5))}
+.dim{opacity:.75}
 
-      @media (max-width: 560px) {
-        .lower { grid-template-columns: 1fr; }
-        .arena { min-height: 268px; padding-top: 20px; }
-        .score-num { font-size: 32px; }
-        .choice-btn .c-beats { display: none; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .bob, .count-shake { animation: none; }
-        .arena.shake { animation: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div class="topbar">
-        <h1>Rock<span class="dot-rock">,</span> Paper<span class="dot-paper">,</span> Scissors<span class="dot-scissors">!</span></h1>
-        <div class="top-actions">
-          <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound">Sound: on</button>
-          <button class="icon-btn" id="resetBtn" type="button">Reset match</button>
-        </div>
-      </div>
+.history{flex:none;display:flex;justify-content:center;gap:6px;min-height:22px;align-items:center}
+.h-chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:999px;
+  padding:1px 8px 1px 3px;font-weight:700;font-size:11px;background:rgba(10,10,28,.8)}
+.h-chip .mini{width:16px;height:16px;display:inline-flex}.h-chip .mini svg{width:100%;height:100%}
+.h-chip.w{border-color:#2ee66b;color:#5dff9d}.h-chip.l{border-color:#ff5252;color:#ff9c9c}.h-chip.t{border-color:var(--gold);color:var(--goldb)}
+body:not(.cpu-mode) .h-chip.w{border-color:var(--p1);color:var(--p1b)}
+body:not(.cpu-mode) .h-chip.l{border-color:var(--p2);color:var(--p2b)}
+.h-empty{font-size:11px;font-weight:700;letter-spacing:.2em;color:#7d81ab;text-transform:uppercase}
 
-      <div class="mode-toggle" role="group" aria-label="Game mode">
-        <button class="mode-btn active" type="button" data-mode="cpu" aria-pressed="true">vs Computer</button>
-        <button class="mode-btn" type="button" data-mode="2p" aria-pressed="false">2 Players</button>
-      </div>
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none}
+.choice{appearance:none;border:3px solid #000;border-radius:20px;color:#fff;
+  padding:12px 4px 10px;min-height:clamp(104px,17dvh,142px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:transform .07s,box-shadow .07s,opacity .15s}
+.choice .c-icon{width:clamp(48px,9dvh,72px);height:clamp(48px,9dvh,72px);
+  filter:drop-shadow(0 8px 7px rgba(0,0,0,.5));pointer-events:none}
+.choice .c-icon svg{width:100%;height:100%}
+.choice .c-name{font-family:"Bungee",sans-serif;font-size:clamp(13px,4.1vw,19px);line-height:1.1;
+  text-shadow:2px 2px 0 rgba(0,0,0,.7);pointer-events:none}
+.choice .c-beats{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.9);pointer-events:none}
+.choice[data-choice="rock"]{background:linear-gradient(180deg,#ff7a3c,#e63e00 60%,#b82e00);box-shadow:0 7px 0 #6e1b00,0 14px 24px rgba(0,0,0,.5)}
+.choice[data-choice="paper"]{background:linear-gradient(180deg,#35b6ff,#0077d9 60%,#0057a8);box-shadow:0 7px 0 #003a70,0 14px 24px rgba(0,0,0,.5)}
+.choice[data-choice="scissors"]{background:linear-gradient(180deg,#ffd94d,#f0a500 60%,#c47f00);box-shadow:0 7px 0 #7a4d00,0 14px 24px rgba(0,0,0,.5)}
+.choice:active:not(:disabled){transform:translateY(5px) scale(.98)}
+.choice[data-choice="rock"]:active:not(:disabled){box-shadow:0 2px 0 #6e1b00}
+.choice[data-choice="paper"]:active:not(:disabled){box-shadow:0 2px 0 #003a70}
+.choice[data-choice="scissors"]:active:not(:disabled){box-shadow:0 2px 0 #7a4d00}
+.choice:disabled{opacity:.45}
+body.active-p1 .choice{outline:3px solid rgba(255,45,146,.85);outline-offset:2px}
+body.active-p2 .choice{outline:3px solid rgba(0,217,255,.85);outline-offset:2px}
 
-      <section class="scoreboard" aria-label="Scoreboard">
-        <div class="score-card you">
-          <div class="score-label" id="scoreLabelYou">You</div>
-          <div class="score-num" id="scoreYou">0</div>
-          <div class="pips" id="pipsYou" aria-label="Wins needed: first to 5"></div>
-        </div>
-        <div class="score-mid">
-          <div class="round" id="roundLabel">Round 1</div>
-          <div class="draws" id="drawsLabel">0 draws</div>
-          <div class="streak" id="streakLabel"></div>
-        </div>
-        <div class="score-card cpu">
-          <div class="score-label" id="scoreLabelCpu">Computer</div>
-          <div class="score-num" id="scoreCpu">0</div>
-          <div class="pips" id="pipsCpu"></div>
-        </div>
-      </section>
+/* ===== overlays: handoff / match over ===== */
+.overlay{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;text-align:center;
+  padding:calc(var(--sat) + 18px) 18px calc(var(--sab) + 18px)}
+.overlay.on{display:flex;animation:screenIn .25s cubic-bezier(.2,1.4,.4,1)}
+#handoff{background:radial-gradient(ellipse 80% 55% at 50% 36%,rgba(0,217,255,.28),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),#08081a}
+#matchOver{background:radial-gradient(ellipse 80% 55% at 50% 36%,rgba(255,200,31,.26),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),rgba(6,6,18,.96)}
+.o-kicker{font-family:"Bungee",sans-serif;font-size:clamp(16px,5vw,24px);color:var(--p1b);
+  text-shadow:2px 2px 0 #000;letter-spacing:.03em}
+.o-kicker.gold{color:var(--goldb)}
+.o-big{font-size:clamp(42px,13.5vw,76px);transform:skewX(-3deg)}
+.o-sub{font-weight:600;font-size:clamp(15px,4.4vw,18px);color:#e6e8ff;max-width:400px;line-height:1.45}
+.overlay .big-btn{font-size:clamp(18px,5.6vw,25px);padding:16px 24px;width:min(100%,430px)}
+#handoffBtn{background:linear-gradient(180deg,#8ff4ff,#19c8ee 55%,#0090c8);color:#04222e;
+  box-shadow:0 7px 0 var(--p2d),0 16px 28px rgba(0,0,0,.5)}
+#handoffBtn:active{box-shadow:0 2px 0 var(--p2d)}
+.o-row{display:flex;gap:10px;width:min(100%,430px)}
+.o-row .big-btn{flex:1}
+.o-row .ghost-btn{flex:1;padding:14px 10px}
 
-      <section class="arena" id="arena" aria-label="Game arena">
-        <div class="count-word" id="countWord"></div>
-        <div class="particles" id="particles"></div>
-        <div class="fighters">
-          <div class="fighter" id="fighterYou">
-            <div class="fighter-tag" id="tagYou">You</div>
-            <div class="fighter-stage">
-              <div class="fighter-art" id="artYou"></div>
-            </div>
-            <div class="fighter-shadow"></div>
-            <div class="fighter-name" id="nameYou">Ready?</div>
-          </div>
-          <div class="vs-badge" id="vsBadge">VS</div>
-          <div class="fighter" id="fighterCpu">
-            <div class="fighter-tag" id="tagCpu">Computer</div>
-            <div class="fighter-stage">
-              <div class="fighter-art" id="artCpu"></div>
-            </div>
-            <div class="fighter-shadow"></div>
-            <div class="fighter-name" id="nameCpu">Ready?</div>
-          </div>
-        </div>
-        <div class="verdict" aria-live="polite">
-          <div class="verdict-main" id="verdictMain">Pick your move to start</div>
-          <div class="verdict-sub" id="verdictSub">First to 5 wins the match.</div>
-        </div>
-        <div class="match-banner" id="matchBanner">
-          <div class="big" id="matchTitle">You win the match!</div>
-          <div class="small" id="matchSub"></div>
-          <button class="again-btn" id="againBtn" type="button">Play again</button>
-        </div>
-        <div class="handoff" id="handoff">
-          <div class="big">Pass the phone to Player 2</div>
-          <div class="small">Player 1's pick is locked in and hidden. No peeking!</div>
-          <button class="again-btn" id="handoffBtn" type="button">I'm Player 2 — ready</button>
-        </div>
-      </section>
+/* ===== short screens (small phones) ===== */
+@media(max-height:660px){
+  #screen-game{gap:5px}
+  .util{min-height:32px;padding:5px 10px}
+  .score{padding:5px 10px 7px}
+  .score .s-num{font-size:24px}
+  .banner{padding:7px 8px 6px}
+  .banner .who{font-size:clamp(24px,8vw,34px)}
+  .banner .what{font-size:clamp(18px,5.8vw,26px)}
+  .banner .hint{display:none}
+  .f-stage{width:min(32vw,16dvh);height:min(32vw,16dvh)}
+  .f-tag{font-size:13px}.f-name{font-size:14px}
+  .verdict{min-height:44px}
+  .verdict-main{font-size:clamp(16px,5vw,22px)}
+  .verdict-sub{font-size:12.5px}
+  .history{display:none}
+  .choice{min-height:92px;padding:8px 4px 7px}
+  .choice .c-icon{width:42px;height:42px}
+  .title div{font-size:clamp(34px,12vw,54px)}
+  .trio .t-icon{width:17dvh;height:17dvh}
+}
+/* ===== short landscape ===== */
+@media(max-height:520px){
+  .cabinet{max-width:900px}
+  .title div{font-size:clamp(34px,11dvh,52px)}
+  .trio .t-icon{width:15dvh;height:15dvh}
+  #startBtn{padding:11px 26px;font-size:24px}
+  .mode-card{padding:10px 16px}.mode-card .m-name{font-size:28px}
+  #screen-game{gap:5px}
+  .banner{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 10px}
+  .banner .who{font-size:30px}.banner .what{font-size:24px}.banner .hint{display:none}
+  .score .s-num{font-size:24px}.pips{margin-top:2px}
+  .f-stage{width:min(24vw,17dvh);height:min(24vw,17dvh)}
+  .f-tag{display:none}.f-name{font-size:13px}
+  .score,.score.right{text-align:center}.score .pips,.score.right .pips{justify-content:center}
+  .verdict{min-height:34px}.verdict-main{font-size:19px}.verdict-sub{display:none}
+  .choice{min-height:76px;padding:7px 4px 6px}.choice .c-icon{width:38px;height:38px}.choice .c-beats{display:none}
+  .history{display:none}.credit-mid{display:none}
+  .o-big{font-size:44px}
+}
+@media(max-width:340px){
+  .choice .c-beats{display:none}
+  .hud-mid{min-width:64px}
+  .hud-mid .meta{font-size:10px;letter-spacing:.05em}
+  .credit-mid{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .blink,.pulse,.banner .what,.trio .t-icon,.bob,.count-shake,.bulbs{animation:none}
+  .screen.on,.overlay.on{animation:none}
+  .arena.shake{animation:none}
+  .f-stage,.choice,.big-btn,.mode-card{transition:none}
+}
+</style>
+</head>
+<body class="cpu-mode">
+<div class="cabinet" id="cabinet">
+  <div class="halftone" aria-hidden="true"></div>
 
-      <p class="prompt" id="promptText">Your move — tap one:</p>
-      <div class="choices" role="group" aria-label="Choose your move">
-        <button class="choice-btn" type="button" data-choice="rock">
-          <span class="c-icon" data-icon="rock"></span>
-          <span class="c-name">Rock</span>
-          <span class="c-beats">smashes scissors</span>
-          <span class="c-key">KEY 1</span>
-        </button>
-        <button class="choice-btn" type="button" data-choice="paper">
-          <span class="c-icon" data-icon="paper"></span>
-          <span class="c-name">Paper</span>
-          <span class="c-beats">covers rock</span>
-          <span class="c-key">KEY 2</span>
-        </button>
-        <button class="choice-btn" type="button" data-choice="scissors">
-          <span class="c-icon" data-icon="scissors"></span>
-          <span class="c-name">Scissors</span>
-          <span class="c-beats">cut paper</span>
-          <span class="c-key">KEY 3</span>
-        </button>
-      </div>
+  <!-- ===== ATTRACT ===== -->
+  <section class="screen on" id="screen-attract" aria-label="Title screen">
+    <div class="bulbs" aria-hidden="true"></div>
+    <div class="coin blink">★ INSERT COIN ★</div>
+    <h1 class="title" aria-label="Rock, Paper, Scissors">
+      <div class="chrome chrome-p1">ROCK</div>
+      <div class="chrome chrome-p2 t-paper">PAPER</div>
+      <div class="chrome chrome-gold">SCISSORS</div>
+    </h1>
+    <div class="trio" aria-hidden="true">
+      <span class="t-icon" data-icon="rock"></span>
+      <span class="t-icon" data-icon="paper"></span>
+      <span class="t-icon" data-icon="scissors"></span>
+    </div>
+    <div class="tagline">First to <b>5</b> wins the match</div>
+    <button class="big-btn pulse" id="startBtn" type="button">▶ PRESS START</button>
+    <div class="credit">1 Credit · Free Play</div>
+    <div class="bulbs" aria-hidden="true"></div>
+  </section>
 
-      <div class="lower">
-        <div class="panel">
-          <h2>Recent rounds</h2>
-          <div class="history-row" id="historyRow">
-            <span class="history-empty">No rounds yet — your results will land here.</span>
-          </div>
-        </div>
-        <div class="panel">
-          <h2>How each win happens</h2>
-          <ul class="rules-list">
-            <li><span class="mini" data-icon="rock"></span> Rock <span class="vs-word">smashes</span> <span class="mini" data-icon="scissors"></span> Scissors</li>
-            <li><span class="mini" data-icon="scissors"></span> Scissors <span class="vs-word">cut</span> <span class="mini" data-icon="paper"></span> Paper</li>
-            <li><span class="mini" data-icon="paper"></span> Paper <span class="vs-word">covers</span> <span class="mini" data-icon="rock"></span> Rock</li>
-          </ul>
-        </div>
-      </div>
+  <!-- ===== MODE SELECT ===== -->
+  <section class="screen" id="screen-mode" aria-label="Select mode">
+    <div class="mode-head">
+      <div class="chrome chrome-gold">SELECT MODE</div>
+      <p>Choose your challenger</p>
+    </div>
+    <button class="mode-card" id="modeCpu" type="button">
+      <span class="m-kicker">★ 1 Player</span>
+      <span class="m-name">VS COMPUTER</span>
+      <span class="m-sub">You vs the machine. First to 5 takes the crown.</span><span class="m-icons" aria-hidden="true"><span class="t-icon" data-icon="rock"></span><span class="t-icon" data-icon="paper"></span><span class="t-icon" data-icon="scissors"></span></span>
+    </button>
+    <button class="mode-card" id="mode2p" type="button">
+      <span class="m-kicker">★ 2 Players · Same Phone</span>
+      <span class="m-name">PASS &amp; PLAY</span>
+      <span class="m-sub">Player 1 picks in secret, hands the phone over, Player 2 throws. No peeking!</span><span class="m-versus" aria-hidden="true"><span class="v1">P1</span> <span class="vv">VS</span> <span class="v2">P2</span></span>
+    </button>
+    <div class="rules" aria-label="Rules">
+      <span><b>Rock</b> smashes scissors</span>
+      <span><b>Scissors</b> cut paper</span>
+      <span><b>Paper</b> covers rock</span>
+    </div>
+    <button class="ghost-btn" id="modeBack" type="button">← Back</button>
+  </section>
 
-      <p class="foot-note">Keyboard: press 1, 2 or 3 — or R, P, S — to throw. Scores live for this session only.</p>
+  <!-- ===== GAME ===== -->
+  <section class="screen" id="screen-game" aria-label="Game">
+    <div class="topbar">
+      <button class="util" id="menuBtn" type="button">≡ Menu</button>
+      <div class="credit-mid">★ Free Play ★</div>
+      <button class="util" id="soundBtn" type="button" aria-label="Toggle sound">Sound: On</button>
     </div>
 
-    <script>
-      (function () {
-        "use strict";
+    <div class="hud" aria-label="Scoreboard">
+      <div class="score left">
+        <div class="s-label" id="scoreLabelYou">YOU</div>
+        <div class="s-num" id="scoreYou">0</div>
+        <div class="pips" id="pipsYou"></div>
+      </div>
+      <div class="hud-mid">
+        <div class="round" id="roundLabel">ROUND 1</div>
+        <div class="meta" id="drawsLabel">0 draws · first to 5</div>
+        <div class="streak" id="streakLabel"></div>
+      </div>
+      <div class="score right">
+        <div class="s-label" id="scoreLabelCpu">COMPUTER</div>
+        <div class="s-num" id="scoreCpu">0</div>
+        <div class="pips" id="pipsCpu"></div>
+      </div>
+    </div>
 
-        /* ============ SVG artwork (hand-drawn) ============ */
-        function rockSVG() {
-          return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-            '<path d="M18 88 L26 48 L48 24 L84 20 L104 44 L106 84 L88 102 L36 102 Z" fill="#8d9299"/>' +
-            '<path d="M26 48 L48 24 L62 58 L36 102 L18 88 Z" fill="#767b82"/>' +
-            '<path d="M48 24 L84 20 L104 44 L78 62 L62 58 Z" fill="#a7adb5"/>' +
-            '<path d="M62 58 L78 62 L88 102 L36 102 Z" fill="#9499a0"/>' +
-            '<path d="M34 44 L48 34" stroke="#5d6167" stroke-width="4" stroke-linecap="round"/>' +
-            '<path d="M74 78 L88 70" stroke="#6d7178" stroke-width="4" stroke-linecap="round"/>' +
-            '<path d="M52 84 L64 78" stroke="#7c8087" stroke-width="4" stroke-linecap="round"/>' +
-            '</svg>';
-        }
-        function paperSVG() {
-          return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-            '<path d="M32 8 L76 8 L94 26 L94 112 L32 112 Z" fill="#f4f6f8"/>' +
-            '<path d="M76 8 L94 26 L76 26 Z" fill="#c9d6e2"/>' +
-            '<path d="M32 8 L76 8 L94 26 L94 112 L32 112 Z" fill="none" stroke="#9fb4c7" stroke-width="3"/>' +
-            '<path d="M44 44 L82 44 M44 62 L82 62 M44 80 L70 80" stroke="#7fa8c9" stroke-width="5" stroke-linecap="round"/>' +
-            '</svg>';
-        }
-        function scissorsSVG(snipping) {
-          return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-            '<g class="' + (snipping ? "snip-blades" : "") + '">' +
-            '<path d="M58 56 L100 14 L106 20 L68 62 Z" fill="#c3c9d1"/>' +
-            '<path d="M62 56 L20 14 L14 20 L52 62 Z" fill="#dde2e8"/>' +
-            '</g>' +
-            '<circle cx="60" cy="58" r="5.5" fill="#5d6167"/>' +
-            '<path d="M54 62 L32 92" stroke="#d9501e" stroke-width="9" stroke-linecap="round"/>' +
-            '<path d="M66 62 L88 92" stroke="#d9501e" stroke-width="9" stroke-linecap="round"/>' +
-            '<ellipse cx="27" cy="100" rx="11" ry="8" fill="none" stroke="#d9501e" stroke-width="7" transform="rotate(38 27 100)"/>' +
-            '<ellipse cx="93" cy="100" rx="11" ry="8" fill="none" stroke="#d9501e" stroke-width="7" transform="rotate(-38 93 100)"/>' +
-            '</svg>';
-        }
-        function mysterySVG() {
-          return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-            '<circle cx="60" cy="60" r="46" fill="#3a3d46"/>' +
-            '<circle cx="60" cy="60" r="46" fill="none" stroke="#555963" stroke-width="3" stroke-dasharray="7 8"/>' +
-            '<text x="60" y="80" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="52" fill="#f5c94d">?</text>' +
-            '</svg>';
-        }
-        function artFor(choice, opts) {
-          opts = opts || {};
-          if (choice === "rock") return rockSVG();
-          if (choice === "paper") {
-            if (opts.splittable) {
-              return '<div class="paper-halves"><div class="paper-half left">' + paperSVG() + '</div><div class="paper-half right">' + paperSVG() + '</div></div>';
-            }
-            return paperSVG();
-          }
-          if (choice === "scissors") return scissorsSVG(opts.snipping);
-          return mysterySVG();
-        }
+    <div class="banner" id="banner" aria-live="polite">
+      <div class="chrome chrome-gold who" id="bannerWho">YOUR TURN</div>
+      <div class="what" id="bannerWhat">PICK YOUR MOVE!</div>
+      <div class="hint" id="bannerHint">Tap a move to throw</div>
+    </div>
 
-        /* fill static icons */
-        document.querySelectorAll("[data-icon]").forEach(function (el) {
-          el.innerHTML = artFor(el.getAttribute("data-icon"));
-        });
+    <div class="arena" id="arena">
+      <div class="count-word chrome chrome-gold" id="countWord"></div>
+      <div class="particles" id="particles"></div>
+      <div class="fighters">
+        <div class="fighter" id="fighterYou">
+          <div class="f-tag" id="tagYou">YOU</div>
+          <div class="f-stage"><div class="f-art" id="artYou"></div></div>
+          <div class="f-name" id="nameYou">Ready?</div>
+        </div>
+        <div class="vs" id="vsBadge">VS</div>
+        <div class="fighter" id="fighterCpu">
+          <div class="f-tag" id="tagCpu">COMPUTER</div>
+          <div class="f-stage"><div class="f-art" id="artCpu"></div></div>
+          <div class="f-name" id="nameCpu">Ready?</div>
+        </div>
+      </div>
+      <div class="verdict" aria-live="polite">
+        <div class="verdict-main" id="verdictMain">Pick your move!</div>
+        <div class="verdict-sub" id="verdictSub">First to 5 wins the match.</div>
+      </div>
+    </div>
 
-        /* ============ state ============ */
-        var CHOICES = ["rock", "paper", "scissors"];
-        var BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
-        var VERB = { rock: "smashes", paper: "covers", scissors: "cut" };
-        var MATCH_TARGET = 5;
-        var state = {
-          you: 0, cpu: 0, draws: 0, round: 0,
-          streak: 0, streakSide: 0, bestStreak: 0, bestStreakSide: 1,
-          busy: false, matchOver: false,
-          sound: true,
-          mode: "cpu", turn: 1, p1Pick: null, handoffOpen: false
-        };
-        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    <div class="history" id="historyRow"><span class="h-empty">No rounds yet</span></div>
 
-        /* ============ dom ============ */
-        var $ = function (id) { return document.getElementById(id); };
-        var arena = $("arena"), artYou = $("artYou"), artCpu = $("artCpu"),
-            nameYou = $("nameYou"), nameCpu = $("nameCpu"),
-            countWord = $("countWord"), particlesBox = $("particles"),
-            verdictMain = $("verdictMain"), verdictSub = $("verdictSub"),
-            scoreYou = $("scoreYou"), scoreCpu = $("scoreCpu"),
-            drawsLabel = $("drawsLabel"), roundLabel = $("roundLabel"),
-            streakLabel = $("streakLabel"),
-            pipsYou = $("pipsYou"), pipsCpu = $("pipsCpu"),
-            historyRow = $("historyRow"),
-            matchBanner = $("matchBanner"), matchTitle = $("matchTitle"), matchSub = $("matchSub"),
-            promptText = $("promptText"), vsBadge = $("vsBadge"),
-            scoreLabelYou = $("scoreLabelYou"), scoreLabelCpu = $("scoreLabelCpu"),
-            tagYou = $("tagYou"), tagCpu = $("tagCpu"),
-            handoff = $("handoff");
-        var choiceBtns = Array.prototype.slice.call(document.querySelectorAll(".choice-btn"));
-        var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".mode-btn"));
+    <div class="choices" role="group" aria-label="Choose your move">
+      <button class="choice" type="button" data-choice="rock" aria-label="Throw rock, smashes scissors">
+        <span class="c-icon" data-icon="rock"></span><span class="c-name">ROCK</span><span class="c-beats">Smashes scissors</span>
+      </button>
+      <button class="choice" type="button" data-choice="paper" aria-label="Throw paper, covers rock">
+        <span class="c-icon" data-icon="paper"></span><span class="c-name">PAPER</span><span class="c-beats">Covers rock</span>
+      </button>
+      <button class="choice" type="button" data-choice="scissors" aria-label="Throw scissors, cuts paper">
+        <span class="c-icon" data-icon="scissors"></span><span class="c-name">SCISSORS</span><span class="c-beats">Cuts paper</span>
+      </button>
+    </div>
+  </section>
 
-        function buildPips() {
-          var i, h = "";
-          for (i = 0; i < MATCH_TARGET; i++) h += '<span class="pip"></span>';
-          pipsYou.innerHTML = h; pipsCpu.innerHTML = h;
-        }
-        function paintScore() {
-          scoreYou.textContent = state.you;
-          scoreCpu.textContent = state.cpu;
-          drawsLabel.textContent = state.draws + (state.draws === 1 ? " draw" : " draws");
-          roundLabel.textContent = "Round " + (state.round + 1);
-          if (state.streak >= 2 && (state.mode === "2p" || state.streakSide === 1)) {
-            streakLabel.textContent = state.mode === "2p"
-              ? "Player " + state.streakSide + " · " + state.streak + " wins in a row"
-              : state.streak + " wins in a row";
-          } else {
-            streakLabel.textContent = "";
-          }
-          Array.prototype.forEach.call(pipsYou.children, function (p, i) {
-            p.className = "pip" + (i < state.you ? " on-you" : "");
-          });
-          Array.prototype.forEach.call(pipsCpu.children, function (p, i) {
-            p.className = "pip" + (i < state.cpu ? " on-cpu" : "");
-          });
-        }
-        function setIdleArt() {
-          artYou.innerHTML = artFor(null);
-          artCpu.innerHTML = artFor(null);
-          artYou.className = "fighter-art bob";
-          artCpu.className = "fighter-art bob";
-          artYou.style.removeProperty("--dir");
-          artCpu.style.removeProperty("--dir");
-          nameYou.textContent = "Ready?";
-          nameCpu.textContent = "Ready?";
-        }
+  <!-- ===== HANDOFF ===== -->
+  <div class="overlay" id="handoff" role="dialog" aria-label="Pass the phone to Player 2">
+    <div class="bulbs" style="width:100%" aria-hidden="true"></div>
+    <div class="o-kicker">✓ PLAYER 1 LOCKED IN</div>
+    <div class="o-big chrome chrome-p2">PASS TO<br>PLAYER 2</div>
+    <p class="o-sub">Player 1's pick is hidden. Hand the phone over — no peeking!</p>
+    <button class="big-btn pulse" id="handoffBtn" type="button">I'M PLAYER 2 — READY!</button>
+    <div class="bulbs" style="width:100%" aria-hidden="true"></div>
+  </div>
 
-        /* ============ sound (synthesised, no files) ============ */
-        var audioCtx = null;
-        function ac() {
-          if (!audioCtx) {
-            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
-          }
-          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-          return audioCtx;
-        }
-        function tone(freq, dur, type, vol, when) {
-          if (!state.sound) return;
-          var ctx = ac(); if (!ctx) return;
-          var t = ctx.currentTime + (when || 0);
-          var o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(vol || 0.15, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t); o.stop(t + dur + 0.02);
-        }
-        function noiseBurst(dur, freq, vol, when) {
-          if (!state.sound) return;
-          var ctx = ac(); if (!ctx) return;
-          var t = ctx.currentTime + (when || 0);
-          var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          var d = buf.getChannelData(0);
-          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-          var src = ctx.createBufferSource(); src.buffer = buf;
-          var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq;
-          var g = ctx.createGain(); g.gain.value = vol;
-          src.connect(f); f.connect(g); g.connect(ctx.destination);
-          src.start(t);
-        }
-        var sfx = {
-          tick: function () { tone(520, 0.09, "square", 0.06); },
-          shoot: function () { tone(880, 0.16, "square", 0.09); },
-          smash: function () { tone(85, 0.3, "sine", 0.5); noiseBurst(0.22, 500, 0.5); noiseBurst(0.18, 380, 0.4, 0.28); tone(70, 0.25, "sine", 0.4, 0.28); },
-          snip: function () { noiseBurst(0.05, 5000, 0.35); noiseBurst(0.05, 5000, 0.35, 0.16); noiseBurst(0.05, 5000, 0.35, 0.32); noiseBurst(0.05, 5000, 0.3, 0.48); },
-          swish: function () { noiseBurst(0.4, 1200, 0.22); tone(300, 0.35, "sine", 0.05); },
-          tie: function () { tone(440, 0.12, "triangle", 0.12); tone(440, 0.12, "triangle", 0.12, 0.16); },
-          win: function () { tone(523, 0.14, "triangle", 0.14); tone(659, 0.14, "triangle", 0.14, 0.12); tone(784, 0.22, "triangle", 0.16, 0.24); },
-          lose: function () { tone(392, 0.16, "triangle", 0.13); tone(330, 0.16, "triangle", 0.13, 0.14); tone(262, 0.26, "triangle", 0.13, 0.28); },
-          fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.15, i * 0.13); }); }
-        };
+  <!-- ===== MATCH OVER ===== -->
+  <div class="overlay" id="matchOver" role="dialog" aria-label="Match over">
+    <div class="o-kicker gold blink">★ MATCH OVER ★</div>
+    <div class="o-big chrome chrome-gold" id="matchTitle">YOU WIN!</div>
+    <p class="o-sub" id="matchSub"></p>
+    <div class="o-row">
+      <button class="big-btn pulse" id="againBtn" type="button">REMATCH</button>
+      <button class="ghost-btn" id="matchMenuBtn" type="button">Menu</button>
+    </div>
+  </div>
 
-        /* ============ particles ============ */
-        function burst(sideEl, colors, count) {
-          if (reducedMotion) return;
-          var arenaRect = arena.getBoundingClientRect();
-          var r = sideEl.getBoundingClientRect();
-          var cx = r.left - arenaRect.left + r.width / 2;
-          var cy = r.top - arenaRect.top + r.height / 2;
-          for (var i = 0; i < count; i++) {
-            var p = document.createElement("span");
-            p.className = "particle";
-            var size = 5 + Math.random() * 9;
-            p.style.width = size + "px";
-            p.style.height = size * (0.4 + Math.random() * 0.6) + "px";
-            p.style.background = colors[i % colors.length];
-            p.style.left = cx + "px";
-            p.style.top = cy + "px";
-            particlesBox.appendChild(p);
-            var ang = Math.random() * Math.PI * 2;
-            var dist = 40 + Math.random() * 110;
-            var dx = Math.cos(ang) * dist;
-            var dy = Math.sin(ang) * dist - 30;
-            var rot = (Math.random() - 0.5) * 320;
-            p.animate([
-              { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-              { transform: "translate(" + dx + "px," + (dy + 90) + "px) rotate(" + rot + "deg)", opacity: 0 }
-            ], { duration: 650 + Math.random() * 400, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = (function (el) {
-              return function () { el.remove(); };
-            })(p);
-          }
-        }
-        function confetti() {
-          if (reducedMotion) return;
-          var colors = ["#f5c94d", "#7ddb9f", "#4b9bd8", "#f0652f", "#ffffff"];
-          for (var i = 0; i < 60; i++) {
-            var p = document.createElement("span");
-            p.className = "particle";
-            var size = 6 + Math.random() * 8;
-            p.style.width = size + "px";
-            p.style.height = size * 0.5 + "px";
-            p.style.background = colors[i % colors.length];
-            p.style.left = Math.random() * 100 + "%";
-            p.style.top = "-12px";
-            particlesBox.appendChild(p);
-            var dx = (Math.random() - 0.5) * 120;
-            var fall = arena.offsetHeight + 40;
-            p.animate([
-              { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-              { transform: "translate(" + dx + "px," + fall + "px) rotate(" + (Math.random() * 540 - 270) + "deg)", opacity: 0.9 }
-            ], { duration: 1400 + Math.random() * 900, delay: Math.random() * 350, easing: "cubic-bezier(.3,.6,.6,1)" }).onfinish = (function (el) {
-              return function () { el.remove(); };
-            })(p);
-          }
-        }
+  <div class="crt" aria-hidden="true"></div>
+</div>
 
-        /* ============ helpers ============ */
-        function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-        function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
-        function showWord(text) {
-          countWord.textContent = text;
-          countWord.classList.remove("pop");
-          void countWord.offsetWidth;
-          countWord.style.opacity = "1";
-          countWord.classList.add("pop");
-        }
-        function hideWord() { countWord.style.opacity = "0"; countWord.classList.remove("pop"); }
-        function setChoicesEnabled(on) {
-          choiceBtns.forEach(function (b) { b.disabled = !on; });
-        }
-        function addHistory(iconPick, cls, label) {
-          var empty = historyRow.querySelector(".history-empty");
-          if (empty) empty.remove();
-          var chip = document.createElement("span");
-          chip.className = "chip " + cls;
-          chip.innerHTML = '<span class="mini">' + artFor(iconPick) + "</span>" + label;
-          historyRow.insertBefore(chip, historyRow.firstChild);
-          while (historyRow.children.length > 10) historyRow.removeChild(historyRow.lastChild);
-        }
+<script>
+(function(){
+"use strict";
+/* ===== artwork (original, hand-drawn SVG) ===== */
+function rockSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<path d="M16 90 L24 46 L47 22 L85 18 L106 43 L108 86 L89 104 L34 104 Z" fill="#9aa1ab" stroke="#14141f" stroke-width="5" stroke-linejoin="round"/>'+
+ '<path d="M24 46 L47 22 L63 58 L34 104 L16 90 Z" fill="#7c828c"/>'+
+ '<path d="M47 22 L85 18 L106 43 L79 62 L63 58 Z" fill="#bcc2cb"/>'+
+ '<path d="M63 58 L79 62 L89 104 L34 104 Z" fill="#a3a9b3"/>'+
+ '<path d="M34 43 L49 33 M75 79 L90 70 M52 86 L65 79" stroke="#565b63" stroke-width="5" stroke-linecap="round"/></svg>';}
+function paperSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<path d="M30 6 L77 6 L96 26 L96 114 L30 114 Z" fill="#f7fafc" stroke="#14141f" stroke-width="5" stroke-linejoin="round"/>'+
+ '<path d="M77 6 L96 26 L77 26 Z" fill="#bcd3e8"/>'+
+ '<path d="M43 45 L83 45 M43 63 L83 63 M43 81 L69 81" stroke="#3d8fd1" stroke-width="6" stroke-linecap="round"/></svg>';}
+function scissorsSVG(snipping){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<g class="'+(snipping?"snip-blades":"")+'">'+
+ '<path d="M57 57 L102 12 L109 19 L67 63 Z" fill="#c9d0da" stroke="#14141f" stroke-width="4" stroke-linejoin="round"/>'+
+ '<path d="M63 57 L18 12 L11 19 L53 63 Z" fill="#eef2f7" stroke="#14141f" stroke-width="4" stroke-linejoin="round"/></g>'+
+ '<circle cx="60" cy="59" r="6" fill="#3c4048" stroke="#14141f" stroke-width="3"/>'+
+ '<path d="M53 64 L31 93 M67 64 L89 93" stroke="#e63e00" stroke-width="10" stroke-linecap="round"/>'+
+ '<ellipse cx="26" cy="101" rx="12" ry="9" fill="none" stroke="#e63e00" stroke-width="8" transform="rotate(38 26 101)"/>'+
+ '<ellipse cx="94" cy="101" rx="12" ry="9" fill="none" stroke="#e63e00" stroke-width="8" transform="rotate(-38 94 101)"/></svg>';}
+function mysterySVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<circle cx="60" cy="60" r="47" fill="#23234a" stroke="#ffc81f" stroke-width="4" stroke-dasharray="8 7"/>'+
+ '<text x="60" y="83" text-anchor="middle" font-family="Bungee,sans-serif" font-size="56" fill="#ffc81f">?</text></svg>';}
+function artFor(choice,opts){opts=opts||{};
+  if(choice==="rock")return rockSVG();
+  if(choice==="paper")return opts.splittable
+    ?'<div class="paper-halves"><div class="paper-half left">'+paperSVG()+'</div><div class="paper-half right">'+paperSVG()+'</div></div>'
+    :paperSVG();
+  if(choice==="scissors")return scissorsSVG(opts.snipping);
+  return mysterySVG();}
+document.querySelectorAll("[data-icon]").forEach(function(el){el.innerHTML=artFor(el.getAttribute("data-icon"));});
 
-        /* ============ mode ============ */
-        function setModeEnabled(on) {
-          modeBtns.forEach(function (b) { b.disabled = !on; });
-        }
-        function applyModeLabels() {
-          var twoP = state.mode === "2p";
-          scoreLabelYou.textContent = twoP ? "Player 1" : "You";
-          scoreLabelCpu.textContent = twoP ? "Player 2" : "Computer";
-          tagYou.textContent = twoP ? "Player 1" : "You";
-          tagCpu.textContent = twoP ? "Player 2" : "Computer";
-          modeBtns.forEach(function (b) {
-            var active = b.getAttribute("data-mode") === state.mode;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-pressed", active ? "true" : "false");
-          });
-        }
-        function setMode(m) {
-          if (state.mode === m || state.busy) return;
-          state.mode = m;
-          applyModeLabels();
-          resetGame();
-        }
+/* ===== state ===== */
+var CHOICES=["rock","paper","scissors"];
+var BEATS={rock:"scissors",paper:"rock",scissors:"paper"};
+var VERB={rock:"smashes",paper:"covers",scissors:"cut"};
+var TARGET=5;
+var state={mode:"cpu",you:0,cpu:0,draws:0,round:0,streak:0,streakSide:0,
+  bestStreak:0,bestSide:1,busy:false,matchOver:false,sound:true,
+  turn:1,p1Pick:null,handoffOpen:false,screen:"attract"};
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var $=function(id){return document.getElementById(id);};
+var arena=$("arena"),artYou=$("artYou"),artCpu=$("artCpu"),nameYou=$("nameYou"),nameCpu=$("nameCpu"),
+  countWord=$("countWord"),particlesBox=$("particles"),verdictMain=$("verdictMain"),verdictSub=$("verdictSub"),
+  banner=$("banner"),bannerWho=$("bannerWho"),bannerWhat=$("bannerWhat"),bannerHint=$("bannerHint"),
+  vsBadge=$("vsBadge"),historyRow=$("historyRow"),handoff=$("handoff"),matchOverEl=$("matchOver");
+var choiceBtns=[].slice.call(document.querySelectorAll(".choice"));
 
-        /* ============ picking & the handoff ============ */
-        function onPick(pick) {
-          if (state.busy || state.matchOver || state.handoffOpen) return;
-          if (state.mode === "2p" && state.turn === 1) {
-            /* Player 1 locks in: store the pick, reveal nothing, hand the phone over */
-            state.p1Pick = pick;
-            state.turn = 2;
-            showHandoff();
-            return;
-          }
-          if (state.mode === "2p") {
-            var p1 = state.p1Pick;
-            state.p1Pick = null;
-            runRound(p1, pick);
-          } else {
-            runRound(pick, CHOICES[Math.floor(Math.random() * 3)]);
-          }
-        }
-        function showHandoff() {
-          state.handoffOpen = true;
-          setChoicesEnabled(false);
-          setIdleArt();
-          nameYou.textContent = "Locked in";
-          nameCpu.textContent = "Waiting…";
-          verdictMain.textContent = "";
-          verdictMain.className = "verdict-main";
-          verdictSub.textContent = "";
-          promptText.textContent = "Hand the phone to Player 2.";
-          handoff.classList.add("show");
-          $("handoffBtn").focus();
-        }
-        function hideHandoff() {
-          state.handoffOpen = false;
-          handoff.classList.remove("show");
-        }
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
 
-        /* ============ the round ============ */
-        async function runRound(youPick, cpuPick) {
-          if (state.busy || state.matchOver) return;
-          state.busy = true;
-          setModeEnabled(false);
-          setChoicesEnabled(false);
-          promptText.textContent = "Throwing…";
-          verdictMain.textContent = "";
-          verdictMain.className = "verdict-main";
-          verdictSub.textContent = "";
-          vsBadge.style.visibility = "hidden";
+/* ===== sound: chiptune synth, no files ===== */
+var audioCtx=null;
+function ac(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+function tone(freq,dur,type,vol,when,slideTo){if(!state.sound)return;var ctx=ac();if(!ctx)return;
+  var t=ctx.currentTime+(when||0),o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"square";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02);}
+function noise(dur,freq,vol,when){if(!state.sound)return;var ctx=ac();if(!ctx)return;
+  var t=ctx.currentTime+(when||0),len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=freq;
+  var g=ctx.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);}
+var sfx={
+  coin:function(){tone(988,.09,"square",.07);tone(1319,.28,"square",.07,.09);},
+  select:function(){tone(660,.07,"square",.06);tone(990,.1,"square",.06,.07);},
+  lock:function(){tone(440,.08,"square",.07);tone(880,.14,"square",.07,.08);},
+  tick:function(){tone(523,.08,"square",.055);},
+  shoot:function(){tone(784,.1,"square",.08);tone(1047,.2,"square",.08,.09);},
+  smash:function(){tone(85,.3,"sine",.5);noise(.22,500,.5);noise(.18,380,.4,.28);tone(70,.25,"sine",.4,.28);},
+  snip:function(){for(var i=0;i<4;i++)noise(.05,5200,.32,i*.16);},
+  swish:function(){noise(.4,1200,.22);tone(300,.35,"sine",.05,0,520);},
+  tie:function(){tone(440,.12,"triangle",.12);tone(440,.12,"triangle",.12,.16);},
+  win:function(){[523,659,784].forEach(function(f,i){tone(f,.16,"square",.06,i*.11);});},
+  lose:function(){[392,330,262].forEach(function(f,i){tone(f,.18,"square",.055,i*.13);});},
+  fanfare:function(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.22,"square",.07,i*.13);});}
+};
 
-          /* countdown: both shake as rocks, words cycle */
-          artYou.innerHTML = rockSVG();
-          artCpu.innerHTML = rockSVG();
-          nameYou.textContent = "…";
-          nameCpu.textContent = "…";
-          if (reducedMotion) {
-            artYou.className = "fighter-art";
-            artCpu.className = "fighter-art";
-          } else {
-            artYou.className = "fighter-art count-shake";
-            artCpu.className = "fighter-art count-shake";
-            var words = ["ROCK", "PAPER", "SCISSORS"];
-            for (var i = 0; i < words.length; i++) {
-              showWord(words[i] + "…");
-              sfx.tick();
-              await wait(430);
-            }
-            showWord("SHOOT!");
-            sfx.shoot();
-            await wait(240);
-          }
-          hideWord();
+/* ===== screens ===== */
+function showScreen(name){state.screen=name;
+  ["attract","mode","game"].forEach(function(n){$("screen-"+n).classList.toggle("on",n===name);});}
+function setBanner(who,what,hint,side){
+  bannerWho.textContent=who;bannerWhat.textContent=what;bannerHint.textContent=hint||"";
+  banner.className="banner"+(side==="p1"?" side-p1":side==="p2"?" side-p2":"");
+  bannerWho.className="chrome who "+(side==="p1"?"chrome-p1":side==="p2"?"chrome-p2":"chrome-gold");
+  document.body.classList.toggle("active-p1",side==="p1");
+  document.body.classList.toggle("active-p2",side==="p2");}
+function bannerPickTurn(){
+  if(state.mode==="2p")setBanner("PLAYER 1","PICK YOUR MOVE!","Player 2 — look away!","p1");
+  else setBanner("YOUR TURN","PICK YOUR MOVE!","Tap a move to throw","cpu");}
+function setChoices(on){choiceBtns.forEach(function(b){b.disabled=!on;});}
+function setIdleArt(){
+  artYou.innerHTML=artFor(null);artCpu.innerHTML=artFor(null);
+  artYou.className="f-art bob";artCpu.className="f-art bob";
+  artYou.style.removeProperty("--dir");artCpu.style.removeProperty("--dir");
+  nameYou.textContent="Ready?";nameCpu.textContent="Ready?";}
+function buildPips(){var h="";for(var i=0;i<TARGET;i++)h+='<span class="pip"></span>';
+  $("pipsYou").innerHTML=h;$("pipsCpu").innerHTML=h;}
+function paintScore(){
+  $("scoreYou").textContent=state.you;$("scoreCpu").textContent=state.cpu;
+  $("roundLabel").textContent="ROUND "+(state.round+1);
+  $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to 5";
+  var st=$("streakLabel");
+  if(state.streak>=2&&(state.mode==="2p"||state.streakSide===1)){
+    st.textContent=(state.mode==="2p"?"P"+state.streakSide+" ":"")+"🔥 "+state.streak+" IN A ROW";
+  }else st.textContent="";
+  [].forEach.call($("pipsYou").children,function(p,i){p.className="pip"+(i<state.you?" on-l":"");});
+  [].forEach.call($("pipsCpu").children,function(p,i){p.className="pip"+(i<state.cpu?" on-r":"");});}
+function addHistory(pick,cls,label){
+  var empty=historyRow.querySelector(".h-empty");if(empty)empty.remove();
+  var chip=document.createElement("span");chip.className="h-chip "+cls;
+  chip.innerHTML='<span class="mini">'+artFor(pick)+"</span>"+label;
+  historyRow.insertBefore(chip,historyRow.firstChild);
+  while(historyRow.children.length>6)historyRow.removeChild(historyRow.lastChild);}
 
-          /* reveal */
-          var tie = youPick === cpuPick;
-          var youWin = !tie && BEATS[youPick] === cpuPick;
-          var winner = tie ? null : (youWin ? youPick : cpuPick);
-          var loser = tie ? null : (youWin ? cpuPick : youPick);
-          var winnerArt = youWin ? artYou : artCpu;
-          var loserArt = youWin ? artCpu : artYou;
-          var winnerSide = youWin ? artYou : artCpu;
+/* ===== particles ===== */
+function burst(el,colors,count){if(reduced)return;
+  var aR=arena.getBoundingClientRect(),r=el.getBoundingClientRect();
+  var cx=r.left-aR.left+r.width/2,cy=r.top-aR.top+r.height/2;
+  for(var i=0;i<count;i++){var p=document.createElement("span");p.className="particle";
+    var s=5+Math.random()*9;p.style.width=s+"px";p.style.height=s*(0.4+Math.random()*0.6)+"px";
+    p.style.background=colors[i%colors.length];p.style.left=cx+"px";p.style.top=cy+"px";
+    particlesBox.appendChild(p);
+    var ang=Math.random()*Math.PI*2,dist=40+Math.random()*110;
+    p.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+(Math.cos(ang)*dist)+"px,"+(Math.sin(ang)*dist+60)+"px) rotate("+((Math.random()-0.5)*320)+"deg)",opacity:0}],
+      {duration:650+Math.random()*400,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=(function(e){return function(){e.remove();};})(p);}}
+function confetti(){if(reduced)return;
+  var colors=["#ffc81f","#ff2d92","#00d9ff","#5dff9d","#ffffff"];
+  for(var i=0;i<70;i++){var p=document.createElement("span");p.className="particle";
+    var s=6+Math.random()*8;p.style.width=s+"px";p.style.height=s*0.5+"px";
+    p.style.background=colors[i%colors.length];p.style.left=Math.random()*100+"%";p.style.top="-12px";
+    particlesBox.appendChild(p);
+    p.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+((Math.random()-0.5)*120)+"px,"+(arena.offsetHeight+40)+"px) rotate("+(Math.random()*540-270)+"deg)",opacity:0.9}],
+      {duration:1400+Math.random()*900,delay:Math.random()*350,easing:"cubic-bezier(.3,.6,.6,1)"}).onfinish=(function(e){return function(){e.remove();};})(p);}}
 
-          artYou.innerHTML = artFor(youPick, { splittable: true, snipping: !tie && youPick === "scissors" && youWin });
-          artCpu.innerHTML = artFor(cpuPick, { splittable: true, snipping: !tie && cpuPick === "scissors" && !youWin });
-          artYou.className = "fighter-art";
-          artCpu.className = "fighter-art";
-          nameYou.textContent = cap(youPick);
-          nameCpu.textContent = cap(cpuPick);
-          await wait(reducedMotion ? 60 : 260);
+/* ===== game flow ===== */
+function applyLabels(){var two=state.mode==="2p";
+  document.body.classList.toggle("cpu-mode",!two);
+  $("scoreLabelYou").textContent=two?"PLAYER 1":"YOU";
+  $("scoreLabelCpu").textContent=two?"PLAYER 2":"COMPUTER";
+  $("tagYou").textContent=two?"PLAYER 1":"YOU";
+  $("tagCpu").textContent=two?"PLAYER 2":"COMPUTER";}
+function startGame(mode){state.mode=mode;applyLabels();resetGame();showScreen("game");}
+function resetGame(){
+  state.you=0;state.cpu=0;state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
+  state.bestStreak=0;state.bestSide=1;state.matchOver=false;state.busy=false;
+  state.turn=1;state.p1Pick=null;state.handoffOpen=false;
+  handoff.classList.remove("on");matchOverEl.classList.remove("on");
+  historyRow.innerHTML='<span class="h-empty">No rounds yet</span>';
+  verdictMain.textContent=state.mode==="2p"?"Player 1 picks first!":"Pick your move!";
+  verdictMain.className="verdict-main";
+  verdictSub.textContent="First to 5 wins the match.";
+  vsBadge.style.visibility="visible";
+  bannerPickTurn();setIdleArt();paintScore();setChoices(true);}
+function onPick(pick){
+  if(state.screen!=="game"||state.busy||state.matchOver||state.handoffOpen)return;
+  buzz(12);
+  if(state.mode==="2p"&&state.turn===1){
+    state.p1Pick=pick;state.turn=2;sfx.lock();showHandoff();return;}
+  if(state.mode==="2p"){var p1=state.p1Pick;state.p1Pick=null;runRound(p1,pick);}
+  else runRound(pick,CHOICES[Math.floor(Math.random()*3)]);}
+function showHandoff(){
+  state.handoffOpen=true;setChoices(false);setIdleArt();
+  nameYou.textContent="Locked in";nameCpu.textContent="Waiting…";
+  verdictMain.textContent="";verdictMain.className="verdict-main";verdictSub.textContent="";
+  setBanner("PLAYER 1","LOCKED IN!","Pass the phone to Player 2 ▶","p1");
+  handoff.classList.add("on");buzz([20,40,20]);
+  setTimeout(function(){$("handoffBtn").focus();},60);}
+function showWord(t){countWord.textContent=t;countWord.classList.remove("pop");
+  void countWord.offsetWidth;countWord.style.opacity="1";countWord.classList.add("pop");}
+function hideWord(){countWord.style.opacity="0";countWord.classList.remove("pop");}
 
-          state.round++;
+async function runRound(youPick,cpuPick){
+  if(state.busy||state.matchOver)return;
+  state.busy=true;setChoices(false);
+  setBanner("GET READY!","SHOOT ON THREE!",state.mode==="2p"?"Both picks locked in":"The computer throws too","cpu");
+  verdictMain.textContent="";verdictMain.className="verdict-main";verdictSub.textContent="";
+  vsBadge.style.visibility="hidden";
+  artYou.innerHTML=rockSVG();artCpu.innerHTML=rockSVG();
+  nameYou.textContent="…";nameCpu.textContent="…";
+  if(reduced){artYou.className="f-art";artCpu.className="f-art";await wait(250);}
+  else{
+    artYou.className="f-art count-shake";artCpu.className="f-art count-shake";
+    var words=["ROCK","PAPER","SCISSORS"];
+    for(var i=0;i<words.length;i++){showWord(words[i]+"…");sfx.tick();buzz(8);await wait(400);}
+    showWord("SHOOT!");sfx.shoot();buzz(30);await wait(230);}
+  hideWord();
+  var tie=youPick===cpuPick;
+  var youWin=!tie&&BEATS[youPick]===cpuPick;
+  var winner=tie?null:(youWin?youPick:cpuPick);
+  var loser=tie?null:(youWin?cpuPick:youPick);
+  var winnerArt=youWin?artYou:artCpu,loserArt=youWin?artCpu:artYou;
+  artYou.innerHTML=artFor(youPick,{splittable:true,snipping:!tie&&youPick==="scissors"&&youWin});
+  artCpu.innerHTML=artFor(cpuPick,{splittable:true,snipping:!tie&&cpuPick==="scissors"&&!youWin});
+  artYou.className="f-art";artCpu.className="f-art";
+  nameYou.textContent=cap(youPick);nameCpu.textContent=cap(cpuPick);
+  buzz(25);
+  await wait(reduced?60:240);
+  state.round++;
+  if(tie){
+    state.draws++;state.streak=0;state.streakSide=0;
+    artYou.style.setProperty("--dir","1");artCpu.style.setProperty("--dir","-1");
+    artYou.classList.add("tie-bump");artCpu.classList.add("tie-bump");
+    sfx.tie();
+    verdictMain.textContent="It's a tie!";verdictMain.classList.add("tie");
+    verdictSub.textContent=(state.mode==="2p"?"Both threw ":"You both threw ")+cap(youPick)+". No points — go again.";
+    addHistory(youPick,"t","Tied");
+  }else{
+    var dir=youWin?1:-1;
+    winnerArt.style.setProperty("--dir",String(dir));
+    loserArt.style.setProperty("--dir",String(dir));
+    if(winner==="rock"){
+      winnerArt.classList.add("smash-attack");loserArt.classList.add("smashed");
+      if(!reduced){await wait(430);arena.classList.add("shake");sfx.smash();buzz([40,30,60]);
+        burst(loserArt,["#c9d0da","#8d9299","#ffc81f"],18);
+        setTimeout(function(){arena.classList.remove("shake");},480);}
+      else sfx.smash();
+    }else if(winner==="scissors"){
+      winnerArt.classList.add("cut-attack");sfx.snip();
+      await wait(reduced?60:380);
+      loserArt.classList.add("is-cut");
+      burst(loserArt,["#f7fafc","#bcd3e8","#35b6ff"],12);
+    }else{
+      winnerArt.classList.add("cover-attack");loserArt.classList.add("covered");sfx.swish();}
+    winnerArt.classList.add("winner-glow");
+    if(!youWin)loserArt.classList.add("dim");
+    var winSide=youWin?1:2;
+    if(state.streakSide===winSide)state.streak++;else{state.streakSide=winSide;state.streak=1;}
+    if((state.mode==="2p"||winSide===1)&&state.streak>state.bestStreak){
+      state.bestStreak=state.streak;state.bestSide=winSide;}
+    if(youWin)state.you++;else state.cpu++;
+    if(state.mode==="2p"){addHistory(winner,youWin?"w":"l",youWin?"P1 won":"P2 won");}
+    else{addHistory(youPick,youWin?"w":"l",youWin?"Won":"Lost");if(youWin)sfx.win();else sfx.lose();}
+    if(state.mode==="2p")sfx.win();
+    buzz(youWin||state.mode==="2p"?[25,40,25]:60);
+    var flavor=winner==="rock"?"Smashed flat. Brutal.":
+      winner==="scissors"?"Snip snip — sliced clean in two.":"Wrapped up and going nowhere.";
+    verdictMain.textContent=cap(winner)+" "+VERB[winner]+" "+cap(loser)+"!";
+    verdictMain.classList.add(state.mode==="2p"?(youWin?"v-p1":"v-p2"):(youWin?"win":"lose"));
+    verdictSub.textContent=state.mode==="2p"?flavor+" Point to Player "+winSide+".":
+      youWin?flavor:(winner==="rock"?"Your scissors got flattened.":
+        winner==="scissors"?"Your paper got shredded.":"Your rock disappeared under there.");
+  }
+  paintScore();
+  await wait(reduced?250:1150);
+  if(state.you>=TARGET||state.cpu>=TARGET){
+    state.matchOver=true;
+    var champ=state.you>=TARGET;
+    var title=$("matchTitle");
+    if(state.mode==="2p"){
+      title.textContent=champ?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
+      title.className="o-big chrome "+(champ?"chrome-p1":"chrome-p2");
+      $("matchSub").textContent="Final score — Player 1 "+state.you+" · Player 2 "+state.cpu+
+        " · "+state.draws+(state.draws===1?" draw":" draws")+
+        (state.bestStreak>=2?". Best streak: Player "+state.bestSide+", "+state.bestStreak+" in a row.":".");
+      setBanner(champ?"PLAYER 1":"PLAYER 2","WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"p2");
+    }else{
+      title.textContent=champ?"YOU WIN!":"CPU WINS";
+      title.className="o-big chrome chrome-gold";
+      $("matchSub").textContent="Final score — You "+state.you+" · Computer "+state.cpu+
+        " · "+state.draws+(state.draws===1?" draw":" draws")+
+        (state.bestStreak>=2?". Your best streak: "+state.bestStreak+" in a row.":".");
+      setBanner(champ?"YOU":"COMPUTER",champ?"WIN THE MATCH!":"WINS THE MATCH!","Tap rematch to run it back","cpu");
+    }
+    matchOverEl.classList.add("on");
+    if(champ||state.mode==="2p"){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
+    else sfx.lose();
+    setTimeout(function(){$("againBtn").focus();},60);
+  }else{
+    vsBadge.style.visibility="visible";state.turn=1;bannerPickTurn();setChoices(true);
+  }
+  state.busy=false;
+}
 
-          if (tie) {
-            state.draws++;
-            state.streak = 0;
-            state.streakSide = 0;
-            artYou.style.setProperty("--dir", "1");
-            artCpu.style.setProperty("--dir", "-1");
-            artYou.classList.add("tie-bump");
-            artCpu.classList.add("tie-bump");
-            sfx.tie();
-            verdictMain.textContent = "It's a tie!";
-            verdictMain.classList.add("tie");
-            verdictSub.textContent = state.mode === "2p"
-              ? "Both threw " + cap(youPick) + ". No points — go again."
-              : "You both threw " + cap(youPick) + ". Go again.";
-            addHistory(youPick, "t", "Tied");
-          } else {
-            /* outcome animation by winning move */
-            var dir = youWin ? 1 : -1;
-            winnerArt.style.setProperty("--dir", String(dir));
-            loserArt.style.setProperty("--dir", String(dir));
+/* ===== wiring ===== */
+$("startBtn").addEventListener("click",function(){ac();sfx.coin();buzz(15);showScreen("mode");});
+$("modeBack").addEventListener("click",function(){sfx.select();showScreen("attract");});
+$("modeCpu").addEventListener("click",function(){sfx.select();buzz(15);startGame("cpu");});
+$("mode2p").addEventListener("click",function(){sfx.select();buzz(15);startGame("2p");});
+$("menuBtn").addEventListener("click",function(){if(state.busy)return;sfx.select();showScreen("attract");});
+$("matchMenuBtn").addEventListener("click",function(){sfx.select();matchOverEl.classList.remove("on");showScreen("attract");});
+$("againBtn").addEventListener("click",function(){sfx.select();buzz(15);resetGame();});
+$("handoffBtn").addEventListener("click",function(){
+  state.handoffOpen=false;handoff.classList.remove("on");sfx.select();buzz(15);
+  nameYou.textContent="Locked in";nameCpu.textContent="Ready?";
+  verdictMain.textContent="Player 2, your throw";verdictMain.className="verdict-main v-p2";
+  verdictSub.textContent="Player 1's pick stays hidden until the reveal.";
+  setBanner("PLAYER 2","PICK YOUR MOVE!","Player 1 — no peeking!","p2");
+  setChoices(true);});
+choiceBtns.forEach(function(b){b.addEventListener("click",function(){onPick(b.getAttribute("data-choice"));});});
+var soundBtn=$("soundBtn");
+soundBtn.addEventListener("click",function(){
+  state.sound=!state.sound;
+  soundBtn.textContent=state.sound?"Sound: On":"Sound: Off";
+  if(state.sound){ac();sfx.tick();}});
+document.addEventListener("keydown",function(e){
+  if(state.handoffOpen||state.busy)return;
+  var k=e.key.toLowerCase();
+  if(state.screen==="attract"&&(k==="enter"||k===" ")){e.preventDefault();$("startBtn").click();return;}
+  if(state.screen==="mode"){
+    if(k==="1")startGame("cpu");else if(k==="2")startGame("2p");return;}
+  if(state.screen!=="game"||state.matchOver)return;
+  var pick=null;
+  if(k==="1"||k==="r")pick="rock";
+  if(k==="2"||k==="p")pick="paper";
+  if(k==="3"||k==="s")pick="scissors";
+  if(pick)onPick(pick);});
+document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
 
-            if (winner === "rock") {
-              winnerArt.classList.add("smash-attack");
-              loserArt.classList.add("smashed");
-              if (!reducedMotion) {
-                await wait(430);
-                arena.classList.add("shake");
-                sfx.smash();
-                burst(loserArt, ["#c3c9d1", "#8d9299", "#f5c94d"], 18);
-                setTimeout(function () { arena.classList.remove("shake"); }, 480);
-              } else { sfx.smash(); }
-            } else if (winner === "scissors") {
-              winnerArt.classList.add("cut-attack");
-              sfx.snip();
-              await wait(reducedMotion ? 60 : 380);
-              loserArt.classList.add("is-cut");
-              burst(loserArt, ["#f4f6f8", "#c9d6e2", "#7fa8c9"], 12);
-            } else if (winner === "paper") {
-              winnerArt.classList.add("cover-attack");
-              loserArt.classList.add("covered");
-              sfx.swish();
-            }
-            winnerArt.classList.add("winner-glow");
-            if (!youWin) loserArt.classList.add("dim");
-
-            var winSide = youWin ? 1 : 2;
-            if (state.streakSide === winSide) state.streak++;
-            else { state.streakSide = winSide; state.streak = 1; }
-            if ((state.mode === "2p" || winSide === 1) && state.streak > state.bestStreak) {
-              state.bestStreak = state.streak;
-              state.bestStreakSide = winSide;
-            }
-            if (youWin) { state.you++; sfx.win(); } else { state.cpu++; sfx.lose(); }
-            if (state.mode === "2p") {
-              addHistory(winner, youWin ? "w" : "l", youWin ? "P1 won" : "P2 won");
-            } else {
-              addHistory(youPick, youWin ? "w" : "l", youWin ? "Won" : "Lost");
-            }
-            var flavor = winner === "rock" ? "Smashed flat. Brutal." :
-              winner === "scissors" ? "Snip snip — sliced clean in two." :
-              "Wrapped up and going nowhere.";
-            verdictMain.textContent = cap(winner) + " " + VERB[winner] + " " + cap(loser) + "!";
-            verdictMain.classList.add(youWin ? "win" : "lose");
-            verdictSub.textContent = state.mode === "2p"
-              ? flavor + " Point to Player " + winSide + "."
-              : youWin
-                ? flavor
-                : (winner === "rock" ? "Your scissors got flattened." :
-                   winner === "scissors" ? "Your paper got shredded." :
-                   "Your rock disappeared under there.");
-          }
-
-          paintScore();
-          await wait(reducedMotion ? 200 : 1050);
-
-          /* match end? */
-          if (state.you >= MATCH_TARGET || state.cpu >= MATCH_TARGET) {
-            state.matchOver = true;
-            var youChamp = state.you >= MATCH_TARGET;
-            if (state.mode === "2p") {
-              matchTitle.textContent = youChamp ? "Player 1 wins the match!" : "Player 2 wins the match!";
-              matchSub.textContent = "Final score — Player 1 " + state.you + ", Player 2 " + state.cpu +
-                ", with " + state.draws + (state.draws === 1 ? " draw" : " draws") +
-                (state.bestStreak >= 2 ? ". Best streak: Player " + state.bestStreakSide + ", " + state.bestStreak + " in a row." : ".");
-            } else {
-              matchTitle.textContent = youChamp ? "You win the match!" : "Computer wins the match";
-              matchSub.textContent = "Final score — You " + state.you + ", Computer " + state.cpu +
-                ", with " + state.draws + (state.draws === 1 ? " draw" : " draws") +
-                (state.bestStreak >= 2 ? ". Your best streak: " + state.bestStreak + " in a row." : ".");
-            }
-            matchBanner.classList.add("show");
-            if (youChamp || state.mode === "2p") { sfx.fanfare(); confetti(); }
-            promptText.textContent = "Match over.";
-          } else {
-            vsBadge.style.visibility = "visible";
-            state.turn = 1;
-            promptText.textContent = state.mode === "2p" ? "Player 1 — pick your move:" : "Your move — tap one:";
-            setChoicesEnabled(true);
-          }
-          setModeEnabled(true);
-          state.busy = false;
-        }
-
-        function resetGame() {
-          state.you = 0; state.cpu = 0; state.draws = 0; state.round = 0;
-          state.streak = 0; state.streakSide = 0; state.bestStreak = 0; state.bestStreakSide = 1;
-          state.matchOver = false; state.busy = false;
-          state.turn = 1; state.p1Pick = null;
-          hideHandoff();
-          setModeEnabled(true);
-          matchBanner.classList.remove("show");
-          historyRow.innerHTML = '<span class="history-empty">No rounds yet — your results will land here.</span>';
-          verdictMain.textContent = state.mode === "2p" ? "Player 1 picks first" : "Pick your move to start";
-          verdictMain.className = "verdict-main";
-          verdictSub.textContent = "First to 5 wins the match.";
-          vsBadge.style.visibility = "visible";
-          promptText.textContent = state.mode === "2p" ? "Player 1 — pick your move:" : "Your move — tap one:";
-          setIdleArt();
-          paintScore();
-          setChoicesEnabled(true);
-        }
-
-        /* ============ wiring ============ */
-        choiceBtns.forEach(function (btn) {
-          btn.addEventListener("click", function () { onPick(btn.getAttribute("data-choice")); });
-        });
-        modeBtns.forEach(function (btn) {
-          btn.addEventListener("click", function () { setMode(btn.getAttribute("data-mode")); });
-        });
-        $("handoffBtn").addEventListener("click", function () {
-          hideHandoff();
-          nameYou.textContent = "Locked in";
-          nameCpu.textContent = "Ready?";
-          promptText.textContent = "Player 2 — pick your move:";
-          setChoicesEnabled(true);
-        });
-        document.addEventListener("keydown", function (e) {
-          if (state.busy || state.matchOver || state.handoffOpen) return;
-          var k = e.key.toLowerCase();
-          var pick = null;
-          if (k === "1" || k === "r") pick = "rock";
-          if (k === "2" || k === "p") pick = "paper";
-          if (k === "3" || k === "s") pick = "scissors";
-          if (pick) onPick(pick);
-        });
-        $("resetBtn").addEventListener("click", resetGame);
-        $("againBtn").addEventListener("click", resetGame);
-        var soundBtn = $("soundBtn");
-        soundBtn.addEventListener("click", function () {
-          state.sound = !state.sound;
-          soundBtn.textContent = state.sound ? "Sound: on" : "Sound: off";
-          if (state.sound) { ac(); sfx.tick(); }
-        });
-
-        buildPips();
-        setIdleArt();
-        paintScore();
-      })();
-    </script>
-  </body>
+buildPips();applyLabels();setIdleArt();paintScore();bannerPickTurn();
+})();
+</script>
+</body>
 </html>
