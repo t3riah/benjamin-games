@@ -2,7 +2,7 @@
 
 Live at https://games.no13thfloor.org/
 
-Seven small games. Each one is a hands-on way to feel an idea:
+Eight small games. Each one is a hands-on way to feel an idea:
 resonance, pattern, light, chance.
 
 - **Monromi's Mazes** (`mazes.html`) — twist through hand-built mazes,
@@ -34,6 +34,12 @@ resonance, pattern, light, chance.
   take any number from one pile, last gem wins the round, first to 5,
   session-only scores, misere toggle. Play vs the computer or pass the
   phone back and forth. Added Dec 22, 2026.
+- **Maze Muncher** (`maze-muncher.html`): original maze-chase arcade
+  cabinet, same style, mechanics only with original name, art, maze,
+  and sounds. 166 pellets, four power pellets, four critters with
+  distinct targeting, scatter/chase waves, frightened mode, bonus
+  fruit, levels, session-only high score. Swipe, D-pad, or keys.
+  1 player or 2 players alternating lives. Added Dec 22, 2026.
 
 Four games from the earlier hub (Benjamin's Battleship, Monroe's
 Arrows, The Quantum Conduit, Fluid Matrix) were retired from the hub on
