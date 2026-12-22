@@ -2,7 +2,7 @@
 
 Live at https://games.no13thfloor.org/
 
-Four small games. Each one is a hands-on way to feel an idea:
+Five small games. Each one is a hands-on way to feel an idea:
 resonance, pattern, light, chance.
 
 - **Monromi's Mazes** (`mazes.html`) — twist through hand-built mazes,
@@ -21,7 +21,11 @@ resonance, pattern, light, chance.
   Play vs the computer, or switch to 2 Players and pass the phone back
   and forth, Player 1's pick stays hidden until the reveal. Scores are
   session-only. Restored to the hub Dec 10, 2026, two-player mode added
-  the same night.
+  the same night, complete early-90s arcade rebuild Dec 11, 2026.
+- **Tic Tac Toe** (`tic-tac-toe.html`): the sibling arcade cabinet to
+  Rock, Paper, Scissors, same style. Three in a row wins the round,
+  first to 5 wins the match, session-only scores. Play vs the computer
+  or pass the phone back and forth. Added Dec 22, 2026.
 
 Four games from the earlier hub (Benjamin's Battleship, Monroe's
 Arrows, The Quantum Conduit, Fluid Matrix) were retired from the hub on
