@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>No 13th Floor Games</title>
-<meta name="description" content="Six small games. Pick one and play.">
+<meta name="description" content="Seven small games. Pick one and play.">
 <style>
   :root {
     --void: #020205;
@@ -14,6 +14,7 @@
     --violet: #A855F7;
     --pink: #E75480;
     --magenta: #D946EF;
+    --teal: #2DD4BF;
     --green: #538d4e;
     --ink: #f3f4f6;
     --ink-soft: #b8bcc9;
@@ -131,6 +132,7 @@
   .card.ttt { --accent: var(--cyan); }
   .card.dots { --accent: var(--magenta); }
   .card.dots .play { color: #fff; }
+  .card.nim { --accent: var(--teal); }
   footer {
     text-align: center;
     margin-top: 28px;
@@ -144,7 +146,7 @@
 <div class="wrap">
   <header>
     <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Six small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
+    <p>Seven small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
   </header>
 
   <main class="games">
@@ -188,6 +190,12 @@
       <p class="desc">The third arcade cabinet. Draw lines, claim boxes, most boxes wins.</p>
       <p class="how"><strong>How to play:</strong> Tap a line between two dots. Complete a box to claim it and go again. Play vs the computer, or pass the phone back and forth.</p>
       <a class="play" href="dots-and-boxes.html">Play Dots and Boxes &rarr;</a>
+    </section>
+    <section class="card nim" aria-labelledby="nim-title">
+      <h2 id="nim-title">Nim <span class="dot">&bull;</span></h2>
+      <p class="desc">The thinking cabinet. Three piles of gems, take from one pile, last gem wins.</p>
+      <p class="how"><strong>How to play:</strong> Tap gems to mark your take, then hit TAKE. First to 5 rounds. Play vs the computer, or pass the phone back and forth.</p>
+      <a class="play" href="nim.html">Play Nim &rarr;</a>
     </section>
   </main>
 

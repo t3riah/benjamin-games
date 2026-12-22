@@ -2,7 +2,7 @@
 
 Live at https://games.no13thfloor.org/
 
-Six small games. Each one is a hands-on way to feel an idea:
+Seven small games. Each one is a hands-on way to feel an idea:
 resonance, pattern, light, chance.
 
 - **Monromi's Mazes** (`mazes.html`) — twist through hand-built mazes,
@@ -30,6 +30,10 @@ resonance, pattern, light, chance.
   same style. 4x4 grid, draw lines between dots, claim boxes to go
   again, most boxes wins, session-only match tally. Play vs the
   computer or pass the phone back and forth. Added Dec 22, 2026.
+- **Nim** (`nim.html`): arcade cabinet, same style. Three piles of gems,
+  take any number from one pile, last gem wins the round, first to 5,
+  session-only scores, misere toggle. Play vs the computer or pass the
+  phone back and forth. Added Dec 22, 2026.
 
 Four games from the earlier hub (Benjamin's Battleship, Monroe's
 Arrows, The Quantum Conduit, Fluid Matrix) were retired from the hub on
