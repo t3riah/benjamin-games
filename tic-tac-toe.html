@@ -150,9 +150,26 @@ body.cpu-mode .pip.on-r{background:var(--gold);border-color:var(--goldb);box-sha
 body.active-p1 .score.left{box-shadow:0 0 0 3px var(--p1),0 0 26px rgba(255,45,146,.75)}
 body.active-p2 .score.right{box-shadow:0 0 0 3px var(--p2),0 0 26px rgba(0,217,255,.75)}
 body.cpu-mode.active-p2 .score.right{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(255,200,31,.75)}
-.banner{flex:none;text-align:center;transform:skewX(-3deg);border:3px solid var(--gold);border-radius:18px;
-  background:linear-gradient(180deg,rgba(29,29,58,.95),rgba(8,8,22,.95));
-  padding:10px 8px 9px;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 34px rgba(255,200,31,.14)}
+.turn-pill{flex:none;align-self:center;display:flex;align-items:center;gap:8px;min-height:30px;
+  padding:4px 14px;border:2px solid var(--gold);border-radius:999px;background:rgba(10,10,28,.82);
+  font-family:"Bungee",sans-serif;font-size:13px;letter-spacing:.06em;color:var(--goldb);
+  box-shadow:0 4px 0 rgba(0,0,0,.55);white-space:nowrap}
+.turn-pill .dot{width:10px;height:10px;flex:none;border-radius:50%;background:currentColor;
+  box-shadow:0 0 10px currentColor;animation:pulse 1.5s ease-in-out infinite}
+.turn-pill.side-p1{border-color:var(--p1);color:var(--p1b)}
+.turn-pill.side-p2{border-color:var(--p2);color:var(--p2b)}
+.turn-pill.side-cpu{border-color:var(--gold);color:var(--goldb)}
+.turn-pill.hidden{display:none}
+.banner{position:absolute;left:8px;right:8px;top:29%;z-index:35;pointer-events:none;
+  opacity:0;visibility:hidden;text-align:center;border:3px solid var(--gold);border-radius:18px;
+  background:linear-gradient(180deg,rgba(29,29,58,.96),rgba(8,8,22,.96));
+  padding:10px 8px 9px;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 34px rgba(255,200,31,.14);
+  transform:translateY(-50%) skewX(-3deg) scale(.82);
+  transition:opacity .16s ease,transform .2s cubic-bezier(.2,1.4,.4,1),visibility 0s linear .2s}
+.banner.show{opacity:1;visibility:visible;transform:translateY(-50%) skewX(-3deg) scale(1);
+  transition:opacity .12s ease,transform .2s cubic-bezier(.2,1.4,.4,1),visibility 0s}
+.banner.persistent{position:relative;left:auto;right:auto;top:auto;flex:none;pointer-events:auto;
+  transform:skewX(-3deg)}
 .banner .who{font-size:clamp(30px,10vw,52px)}
 .banner .what{font-family:"Bungee",sans-serif;font-size:clamp(21px,6.8vw,36px);line-height:1.14;color:#fff;
   text-shadow:3px 3px 0 rgba(0,0,0,.8);animation:pulse 1.5s ease-in-out infinite}
@@ -257,6 +274,7 @@ body.cpu-mode .h-chip.l{border-color:var(--gold);color:var(--goldb)}
   .util{min-height:32px;padding:5px 10px}
   .score{padding:5px 10px 7px}
   .score .s-num{font-size:24px}
+  .turn-pill{min-height:28px;font-size:12px}
   .banner{padding:7px 8px 6px}
   .banner .who{font-size:clamp(24px,8vw,34px)}
   .banner .what{font-size:clamp(18px,5.8vw,26px)}
@@ -276,6 +294,7 @@ body.cpu-mode .h-chip.l{border-color:var(--gold);color:var(--goldb)}
   #startBtn{padding:11px 26px;font-size:24px}
   .mode-card{padding:10px 16px}.mode-card .m-name{font-size:28px}
   #screen-game{gap:5px}
+  .turn-pill{min-height:26px;padding:2px 12px;font-size:11px}
   .banner{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 10px}
   .banner .who{font-size:30px}.banner .what{font-size:24px}.banner .hint{display:none}
   .score .s-num{font-size:24px}.pips{margin-top:2px}
@@ -291,7 +310,8 @@ body.cpu-mode .h-chip.l{border-color:var(--gold);color:var(--goldb)}
   .credit-mid{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .blink,.pulse,.banner .what,.trio .t-icon,.bulbs,.cell.win-cell{animation:none}
+  .blink,.pulse,.banner .what,.trio .t-icon,.bulbs,.cell.win-cell,.turn-pill .dot{animation:none}
+  .banner{transition:none}
   .screen.on,.overlay.on,.mark-pop,.arena.shake{animation:none}
   .strike line{stroke-dashoffset:0}
   .strike.on line{animation:none}
@@ -365,7 +385,8 @@ body.cpu-mode .h-chip.l{border-color:var(--gold);color:var(--goldb)}
         <div class="pips" id="pipsCpu"></div>
       </div>
     </div>
-    <div class="banner" id="banner" aria-live="polite">
+    <div class="turn-pill side-p1" id="turnPill" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="turnPillText">YOUR MOVE · X</span></div>
+    <div class="banner" id="banner" aria-hidden="true">
       <div class="chrome chrome-p1 who" id="bannerWho">YOUR TURN</div>
       <div class="what" id="bannerWhat">PLACE YOUR X!</div>
       <div class="hint" id="bannerHint">Tap a square</div>
@@ -423,6 +444,7 @@ var $=function(id){return document.getElementById(id);};
 var arena=$("arena"),boardEl=$("board"),strikeEl=$("strike"),strikeLine=$("strikeLine"),
   particlesBox=$("particles"),verdictMain=$("verdictMain"),verdictSub=$("verdictSub"),
   banner=$("banner"),bannerWho=$("bannerWho"),bannerWhat=$("bannerWhat"),bannerHint=$("bannerHint"),
+  turnPill=$("turnPill"),turnPillText=$("turnPillText"),
   historyRow=$("historyRow"),matchOverEl=$("matchOver");
 var cells=[];
 
@@ -491,19 +513,28 @@ function paintBoard(popIdx){
 /* ===== screens / banner / hud ===== */
 function showScreen(name){state.screen=name;
   ["attract","mode","game"].forEach(function(n){$("screen-"+n).classList.toggle("on",n===name);});}
-function setBanner(who,what,hint,side){
+var bannerTimer=null;
+function setBanner(who,what,hint,side,pill,persistent){
+  if(bannerTimer){clearTimeout(bannerTimer);bannerTimer=null;}
   bannerWho.textContent=who;bannerWhat.textContent=what;bannerHint.textContent=hint||"";
-  banner.className="banner"+(side?" side-"+side:"");
+  banner.className="banner"+(side?" side-"+side:"")+(persistent?" persistent show":"");
   bannerWho.className="chrome who "+(side==="p1"?"chrome-p1":side==="p2"?"chrome-p2":"chrome-gold");
+  turnPillText.textContent=pill||who;
+  turnPill.className="turn-pill"+(side?" side-"+side:"")+(persistent?" hidden":"");
   document.body.classList.toggle("active-p1",side==="p1");
-  document.body.classList.toggle("active-p2",side==="p2"||side==="cpu");}
+  document.body.classList.toggle("active-p2",side==="p2"||side==="cpu");
+  if(!persistent&&!reduced){
+    void banner.offsetWidth;
+    banner.classList.add("show");
+    bannerTimer=setTimeout(function(){banner.classList.remove("show");bannerTimer=null;},700);
+  }}
 function bannerTurn(){
   if(state.mode==="2p"){
-    if(state.turn==="x")setBanner("PLAYER 1","PLACE YOUR X!","Pass the phone after your move","p1");
-    else setBanner("PLAYER 2","PLACE YOUR O!","Pass the phone after your move","p2");
+    if(state.turn==="x")setBanner("PLAYER 1","PLACE YOUR X!","Pass the phone after your move","p1","PLAYER 1 · X TO MOVE");
+    else setBanner("PLAYER 2","PLACE YOUR O!","Pass the phone after your move","p2","PLAYER 2 · O TO MOVE");
   }else{
-    if(state.turn==="x")setBanner("YOUR TURN","PLACE YOUR X!","Tap a square","p1");
-    else setBanner("CPU TURN","THINKING…","The machine is plotting","cpu");
+    if(state.turn==="x")setBanner("YOUR TURN","PLACE YOUR X!","Tap a square","p1","YOUR MOVE · X");
+    else setBanner("CPU TURN","THINKING…","The machine is plotting","cpu","CPU THINKING… · O");
   }}
 function buildPips(){var h="";for(var i=0;i<TARGET;i++)h+='<span class="pip"></span>';
   $("pipsYou").innerHTML=h;$("pipsCpu").innerHTML=h;}
@@ -652,7 +683,7 @@ async function endRound(w){var gen=state.gen;
   if(!w){
     state.draws++;state.streak=0;state.streakSide=0;
     sfx.tie();buzz([25,40,25]);
-    setBanner("DEAD HEAT","IT'S A DRAW!","Nobody scores","cpu");
+    setBanner("DEAD HEAT","IT'S A DRAW!","Nobody scores","cpu","DRAW",true);
     verdictMain.textContent="Board full. No winner.";verdictMain.className="verdict-main tie";
     verdictSub.textContent="First move swaps next round.";
     addHistory(null,"t","Draw");
@@ -677,19 +708,19 @@ async function endRound(w){var gen=state.gen;
     burst(cells[w.line[1]],w.mark==="x"?["#ff2d92","#ffc81f","#fff"]:
       (state.mode==="cpu"?["#ffc81f","#fff","#ff2d92"]:["#00d9ff","#ffc81f","#fff"]),22);
     if(state.mode==="2p"){
-      setBanner(side===1?"PLAYER 1":"PLAYER 2","WINS THE ROUND!","Three "+w.mark.toUpperCase()+" in a row",side===1?"p1":"p2");
+      setBanner(side===1?"PLAYER 1":"PLAYER 2","WINS THE ROUND!","Three "+w.mark.toUpperCase()+" in a row",side===1?"p1":"p2",(side===1?"PLAYER 1":"PLAYER 2")+" WINS THE ROUND",true);
       verdictMain.textContent="Point to Player "+side+"!";
       verdictMain.className="verdict-main "+(side===1?"v-p1":"v-p2");
       verdictSub.textContent="First move swaps next round.";
       addHistory(w.mark,side===1?"w":"l","P"+side+" won");
       sfx.win();buzz([30,40,30]);
     }else if(side===1){
-      setBanner("YOU","WIN THE ROUND!","Three X in a row","p1");
+      setBanner("YOU","WIN THE ROUND!","Three X in a row","p1","YOU WIN THE ROUND",true);
       verdictMain.textContent="Point to you!";verdictMain.className="verdict-main win";
       verdictSub.textContent="The machine is recalculating its life choices.";
       addHistory("x","w","Won");sfx.win();buzz([30,40,30]);
     }else{
-      setBanner("COMPUTER","WINS THE ROUND!","Three O in a row","cpu");
+      setBanner("COMPUTER","WINS THE ROUND!","Three O in a row","cpu","COMPUTER WINS THE ROUND",true);
       verdictMain.textContent="Point to the CPU.";verdictMain.className="verdict-main lose";
       verdictSub.textContent="Shake it off. Next round, new first move.";
       addHistory("o","l","Lost");sfx.lose();buzz(70);
@@ -708,14 +739,14 @@ async function endRound(w){var gen=state.gen;
       $("matchSub").textContent="Final score: Player 1 "+state.you+" · Player 2 "+state.cpu+
         " · "+state.draws+(state.draws===1?" draw":" draws")+
         (state.bestStreak>=2?". Best streak: Player "+state.bestSide+", "+state.bestStreak+" in a row.":".");
-      setBanner(champ?"PLAYER 1":"PLAYER 2","WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"p2");
+      setBanner(champ?"PLAYER 1":"PLAYER 2","WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"p2",(champ?"PLAYER 1":"PLAYER 2")+" WINS THE MATCH",true);
     }else{
       title.textContent=champ?"YOU WIN!":"CPU WINS";
       title.className="o-big chrome chrome-gold";
       $("matchSub").textContent="Final score: You "+state.you+" · Computer "+state.cpu+
         " · "+state.draws+(state.draws===1?" draw":" draws")+
         (state.bestStreak>=2?". Your best streak: "+state.bestStreak+" in a row.":".");
-      setBanner(champ?"YOU":"COMPUTER",champ?"WIN THE MATCH!":"WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"cpu");
+      setBanner(champ?"YOU":"COMPUTER",champ?"WIN THE MATCH!":"WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"cpu",(champ?"YOU WIN":"COMPUTER WINS")+" THE MATCH",true);
     }
     matchOverEl.classList.add("on");
     if(champ||state.mode==="2p"){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
