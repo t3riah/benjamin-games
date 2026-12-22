@@ -5,8 +5,9 @@ Live at https://games.no13thfloor.org/
 Four small games. Each one is a hands-on way to feel an idea:
 resonance, pattern, light, chance.
 
-- **Monromi's Mazes** — lives on its own site at
-  https://mazes.no13thfloor.org/. Linked from the hub, not hosted here.
+- **Monromi's Mazes** (`mazes.html`) — twist through hand-built mazes,
+  grab the stars, find the way out. Moved into the hub Dec 22, 2026;
+  the mazes subdomain was removed the same day.
 - **Gabriella's Gumdrops** (`gumdrops.html`) — catch falling crystals in
   your basket. Every drop has its own speed and movement, same-color
   catches build a combo, sour drops must be dodged, three lives, levels
