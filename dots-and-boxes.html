@@ -219,8 +219,14 @@ g.edge.taken{cursor:default}
 g.edge.taken .hit{pointer-events:none}
 g.edge.taken:hover .preview,g.edge.taken:focus .preview,g.edge.taken.near .preview{opacity:0}
 .dot{fill:#fff;stroke:#0a0a20;stroke-width:3;filter:drop-shadow(0 0 5px rgba(255,255,255,.75));pointer-events:none}
-.game-foot{display:flex;gap:10px;flex:none}
-.game-foot .ghost-btn{flex:1}
+.game-foot{display:flex;gap:14px;flex:none;justify-content:center;padding:4px 22px 0}
+.game-foot .ghost-btn{flex:0 1 168px;min-height:42px;height:42px;padding:6px 8px;
+  font-size:11px;letter-spacing:.13em;line-height:1.25;
+  display:flex;align-items:center;justify-content:center;text-align:center}
+.ghost-btn.armed,.util.armed{background:linear-gradient(180deg,#ff3355,#c4002e);color:#fff;
+  border-color:var(--gold);box-shadow:0 0 0 2px #000,0 0 18px rgba(255,51,85,.8);
+  animation:pulse .55s ease-in-out infinite}
+.util.armed{font-size:10px;letter-spacing:.08em;padding:7px 8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- GAME OVER ---------- */
@@ -696,6 +702,7 @@ function turnBanner(pop){
 
 /* ---------- game flow ---------- */
 function startGame(newMode){
+  disarmQuit();
   if(newMode)mode=newMode;
   if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
   freshBoard();
@@ -784,6 +791,7 @@ function maybeCpu(){
   },delay);
 }
 function finishGame(){
+  disarmQuit();
   var s=scores();
   var winner=s.p1>s.p2?1:(s.p2>s.p1?2:0);
   if(winner===1)match.p1++;else if(winner===2)match.p2++;else match.draws++;
@@ -943,23 +951,75 @@ boardEl.addEventListener("pointerdown",function(ev){
   }
 });
 
+/* ---------- two-step quit guard ----------
+   Restart / Change Mode / Menu never quit on one tap. First tap arms
+   the button for 3 seconds; only a second tap on that same button,
+   at least 450ms later (so a double-tap burst or one physical tap
+   registering twice cannot confirm), executes. Tapping the board or
+   another quit control cancels the armed state. */
+var quitBtns={
+  restart:{el:$("restartBtn"),idle:"Restart",armed:"Restart? Tap again"},
+  mode:{el:$("changeModeBtn"),idle:"Change Mode",armed:"Quit? Tap again"},
+  menu:{el:$("gameMenu"),idle:"\u2039 Menu",armed:"Quit? Tap again"}
+};
+var armedQuit=null,confirmReady=false,armTimer=null,readyTimer=null;
+function disarmQuit(){
+  if(armTimer){clearTimeout(armTimer);armTimer=null;}
+  if(readyTimer){clearTimeout(readyTimer);readyTimer=null;}
+  armedQuit=null;confirmReady=false;
+  for(var k in quitBtns){
+    quitBtns[k].el.classList.remove("armed");
+    quitBtns[k].el.textContent=quitBtns[k].idle;
+    quitBtns[k].el.removeAttribute("aria-label");
+  }
+}
+function quitTap(action,execute){
+  if(armedQuit===action){
+    if(!confirmReady)return; /* too fast to be deliberate: ignore */
+    disarmQuit();
+    execute();
+    return;
+  }
+  disarmQuit(); /* tapping another quit control cancels the first */
+  armedQuit=action;
+  var btn=quitBtns[action];
+  btn.el.classList.add("armed");
+  btn.el.textContent=btn.armed;
+  btn.el.setAttribute("aria-label",btn.armed+" to confirm. Tap the board to cancel.");
+  live.textContent=btn.armed+" to confirm. Tap the board to cancel.";
+  tone(220,0,.12,"square",.05);
+  buzz(15);
+  readyTimer=setTimeout(function(){confirmReady=true;},450);
+  armTimer=setTimeout(disarmQuit,3000);
+}
+/* Any tap on the board cancels an armed quit (the move still counts). */
+$("arena").addEventListener("pointerdown",function(){
+  if(armedQuit)disarmQuit();
+});
+
 /* ---------- wiring ---------- */
 $("startBtn").addEventListener("click",function(){audio();sfx("coin");buzz(25);show("mode");});
 $("modeBack").addEventListener("click",function(){sfx("tap");show("attract");});
 $("modeCpu").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame("cpu");});
 $("mode2p").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame("2p");});
 $("gameMenu").addEventListener("click",function(){
-  if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
-  busy=false;sfx("tap");show("attract");
+  quitTap("menu",function(){
+    if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
+    busy=false;sfx("tap");show("attract");
+  });
 });
 $("changeModeBtn").addEventListener("click",function(){
-  if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
-  busy=false;sfx("tap");show("mode");
+  quitTap("mode",function(){
+    if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
+    busy=false;sfx("tap");show("mode");
+  });
 });
 $("restartBtn").addEventListener("click",function(){
-  sfx("tap");buzz(20);
-  starter=gameStarter; /* restart keeps the same starter for this game */
-  startGame();
+  quitTap("restart",function(){
+    sfx("tap");buzz(20);
+    starter=gameStarter; /* restart keeps the same starter for this game */
+    startGame();
+  });
 });
 $("rematchBtn").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame();});
 $("overModeBtn").addEventListener("click",function(){sfx("tap");show("mode");});
