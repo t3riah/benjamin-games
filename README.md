@@ -2,7 +2,7 @@
 
 Live at https://games.no13thfloor.org/
 
-Nine small games. Each one is a hands-on way to feel an idea:
+Ten small games. Each one is a hands-on way to feel an idea:
 resonance, pattern, light, chance.
 
 - **Monromi's Mazes** (`mazes.html`) — twist through hand-built mazes,
@@ -43,6 +43,10 @@ resonance, pattern, light, chance.
 - **Memory** (`memory.html`): arcade cabinet, same style. 4x4 card
   matching with an opening memorize peek, match to go again, most
   pairs wins the round, first to 3 rounds, session-only scores.
+  Play vs the computer or pass the phone. Added Dec 22, 2026.
+- **Checkers** (`checkers.html`): arcade cabinet, same style. Standard
+  rules, forced jumps, multi-jumps, kinging, captured trays, draw
+  after 80 quiet moves, first to 3 games, session-only scores.
   Play vs the computer or pass the phone. Added Dec 22, 2026.
 
 Four games from the earlier hub (Benjamin's Battleship, Monroe's
