@@ -19,7 +19,7 @@
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
   --disp:"Bungee","Arial Black",system-ui,sans-serif;
   --body:"Chakra Petch",system-ui,sans-serif;
-  --board:min(94vw,540px,calc(100dvh - 232px));
+  --board:min(94vw,540px,calc(100dvh - 246px));
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -69,7 +69,7 @@ button{font-family:inherit;min-height:36px}
 .vs{font-family:var(--disp);font-size:26px;color:var(--gold);text-shadow:0 0 12px rgba(255,200,31,.8),0 3px 0 var(--goldd)}
 
 /* mode select */
-#scr-mode{justify-content:center;gap:16px}
+#scr-mode{justify-content:center;gap:12px}
 #scr-mode .chrome{font-size:clamp(40px,12vw,68px)}
 .mode-btn{font-family:var(--disp);border:none;cursor:pointer;color:#14082e;border-radius:18px;
   padding:20px 16px;font-size:clamp(22px,6.4vw,32px);transform:skewX(-4deg);
@@ -78,6 +78,17 @@ button{font-family:inherit;min-height:36px}
 .mode-btn small{display:block;font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.08em;margin-top:4px;opacity:.78}
 #btn-vs{background:linear-gradient(180deg,var(--goldb),var(--gold) 55%,#e09a00)}
 #btn-pp{background:linear-gradient(90deg,var(--p1),#b44dff 55%,var(--p2));color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rule-btn{font-family:var(--disp);cursor:pointer;border-radius:16px;padding:14px 10px;transform:skewX(-4deg);
+  background:rgba(18,18,43,.92);border:3px solid var(--line);color:var(--dim);
+  font-size:clamp(15px,4.8vw,21px);line-height:1.12;box-shadow:0 5px 0 rgba(0,0,0,.55);
+  transition:background .12s,color .12s,border-color .12s}
+.rule-btn small{display:block;font-family:var(--body);font-weight:700;font-size:12px;
+  letter-spacing:.03em;line-height:1.35;margin-top:5px;opacity:.85}
+.rule-btn[aria-pressed="true"]{background:linear-gradient(180deg,var(--goldb),var(--gold) 55%,#e09a00);
+  border-color:var(--goldb);color:#14082e;
+  box-shadow:0 5px 0 rgba(0,0,0,.55),0 0 22px rgba(255,200,31,.55)}
+.rule-btn:active{transform:skewX(-4deg) translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.55)}
 .toggle-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .toggle-row .lbl{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--dim)}
 .switch{width:64px;height:36px;border-radius:20px;border:2px solid var(--line);background:var(--panel);position:relative;cursor:pointer;flex:none}
@@ -109,7 +120,9 @@ button{font-family:inherit;min-height:36px}
 .tray i.c{background:radial-gradient(circle at 35% 30%,var(--p2b),var(--p2) 60%,var(--p2d))}
 .tray i.g{background:radial-gradient(circle at 35% 30%,var(--goldb),var(--gold) 60%,var(--goldd))}
 .tray .none{color:var(--dim);font-size:10px;white-space:nowrap;font-weight:600;letter-spacing:.06em}
-.midcol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:118px}
+.midcol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:118px}
+#rules-tag{font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--dim);white-space:nowrap;line-height:1}
+#rules-tag.flying{color:var(--gold);text-shadow:0 0 8px rgba(255,200,31,.75)}
 #pill{font-family:var(--disp);font-size:12.5px;padding:7px 12px;border-radius:999px;transform:skewX(-6deg);
   text-align:center;white-space:nowrap;transition:background .15s,color .15s}
 #pill.t1{background:var(--p1);color:#fff;box-shadow:0 0 16px rgba(255,45,146,.7)}
@@ -136,6 +149,7 @@ button{font-family:inherit;min-height:36px}
   animation:destpulse .55s ease-in-out infinite alternate}
 .sq.dest.cap::after{inset:7%;background:none;border:4px solid var(--gold);box-shadow:0 0 16px rgba(255,200,31,.9),inset 0 0 14px rgba(255,200,31,.5)}
 @keyframes destpulse{from{transform:scale(.82)}to{transform:scale(1.08)}}
+.sq.victim{box-shadow:inset 0 0 0 3px #ff3355,inset 0 0 16px rgba(255,51,85,.65)}
 .sq:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;z-index:3}
 #pieces{position:absolute;inset:0;pointer-events:none}
 .piece{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:grid;place-items:center;
@@ -202,7 +216,7 @@ button{font-family:inherit;min-height:36px}
   font-size:14px;letter-spacing:.12em;text-transform:uppercase;box-shadow:none}
 
 @media (max-height:560px){
-  :root{--board:min(94vw,540px,calc(100dvh - 142px))}
+  :root{--board:min(94vw,540px,calc(100dvh - 156px))}
   .bulbs{display:none}
   .game-title{display:none}
   #hud{gap:2px;padding-top:0}
@@ -211,14 +225,20 @@ button{font-family:inherit;min-height:36px}
   #controls{padding-top:4px}.ctl{padding:5px 6px}
   #scr-attract{gap:8px}#scr-attract .chrome{font-size:clamp(40px,13vh,72px)}
   .bigpiece{width:clamp(52px,16vh,84px)}
-  #scr-mode{gap:10px}.mode-btn{padding:13px 16px}
-  .howto{font-size:13px}
+  #scr-mode{gap:8px}
+  #scr-mode .chrome{font-size:clamp(30px,10vh,52px)}
+  .mode-btn{padding:10px 16px;font-size:clamp(18px,5.5vh,26px)}
+  .rule-btn{padding:8px;font-size:15px}
+  .rule-btn small{font-size:11px;margin-top:2px}
+  .howto{font-size:12.5px;max-width:560px}
 }
 @media (max-width:340px){
   .side .who{font-size:10px}
   #pill{font-size:11px;padding:6px 8px}
   .side{padding:5px 6px}
   .ctl{font-size:11.5px}
+  .rule-btn{font-size:14px;padding:10px 6px}
+  .rule-btn small{font-size:11px}
   #streak{font-size:9px;letter-spacing:.05em}
   .tray .none{font-size:8.5px;letter-spacing:.02em}
 }
@@ -247,10 +267,14 @@ button{font-family:inherit;min-height:36px}
 
   <section class="screen" id="scr-mode">
     <h2 class="chrome">CHECKERS</h2>
+    <div class="rules-grid" role="group" aria-label="Choose king rules">
+      <button class="rule-btn" id="rule-standard" aria-pressed="true">STANDARD KINGS<small>One square, any diagonal &middot; classic rules</small></button>
+      <button class="rule-btn" id="rule-flying" aria-pressed="false">FLYING KINGS<small>Flies any distance &middot; lands past the jump</small></button>
+    </div>
     <button class="mode-btn" id="btn-vs">VS COMPUTER<small>Gold pieces &middot; sharp, but beatable</small></button>
     <button class="mode-btn" id="btn-pp">PASS &amp; PLAY<small>Two humans &middot; hand the phone over</small></button>
-    <p class="howto">Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>.
-      Reach the far row to get <b>kinged</b>. Take every piece, or leave them no move. <b>First to 3 games</b> takes the match.</p>
+    <p class="howto" id="howto">Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>.
+      Reach the far row to get <b>kinged</b>: kings move <b>one square</b> any diagonal. <b>First to 3 games</b> takes the match.</p>
     <div class="toggle-row">
       <span class="lbl">Sound</span>
       <button class="switch" id="sw-sound" role="switch" aria-checked="true" aria-label="Sound on or off"></button>
@@ -267,6 +291,7 @@ button{font-family:inherit;min-height:36px}
           <div class="tray" id="tray1" aria-label="Pieces Player 1 has captured"></div>
         </div>
         <div class="midcol">
+          <div id="rules-tag">STANDARD KINGS</div>
           <div id="pill" class="t1">PLAYER 1 MOVE</div>
           <div id="streak"></div>
         </div>
@@ -312,32 +337,63 @@ function dirOf(p){return p===1?-1:1;}
 function ownerOf(v){return v===0?0:(v>2?v-2:v);}
 function isKing(v){return v>2;}
 function inside(r,c){return r>=0&&r<8&&c>=0&&c<8;}
-function capturesFrom(b,r,c){
+function capturesFrom(b,r,c,rules){
   var v=b[r*8+c]; if(!v) return [];
-  var p=ownerOf(v), out=[];
+  var p=ownerOf(v), out=[], i;
+  if(isKing(v)&&rules==="flying"){
+    var kd=[[-1,-1],[-1,1],[1,-1],[1,1]];
+    for(i=0;i<4;i++){
+      var dr=kd[i][0], dc=kd[i][1], step=1;
+      while(inside(r+step*dr,c+step*dc)){
+        var sq=b[(r+step*dr)*8+(c+step*dc)];
+        if(sq===0){step++;continue;}
+        if(ownerOf(sq)===p) break;
+        /* opponent found: every empty square beyond it is a landing */
+        var land=step+1;
+        while(inside(r+land*dr,c+land*dc)&&b[(r+land*dr)*8+(c+land*dc)]===0){
+          out.push({from:[r,c],to:[r+land*dr,c+land*dc],cap:[r+step*dr,c+step*dc]});
+          land++;
+        }
+        break;
+      }
+    }
+    return out;
+  }
   var dirs=isKing(v)?[[-1,-1],[-1,1],[1,-1],[1,1]]:[[dirOf(p),-1],[dirOf(p),1]];
-  for(var i=0;i<dirs.length;i++){
+  for(i=0;i<dirs.length;i++){
     var mr=r+dirs[i][0], mc=c+dirs[i][1], lr=r+2*dirs[i][0], lc=c+2*dirs[i][1];
     if(inside(lr,lc)&&b[lr*8+lc]===0&&ownerOf(b[mr*8+mc])===3-p)
       out.push({from:[r,c],to:[lr,lc],cap:[mr,mc]});
   }
   return out;
 }
-function stepsFrom(b,r,c){
+function stepsFrom(b,r,c,rules){
   var v=b[r*8+c]; if(!v) return [];
-  var p=ownerOf(v), out=[];
+  var p=ownerOf(v), out=[], i;
+  if(isKing(v)&&rules==="flying"){
+    var kd=[[-1,-1],[-1,1],[1,-1],[1,1]];
+    for(i=0;i<4;i++){
+      var step=1;
+      while(inside(r+step*kd[i][0],c+step*kd[i][1])&&
+            b[(r+step*kd[i][0])*8+(c+step*kd[i][1])]===0){
+        out.push({from:[r,c],to:[r+step*kd[i][0],c+step*kd[i][1]],cap:null});
+        step++;
+      }
+    }
+    return out;
+  }
   var dirs=isKing(v)?[[-1,-1],[-1,1],[1,-1],[1,1]]:[[dirOf(p),-1],[dirOf(p),1]];
-  for(var i=0;i<dirs.length;i++){
+  for(i=0;i<dirs.length;i++){
     var nr=r+dirs[i][0], nc=c+dirs[i][1];
     if(inside(nr,nc)&&b[nr*8+nc]===0) out.push({from:[r,c],to:[nr,nc],cap:null});
   }
   return out;
 }
-function legalMoves(b,p){
+function legalMoves(b,p,rules){
   var caps=[],steps=[],r,c;
   for(r=0;r<8;r++)for(c=0;c<8;c++)if(ownerOf(b[r*8+c])===p){
-    caps=caps.concat(capturesFrom(b,r,c));
-    steps=steps.concat(stepsFrom(b,r,c));
+    caps=caps.concat(capturesFrom(b,r,c,rules));
+    steps=steps.concat(stepsFrom(b,r,c,rules));
   }
   return caps.length?caps:steps;
 }
@@ -350,15 +406,17 @@ function applyMove(b,m){
   nb[m.to[0]*8+m.to[1]]=v;
   return {board:nb,kinged:kinged};
 }
-/* A full turn: a step, or a whole capture chain. Used by the AI. */
-function fullTurns(b,p){
-  var moves=legalMoves(b,p), out=[];
+/* A full turn: a step, or a whole capture chain. Used by the AI.
+   limit caps how many complete turns are enumerated (search safety). */
+function fullTurns(b,p,rules,limit){
+  var moves=legalMoves(b,p,rules), out=[];
   if(!moves.length||!moves[0].cap) return moves.map(function(m){return [m];});
   function extend(board,chain){
+    if(limit&&out.length>=limit) return;
     var last=chain[chain.length-1];
     var res=applyMove(board,last);
     if(res.kinged){out.push(chain);return;}
-    var next=capturesFrom(res.board,last.to[0],last.to[1]);
+    var next=capturesFrom(res.board,last.to[0],last.to[1],rules);
     if(!next.length){out.push(chain);return;}
     next.forEach(function(m){extend(res.board,chain.concat([m]));});
   }
@@ -370,49 +428,55 @@ function applyTurn(b,turn){
   for(var i=0;i<turn.length;i++) cur=applyMove(cur,turn[i]).board;
   return cur;
 }
-function evaluate(b,me){
+function evaluate(b,me,rules){
   var score=0,r,c,v,p;
   for(r=0;r<8;r++)for(c=0;c<8;c++){
     v=b[r*8+c]; if(!v) continue; p=ownerOf(v);
-    var val=isKing(v)?300:100;
+    var val=isKing(v)?(rules==="flying"?360:300):100;
     if(!isKing(v)){
       val+=(p===1?(7-r):r)*6;                       /* advancement */
       if((p===1&&r===7)||(p===2&&r===0)) val+=8;    /* back-row guard */
       if(r===3||r===4) val+=4;                      /* center rows */
     } else {
-      val+=(3.5-Math.abs(3.5-c))*3+(3.5-Math.abs(3.5-r))*3;
+      var cf=rules==="flying"?6:3;                  /* a flying king owns the center */
+      val+=(3.5-Math.abs(3.5-c))*cf+(3.5-Math.abs(3.5-r))*cf;
     }
     if(c===0||c===7) val+=3;                        /* edges are safer */
     score+=p===me?val:-val;
   }
   return score;
 }
-function minimax(b,turn,me,depth,alpha,beta){
-  var turns=fullTurns(b,turn);
+function minimax(b,turn,me,depth,alpha,beta,rules,budget){
+  if(budget&&--budget.nodes<0) return evaluate(b,me,rules);
+  var turns=fullTurns(b,turn,rules,240);
   if(!turns.length) return turn===me?-100000-depth:100000+depth;
-  if(depth===0) return evaluate(b,me);
+  if(depth===0) return evaluate(b,me,rules);
+  turns.sort(function(a,b2){return b2.length-a.length;}); /* big chains first: better pruning */
   var i,val;
   if(turn===me){
     val=-Infinity;
     for(i=0;i<turns.length;i++){
-      val=Math.max(val,minimax(applyTurn(b,turns[i]),3-turn,me,depth-1,alpha,beta));
+      val=Math.max(val,minimax(applyTurn(b,turns[i]),3-turn,me,depth-1,alpha,beta,rules,budget));
       alpha=Math.max(alpha,val); if(beta<=alpha) break;
     }
   }else{
     val=Infinity;
     for(i=0;i<turns.length;i++){
-      val=Math.min(val,minimax(applyTurn(b,turns[i]),3-turn,me,depth-1,alpha,beta));
+      val=Math.min(val,minimax(applyTurn(b,turns[i]),3-turn,me,depth-1,alpha,beta,rules,budget));
       beta=Math.min(beta,val); if(beta<=alpha) break;
     }
   }
   return val;
 }
-function aiChooseTurn(b,me,depth,blunder,rng){
-  var turns=fullTurns(b,me);
+function aiChooseTurn(b,me,depth,blunder,rng,rules){
+  var turns=fullTurns(b,me,rules,600);
   if(!turns.length) return null;
   if(turns.length===1) return turns[0];
+  /* each root move gets an equal slice of the node budget, so a wide
+     flying-king move set can never hang the phone */
+  var perMove=Math.max(2500,Math.floor((rules==="flying"?60000:90000)/turns.length));
   var scored=turns.map(function(t){
-    return {t:t,s:minimax(applyTurn(b,t),3-me,me,depth-1,-Infinity,Infinity)+(rng()*6-3)};
+    return {t:t,s:minimax(applyTurn(b,t),3-me,me,depth-1,-Infinity,Infinity,rules,{nodes:perMove})+(rng()*6-3)};
   }).sort(function(a,b2){return b2.s-a.s;});
   if(rng()<blunder){
     /* pick a lesser move, but never hand over a free piece */
@@ -435,7 +499,7 @@ var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var CROWN='<svg class="crown" viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.5-4.9 4L12 5l-2.5 7.5-4.9-4z"/></svg>';
 
 var S={
-  mode:"cpu", board:startBoard(), turn:1, starter:1,
+  mode:"cpu", rules:"standard", board:startBoard(), turn:1, starter:1,
   score:[0,0,0], streakWho:0, streak:0, gameNo:1,
   selected:null, locked:null, animating:false, over:false,
   lastFrom:null, lastTo:null, quietPlies:0, movesMade:0,
@@ -509,18 +573,20 @@ function sqAt(r,c){return sqEls[r*8+c];}
 
 function currentLegal(){
   if(S.over) return [];
-  if(S.locked) return capturesFrom(S.board,S.locked[0],S.locked[1]);
-  return legalMoves(S.board,S.turn);
+  if(S.locked) return capturesFrom(S.board,S.locked[0],S.locked[1],S.rules);
+  return legalMoves(S.board,S.turn,S.rules);
 }
 function render(){
   var legal=currentLegal();
   var mustJump=legal.length&&legal[0].cap;
   var movable={};
   legal.forEach(function(m){movable[m.from[0]+","+m.from[1]]=1;});
-  var dests={};
+  var dests={}, victims={};
   if(S.selected) legal.forEach(function(m){
-    if(m.from[0]===S.selected[0]&&m.from[1]===S.selected[1])
+    if(m.from[0]===S.selected[0]&&m.from[1]===S.selected[1]){
       dests[m.to[0]+","+m.to[1]]=m.cap?"cap":"step";
+      if(m.cap) victims[m.cap[0]+","+m.cap[1]]=1;
+    }
   });
   var humanTurn=isHuman(S.turn)&&!S.animating&&!S.over;
 
@@ -532,10 +598,12 @@ function render(){
     el.classList.toggle("sel",!!S.selected&&S.selected[0]===r&&S.selected[1]===c);
     el.classList.toggle("dest",!!dests[key]);
     el.classList.toggle("cap",dests[key]==="cap");
+    el.classList.toggle("victim",!!victims[key]);
     var label="Row "+(r+1)+", column "+(c+1);
     if(v) label+=", "+nameOf(ownerOf(v))+(isKing(v)?" king":" piece");
     if(humanTurn&&movable[key]) label+=", can move";
     if(dests[key]) label+=dests[key]==="cap"?", jump here":", move here";
+    if(victims[key]) label+=", piece to jump";
     el.setAttribute("aria-label",label);
   }
 
@@ -573,6 +641,9 @@ function render(){
       html+='<i class="'+(p===1?(S.mode==="cpu"?"g":"c"):"m")+'"></i>';
     tray.innerHTML=html;
   });
+  var rtag=$("rules-tag");
+  rtag.textContent=S.rules==="flying"?"FLYING KINGS":"STANDARD KINGS";
+  rtag.classList.toggle("flying",S.rules==="flying");
   var pill=$("pill");
   if(S.over){pill.textContent="GAME OVER";pill.className=S.turn===1?"t1":(S.mode==="cpu"?"tcpu":"t2");}
   else if(!isHuman(S.turn)){pill.textContent="CPU THINKING…";pill.className="tcpu";}
@@ -611,13 +682,14 @@ function newMatch(mode){
 function announceTurn(first){
   var legal=currentLegal(), mustJump=legal.length&&legal[0].cap;
   var cls=S.turn===1?"f1":(S.mode==="cpu"?"fcpu":"f2");
-  var sub=mustJump?"<small>MUST JUMP!</small>":(first?"<small>GOOD LUCK</small>":"");
+  var sub=mustJump?"<small>MUST JUMP!</small>":
+    (first?"<small>"+(S.rules==="flying"?"FLYING KINGS":"STANDARD KINGS")+"</small>":"");
   flash(nameOf(S.turn)+"<small>"+(S.mode==="cpu"&&S.turn===2?"IS THINKING":"YOUR MOVE")+"</small>"+sub,cls,700);
 }
 function endTurn(){
   S.selected=null; S.locked=null;
   S.turn=3-S.turn;
-  var legal=legalMoves(S.board,S.turn);
+  var legal=legalMoves(S.board,S.turn,S.rules);
   var piecesLeft=S.board.filter(function(v){return ownerOf(v)===S.turn;}).length;
   if(!legal.length||!piecesLeft){gameOver(3-S.turn,piecesLeft?"no moves left":"every piece captured");return;}
   if(S.quietPlies>=80){gameOver(0,"80 quiet moves, nobody budging");return;}
@@ -676,27 +748,35 @@ function executeStep(m,done){
     timers.push(setTimeout(function(){capEl.remove();},reduced?30:380));
   }
   S.selected=m.cap?m.to:S.selected;
+  var dist=Math.max(Math.abs(m.to[0]-m.from[0]),Math.abs(m.to[1]-m.from[1]));
+  var settle=reduced?40:Math.min(620,240+70*dist);
+  if(movingEl&&!reduced) movingEl.style.transitionDuration=(settle-30)+"ms";
   render();
   if(movingEl&&m.cap&&!reduced){
     movingEl.classList.add("jumping");
-    timers.push(setTimeout(function(){movingEl.classList.remove("jumping");},360));
+    movingEl.firstChild.style.animationDuration=settle+"ms";
+    timers.push(setTimeout(function(){
+      movingEl.classList.remove("jumping");
+      movingEl.firstChild.style.animationDuration="";
+    },settle+20));
   }
   if(m.cap){sfx("capture");buzz(45);}else{sfx("move");buzz(18);}
 
-  var settle=reduced?40:340;
   timers.push(setTimeout(function(){
     S.animating=false;
+    if(movingEl) movingEl.style.transitionDuration="";
     if(res.kinged){
       if(movingEl&&!reduced){movingEl.classList.add("newking");
         timers.push(setTimeout(function(){movingEl.classList.remove("newking");},620));}
       sfx("king");buzz([50,40,90]);
-      flash("KING ME!<small>"+nameOf(S.turn)+" GETS A CROWN</small>","fgold",900);
+      flash("KING ME!<small>"+nameOf(S.turn)+
+        (S.rules==="flying"?" KING NOW FLIES":" GETS A CROWN")+"</small>","fgold",900);
       render();
       timers.push(setTimeout(function(){done(false);},reduced?60:620));
       return;
     }
     if(m.cap){
-      var more=capturesFrom(S.board,m.to[0],m.to[1]);
+      var more=capturesFrom(S.board,m.to[0],m.to[1],S.rules);
       if(more.length){done(true);return;}
     }
     done(false);
@@ -744,7 +824,7 @@ function maybeCpu(){
 }
 function cpuTurn(){
   if(S.over||S.turn!==2) return;
-  var turn=aiChooseTurn(S.board,2,5,0.14,Math.random);
+  var turn=aiChooseTurn(S.board,2,S.rules==="flying"?4:5,0.14,Math.random,S.rules);
   if(!turn){gameOver(1,"no moves left");return;}
   var i=0;
   (function step(){
@@ -788,12 +868,27 @@ guarded($("btn-menu"),"Menu",function(){show("scr-mode");});
 guarded($("btn-restart"),"Restart",function(){newGame(S.starter);});
 
 /* ---------- wiring ---------- */
+function setRules(r){
+  S.rules=r;
+  $("rule-standard").setAttribute("aria-pressed",String(r==="standard"));
+  $("rule-flying").setAttribute("aria-pressed",String(r==="flying"));
+  $("howto").innerHTML=r==="flying"
+    ? "Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>. "+
+      "Reach the far row to get <b>kinged</b>: kings <b>fly any distance</b> diagonally and land on "+
+      "<b>any empty square</b> past a jumped piece. <b>First to 3 games</b> takes the match."
+    : "Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>. "+
+      "Reach the far row to get <b>kinged</b>: kings move <b>one square</b> any diagonal. "+
+      "<b>First to 3 games</b> takes the match.";
+  render();
+}
 function setSound(on){
   S.sound=on;
   $("sw-sound").setAttribute("aria-checked",String(on));
   $("btn-sound").textContent=on?"Sound On":"Sound Off";
   if(on) sfx("coin");
 }
+$("rule-standard").addEventListener("click",function(){setRules("standard");sfx("select");buzz(15);});
+$("rule-flying").addEventListener("click",function(){setRules("flying");sfx("king");buzz(25);});
 $("sw-sound").addEventListener("click",function(){setSound(!S.sound);});
 $("btn-sound").addEventListener("click",function(){disarmAll();setSound(!S.sound);});
 $("scr-attract").addEventListener("click",function(){sfx("coin");buzz(20);show("scr-mode");});
@@ -818,7 +913,7 @@ render();
 /* Small handle for automated verification of rules and states. */
 window.__ck={S:S,legalMoves:legalMoves,capturesFrom:capturesFrom,fullTurns:fullTurns,
   aiChooseTurn:aiChooseTurn,startBoard:startBoard,newMatch:newMatch,newGame:newGame,
-  render:render,clearPieces:clearPieces};
+  render:render,clearPieces:clearPieces,setRules:setRules};
 </script>
 </body>
 </html>

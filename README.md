@@ -45,7 +45,8 @@ resonance, pattern, light, chance.
   pairs wins the round, first to 3 rounds, session-only scores.
   Play vs the computer or pass the phone. Added Dec 22, 2026.
 - **Checkers** (`checkers.html`): arcade cabinet, same style. Standard
-  rules, forced jumps, multi-jumps, kinging, captured trays, draw
+  rules with a standard or flying kings choice, forced jumps,
+  multi-jumps, kinging, captured trays, draw
   after 80 quiet moves, first to 3 games, session-only scores.
   Play vs the computer or pass the phone. Added Dec 22, 2026.
 
