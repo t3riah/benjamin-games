@@ -245,6 +245,101 @@ button{font-family:inherit;min-height:36px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
+
+/* ===== Checkers identity: walnut, felt, brass, lacquer =====
+   Prototype Dec 30, 2026. Shared cabinet shell unchanged:
+   bulbs, scanlines, INSERT COIN, banner to pill, quit guard.
+   Identity lives in tokens and materials only. No logic. */
+:root{
+  --p1:#c1272d; --p1b:#f0785f; --p1d:#6e0f16;
+  --p2:#b08a4f; --p2b:#f0d48a; --p2d:#5e4318;
+  --gold:#c9973f; --goldb:#f0d48a; --goldd:#7a5518;
+  --ink:#f7ead2; --dim:#cdbb96; --panel:#1c2a20; --line:#8a6a34;
+}
+body{background:#101a13}
+#cab{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #2e4a34 0%, transparent 55%),
+    radial-gradient(100% 60% at 50% 115%, #3a2413 0%, transparent 55%),
+    repeating-conic-gradient(from -90deg at 50% 42%, rgba(240,212,138,.045) 0deg 6deg, transparent 6deg 12deg),
+    repeating-radial-gradient(circle at 50% 40%, rgba(255,255,255,.018) 0 2px, transparent 2px 5px),
+    #14231a;
+}
+.chrome{
+  background:linear-gradient(180deg,#fff6df 0%,#f0d48a 30%,#b07f2e 48%,#ffeec0 53%,#d98a4b 74%,#8a3b1d 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 3px 0 #241203) drop-shadow(0 6px 14px rgba(0,0,0,.55));
+}
+.insert{color:var(--goldb);text-shadow:0 0 14px rgba(240,212,138,.65),0 3px 0 var(--goldd)}
+.vs{color:var(--goldb);text-shadow:0 0 12px rgba(240,212,138,.65),0 3px 0 var(--goldd)}
+.bulbs i{background:#ffe6a3;box-shadow:0 0 8px 2px rgba(255,214,120,.7)}
+@keyframes chase{50%{background:#6b4d14;box-shadow:none}}
+.bigpiece.m{background:radial-gradient(circle at 35% 28%,#f0785f,#c1272d 55%,#6e0f16);
+  box-shadow:0 8px 0 #3d060b,0 0 30px rgba(193,39,45,.45)}
+.bigpiece.c{background:radial-gradient(circle at 35% 28%,#5a4632,#241a10 55%,#0c0805);
+  box-shadow:0 8px 0 #000,0 0 26px rgba(240,212,138,.28)}
+.bigpiece.c::before{border-color:rgba(240,212,138,.75)}
+#btn-vs{background:linear-gradient(180deg,#f0d48a,#c9973f 55%,#96691f);color:#2a1a02}
+#btn-pp{background:linear-gradient(90deg,#8f1d22,#5e2a16 55%,#1c2a20);color:#f7ead2}
+.rule-btn{background:rgba(28,42,32,.94)}
+.rule-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f0d48a,#c9973f 55%,#96691f);
+  border-color:#f0d48a;color:#2a1a02;box-shadow:0 5px 0 rgba(0,0,0,.55),0 0 20px rgba(201,151,63,.5)}
+.switch[aria-checked="true"]{border-color:var(--gold)}
+.switch[aria-checked="true"]::after{background:var(--goldb);box-shadow:0 0 10px rgba(240,212,138,.8)}
+.side{background:rgba(24,36,27,.92)}
+.pip{background:#33402f}
+.side.s1{border-color:#8f1d22}.side.s1 .who{color:#f0785f}
+.side.s1 .pip.lit{background:#c1272d;box-shadow:0 0 8px rgba(193,39,45,.8)}
+.side.s2{border-color:#8a6a34}.side.s2 .who{color:#f0d48a}
+.side.s2 .pip.lit{background:#c9973f;box-shadow:0 0 8px rgba(201,151,63,.8)}
+.tray i.m{background:radial-gradient(circle at 35% 30%,#f0785f,#c1272d 60%,#6e0f16)}
+.tray i.c{background:radial-gradient(circle at 35% 30%,#5a4632,#241a10 60%,#0c0805)}
+.tray i.g{background:radial-gradient(circle at 35% 30%,#f0d48a,#c9973f 60%,#7a5518)}
+#pill.t1{background:#c1272d;color:#fff;box-shadow:0 0 16px rgba(193,39,45,.65)}
+#pill.t2{background:#241a10;color:#f0d48a;box-shadow:0 0 0 2px #8a6a34,0 0 16px rgba(0,0,0,.6)}
+#pill.tcpu{background:#c9973f;color:#2a1a02;box-shadow:0 0 16px rgba(201,151,63,.65)}
+#rules-tag.flying{color:#f0d48a;text-shadow:0 0 8px rgba(240,212,138,.7)}
+#board{
+  border:12px solid transparent;border-radius:16px;
+  background:
+    linear-gradient(135deg,#8a5a2e,#5e3a1a 30%,#7c4f24 52%,#4a2c12 78%,#6e451e) border-box;
+  box-shadow:0 0 0 3px #241203,0 16px 36px rgba(0,0,0,.65),0 0 34px rgba(0,0,0,.45),inset 0 0 0 2px rgba(240,212,138,.35);
+}
+.sq.light{background:
+  repeating-linear-gradient(93deg,rgba(122,67,38,.07) 0 2px,transparent 2px 14px),
+  linear-gradient(135deg,#eed3a1,#e0b978)}
+.sq.dark{background:
+  repeating-linear-gradient(93deg,rgba(0,0,0,.14) 0 2px,transparent 2px 14px),
+  linear-gradient(135deg,#7c4525,#5e3016)}
+.sq.last{background:linear-gradient(135deg,#d9b45e,#b98a34)}
+.sq.last.dark{background:linear-gradient(135deg,#9a6a24,#7a5016)}
+.sq.sel{box-shadow:inset 0 0 0 3px #fff6df,inset 0 0 18px rgba(255,246,223,.6)}
+.sq.dest::after{background:radial-gradient(circle,#ffeec0,#c9973f);
+  box-shadow:0 0 14px 3px rgba(240,212,138,.85)}
+.sq.dest.cap::after{background:none;border-color:#f0d48a;
+  box-shadow:0 0 16px rgba(240,212,138,.9),inset 0 0 14px rgba(240,212,138,.5)}
+.sq.victim{box-shadow:inset 0 0 0 3px #e03a2f,inset 0 0 16px rgba(224,58,47,.7)}
+.sq:focus-visible{outline-color:#f0d48a}
+.piece .disc::before{border-color:rgba(255,246,223,.55)}
+.piece .disc::after{border-color:rgba(0,0,0,.35)}
+.piece.p1 .disc{background:radial-gradient(circle at 35% 28%,#f0785f,#c1272d 55%,#6e0f16);
+  box-shadow:0 4px 0 #3d060b,0 7px 13px rgba(0,0,0,.6)}
+.piece.p2 .disc{background:radial-gradient(circle at 35% 28%,#5a4632,#241a10 55%,#0c0805);
+  box-shadow:0 4px 0 #000,0 7px 13px rgba(0,0,0,.65)}
+.piece.p2 .disc::before{border-color:rgba(240,212,138,.8)}
+.piece.cpu .disc{background:radial-gradient(circle at 35% 28%,#f0d48a,#c9973f 55%,#7a5518);
+  box-shadow:0 4px 0 #4a3408,0 7px 13px rgba(0,0,0,.6)}
+.piece .crown{fill:#ffeec0}
+.ctl{background:rgba(24,36,27,.94)}
+.ctl.armed{background:#8f1d22;border-color:#f0785f;box-shadow:0 0 18px rgba(193,39,45,.7)}
+#flash .banner{background:rgba(18,28,20,.92)}
+#flash.f1{color:#f0785f}#flash.f2{color:#f0d48a}#flash.fcpu{color:#f0d48a}#flash.fgold{color:#f0d48a}
+#verdict{background:rgba(10,16,11,.76)}
+.vpanel{background:rgba(24,34,26,.98)}
+.vpanel .vtitle.w1{color:#f0785f;text-shadow:0 0 22px rgba(193,39,45,.7),0 4px 0 #6e0f16}
+.vpanel .vtitle.w2{color:#f0d48a;text-shadow:0 0 22px rgba(201,151,63,.7),0 4px 0 #5e4318}
+.vpanel .vtitle.wcpu{color:#f0d48a;text-shadow:0 0 22px rgba(201,151,63,.7),0 4px 0 #7a5518}
+.vbtn{background:linear-gradient(180deg,#f0d48a,#c9973f 55%,#96691f);color:#2a1a02}
 </style>
 </head>
 <body>

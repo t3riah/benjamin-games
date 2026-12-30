@@ -227,6 +227,80 @@ button{min-height:2rem}
   .card .inner{transition:opacity .15s}
   .card.matched .front{animation:none}
 }
+
+/* ===== Memory identity: holographic foil =====
+   Prototype Dec 30, 2026. Shared cabinet shell unchanged.
+   Identity in tokens and materials only. No logic. */
+:root{
+  --p1:#a855f7; --p1b:#d8b4fe; --p1d:#581c87;
+  --p2:#22d3ee; --p2b:#a5f3fc; --p2d:#155e75;
+  --gold:#f5c542; --goldb:#ffe9a8; --goldd:#8a5f08;
+  --ink:#f4f0ff; --dim:#bdb3d9; --panel:#1d1830; --line:#5b4a8a;
+}
+body{background:#0e0a1a}
+#cab{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #3b1d6e 0%, transparent 55%),
+    radial-gradient(100% 60% at 50% 115%, #0e3a4a 0%, transparent 55%),
+    repeating-conic-gradient(from -90deg at 50% 42%, rgba(216,180,254,.05) 0deg 6deg, transparent 6deg 12deg),
+    linear-gradient(160deg,rgba(168,85,247,.14),transparent 34%,rgba(34,211,238,.12) 62%,transparent 82%,rgba(255,107,180,.1)),
+    #120c22;
+}
+.chrome{
+  background:linear-gradient(100deg,#fff 0%,#a5f3fc 22%,#a855f7 45%,#fff 52%,#ff8ac2 68%,#f5c542 86%,#fff 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 3px 0 #1c0b38) drop-shadow(0 6px 16px rgba(168,85,247,.45));
+}
+.insert{color:var(--goldb);text-shadow:0 0 14px rgba(245,197,66,.75),0 3px 0 var(--goldd)}
+.bulbs i{background:#f3e8ff;box-shadow:0 0 8px 2px rgba(216,180,254,.75)}
+@keyframes chase{50%{background:#4a3570;box-shadow:none}}
+.mini .mb{
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.55) 0 14%,transparent 15% 42%,rgba(165,243,252,.5) 43% 52%,transparent 53% 74%,rgba(255,138,194,.45) 75% 86%,transparent 87%),
+    linear-gradient(150deg,#6d28d9,#2e1065 58%,#170a38);
+  border:2px solid #c4b5fd;
+  box-shadow:0 0 16px rgba(168,85,247,.55),inset 0 0 0 4px rgba(255,255,255,.14);
+}
+.mini .mb::after{color:#fff;text-shadow:0 0 12px rgba(216,180,254,.95),0 2px 0 #581c87}
+.mini .mface{background:radial-gradient(90% 90% at 50% 38%,#ffffff,#d9d2f2 78%);border:2px solid #c4b5fd}
+#btn-vs{background:linear-gradient(180deg,#ffe9a8,#f5c542 55%,#d99a22);color:#241703}
+#btn-pp{background:linear-gradient(100deg,#7e22ce,#a855f7 42%,#ff6bb4 68%,#22d3ee 100%);color:#fff}
+.side{background:rgba(29,24,48,.9)}
+.pip{background:#332a52}
+.hchip{background:#332a52}
+.hchip.w0{background:#554a7a}
+#turn-pill.t1{background:linear-gradient(180deg,#d8b4fe,#a855f7);color:#fff}
+#turn-pill.t2{background:linear-gradient(180deg,#a5f3fc,#22d3ee);color:#083344}
+#turn-pill.cpu{background:linear-gradient(180deg,#ffe9a8,#f5c542);color:#241703}
+.card .back{
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.6) 0 13%,transparent 14% 40%,rgba(165,243,252,.55) 41% 51%,transparent 52% 72%,rgba(255,138,194,.5) 73% 85%,transparent 86%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),
+    linear-gradient(150deg,#6d28d9,#2e1065 58%,#170a38);
+  border:2px solid #c4b5fd;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.16),0 5px 0 rgba(0,0,0,.5),0 0 14px rgba(168,85,247,.35);
+}
+.card .back::before{border:2px dashed rgba(255,255,255,.65)}
+.card .back::after{color:#fff;text-shadow:0 0 14px rgba(216,180,254,.95),0 3px 0 #581c87}
+.card:active .back{border-color:#fff}
+.card .front{
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.9) 0 18%,transparent 19% 58%,rgba(165,243,252,.35) 59% 70%,transparent 71%),
+    radial-gradient(90% 90% at 50% 38%,#ffffff,#d9d2f2 80%);
+  border:2px solid #c4b5fd;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),0 5px 0 rgba(0,0,0,.45);
+}
+.card .front svg{filter:drop-shadow(0 2px 2px rgba(28,11,56,.35))}
+.card.peek .front{border-color:var(--gold);box-shadow:0 0 16px rgba(245,197,66,.6)}
+.card.matched.by1 .front{border-color:var(--p1);box-shadow:0 0 0 2px var(--p1d),0 0 18px rgba(168,85,247,.75)}
+.card.matched.by2 .front{border-color:var(--p2);box-shadow:0 0 0 2px var(--p2d),0 0 18px rgba(34,211,238,.75)}
+.card.matched.bycpu .front{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldd),0 0 18px rgba(245,197,66,.75)}
+.foot-btn.armed{background:#7e22ce;border-color:#d8b4fe;box-shadow:0 0 18px rgba(168,85,247,.8)}
+#flash{background:radial-gradient(80% 55% at 50% 50%, rgba(14,10,26,.74), transparent 75%)}
+#verdict,#matchover{background:rgba(12,8,24,.88)}
+.big-btn{background:linear-gradient(180deg,#ffe9a8,#f5c542 55%,#d99a22);color:#241703;
+  box-shadow:0 6px 0 #8a5f08,0 12px 26px rgba(0,0,0,.55)}
+.big-btn:active{box-shadow:0 2px 0 #8a5f08}
 </style>
 </head>
 <body>

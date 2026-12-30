@@ -209,6 +209,94 @@ body{
   .blink,.bulbs i,.confetti i{animation:none}
   .gem,.switch::after{transition:none}
 }
+
+/* ===== Nim identity: jewel vault =====
+   Prototype Dec 30, 2026. Shared cabinet shell unchanged.
+   Identity in tokens and materials only. No logic. */
+:root{
+  --p1:#12b76a; --p1b:#6ee7a8; --p1d:#065f3a;
+  --p2:#9b5de5; --p2b:#d0a2ff; --p2d:#4a1d8f;
+  --gold:#e8a33d; --goldb:#ffd98a; --goldd:#8a5a10;
+  --ink:#f5eedd; --dim:#b8ad94; --panel:#171a16; --line:#6e5a2e;
+}
+body{background:#0d100d}
+#cab{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #14532d 0%, transparent 52%),
+    radial-gradient(100% 60% at 50% 115%, #3a2a08 0%, transparent 55%),
+    repeating-conic-gradient(from -90deg at 50% 42%, rgba(255,217,138,.04) 0deg 6deg, transparent 6deg 12deg),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.016) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.016) 0 2px, transparent 2px 14px),
+    #101410;
+}
+.chrome{
+  background:linear-gradient(180deg,#fffbe8 0%,#a7f3c5 26%,#12b76a 47%,#eafff2 52%,#ffd98a 74%,#b97a1e 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 3px 0 #04150b) drop-shadow(0 6px 16px rgba(18,183,106,.35));
+}
+.insert{color:var(--goldb);text-shadow:0 0 14px rgba(255,217,138,.7),0 3px 0 var(--goldd)}
+.bulbs i{background:#ffe9b0;box-shadow:0 0 8px 2px rgba(255,217,138,.7)}
+@keyframes chase{50%{background:#6e5212;box-shadow:none}}
+.attract-gems .gem{width:clamp(52px,16vw,78px);height:clamp(52px,16vw,78px)}
+.attract-gems .gem:nth-child(1){background:linear-gradient(160deg,#fff 0%,#a7f3c5 28%,#12b76a 60%,#065f3a 100%);
+  filter:drop-shadow(0 0 14px rgba(18,183,106,.65))}
+.attract-gems .gem:nth-child(2){background:linear-gradient(160deg,#fff 0%,#ffd3d3 28%,#d92d20 60%,#7a120c 100%);
+  filter:drop-shadow(0 0 14px rgba(217,45,32,.6))}
+.attract-gems .gem:nth-child(3){background:linear-gradient(160deg,#fff 0%,#ffe9b0 28%,#e8a33d 60%,#8a5a10 100%);
+  filter:drop-shadow(0 0 14px rgba(232,163,61,.65))}
+#btn-vs{background:linear-gradient(180deg,#ffd98a,#e8a33d 55%,#b97a1e);color:#2a1a02}
+#btn-pp{background:linear-gradient(90deg,#065f3a,#12b76a 45%,#9b5de5 100%);color:#fff}
+.switch[aria-checked="true"]{border-color:var(--gold)}
+.switch[aria-checked="true"]::after{background:var(--goldb);box-shadow:0 0 10px rgba(255,217,138,.8)}
+.side{background:rgba(20,24,19,.9)}
+.pip{background:#2e332a}
+.hchip{background:#2e332a}
+#turn-pill.t1{background:linear-gradient(180deg,#6ee7a8,#12b76a);color:#04150b}
+#turn-pill.t2{background:linear-gradient(180deg,#d0a2ff,#9b5de5);color:#1d0838}
+#turn-pill.cpu{background:linear-gradient(180deg,#ffd98a,#e8a33d);color:#2a1a02}
+.pile{
+  background:
+    radial-gradient(90% 130% at 50% 0%, rgba(255,217,138,.07), transparent 60%),
+    linear-gradient(180deg,#1d241c,#12160f);
+  border:2px solid #6e5a2e;border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,217,138,.22),inset 0 -10px 22px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.45);
+}
+.pile.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.35),0 0 26px rgba(232,163,61,.35),
+  inset 0 -10px 22px rgba(0,0,0,.55)}
+.pile .plabel .pn{color:#b8ad94}
+.pile .plabel .pc{color:#f5eedd;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.gem{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.85) 0 12%,transparent 13% 48%,rgba(255,255,255,.28) 49% 54%,transparent 55%),
+    linear-gradient(160deg,#eafff2 0%,#6ee7a8 30%,#12b76a 62%,#065f3a 100%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(18,183,106,.5));
+}
+.pile:nth-child(2) .gem{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.85) 0 12%,transparent 13% 48%,rgba(255,255,255,.28) 49% 54%,transparent 55%),
+    linear-gradient(160deg,#fff1f1 0%,#ff9d8a 30%,#d92d20 62%,#7a120c 100%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(217,45,32,.5));
+}
+.pile:nth-child(3) .gem{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.9) 0 12%,transparent 13% 48%,rgba(255,255,255,.3) 49% 54%,transparent 55%),
+    linear-gradient(160deg,#fffbe8 0%,#ffd98a 30%,#e8a33d 62%,#8a5a10 100%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(232,163,61,.55));
+}
+.gem.marked{filter:drop-shadow(0 0 14px #fff3c4) brightness(1.3) saturate(1.25)}
+.step{background:#171a16}
+.step:active{background:#232a20}
+#take-btn{
+  background:linear-gradient(180deg,#ffe9b0,#e8a33d 55%,#b97a1e);color:#2a1a02;
+  box-shadow:0 6px 0 #6e4a0c,0 12px 24px rgba(0,0,0,.5);
+}
+#take-btn:active{box-shadow:0 2px 0 #6e4a0c}
+.foot-btn.armed{background:#8f1d22;border-color:#ff8a7a}
+#flash{background:radial-gradient(80% 55% at 50% 50%, rgba(10,14,10,.74), transparent 75%)}
+#verdict,#matchover{background:rgba(8,11,8,.88)}
+.big-btn{background:linear-gradient(180deg,#ffd98a,#e8a33d 55%,#b97a1e);color:#2a1a02;
+  box-shadow:0 6px 0 #6e4a0c,0 12px 26px rgba(0,0,0,.55)}
+.big-btn:active{box-shadow:0 2px 0 #6e4a0c}
 </style>
 </head>
 <body>
