@@ -363,7 +363,37 @@ body{background:#0e0a1a}
 .card.matched.by3 .front{border-color:var(--p3);box-shadow:0 0 0 2px var(--p3d),0 0 18px rgba(255,45,146,.75)}
 .card.matched.by4 .front{border-color:var(--p4);box-shadow:0 0 0 2px var(--p4d),0 0 18px rgba(34,197,94,.75)}
 .card.by3{color:var(--p3)} .card.by4{color:var(--p4)}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:520px;margin:0 auto}
+.diff-btn{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.08em;
+  text-transform:uppercase;color:#2a1a4d;cursor:pointer;min-height:52px;min-width:0;
+  padding:7px 4px;border-radius:14px;border:2px solid var(--line);
+  background:linear-gradient(160deg,#fff,#ddd4f5);box-shadow:0 4px 0 rgba(0,0,0,.45);
+  transition:transform .08s,box-shadow .08s}
+.diff-btn small{display:block;font-size:11px;letter-spacing:.04em;opacity:.7;margin-top:2px}
+.diff-btn[aria-pressed="true"]{border-color:var(--gold);transform:translateY(-3px);
+  box-shadow:0 7px 0 rgba(0,0,0,.45),0 0 0 2px var(--gold),0 0 18px rgba(245,197,66,.8)}
+.diff-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#board.tall{width:100cqw;height:100cqh;aspect-ratio:auto}
+#board.board-medium .tile-art{font-size:min(46px,8cqh)}
+#board.board-medium .tile-letter{font-size:min(50px,8.5cqh)}
+#board.board-medium .front svg{width:auto;height:76%}
+#board.board-medium .back::after{font-size:min(36px,6.5cqh)}
+#board.board-hard .tile-art{font-size:min(42px,7cqh)}
+#board.board-hard .tile-letter{font-size:min(44px,7.5cqh)}
+#board.board-hard .front svg{width:auto;height:74%}
+#board.board-hard .back::after{font-size:min(30px,5.5cqh)}
+#board.board-hard .back::before{inset:4px}
+#cab.compact-board .side{padding:4px 8px}
+#cab.compact-board .side .pairs{font-size:18px}
+#cab.compact-board .side .pips{margin-top:2px}
+#cab.compact-board .pip{height:7px}
+#cab.compact-board .meta{min-height:14px;font-size:11px}
+#cab.compact-board #turn-pill{font-size:13px;padding:3px 14px}
+#cab.compact-board #board-wrap{padding:4px 0}
+#cab.compact-board .foot-btn{padding:6px 10px;min-height:34px}
 @media (max-height:560px){
+  .diff-btn{min-height:40px;padding:4px}
+  .diff-btn small{display:none}
   #tile-sets{grid-template-columns:repeat(8,1fr);max-width:none}
   .set-btn{min-height:40px;padding:5px 1px;font-size:9px}
   .set-btn .set-preview{display:none}
@@ -389,15 +419,20 @@ body{background:#0e0a1a}
     <h2 class="chrome">MEMORY</h2>
     <div class="set-label" id="set-label">Choose your tiles</div>
     <div id="tile-sets" role="group" aria-labelledby="set-label"></div>
+    <div class="set-label" id="diff-label">Choose your board</div>
+    <div class="diff-row" role="group" aria-labelledby="diff-label">
+      <button class="diff-btn" data-diff="easy" aria-pressed="true">Easy<small>16 tiles · 8 pairs</small></button>
+      <button class="diff-btn" data-diff="medium" aria-pressed="false">Medium<small>24 tiles · 12 pairs</small></button>
+      <button class="diff-btn" data-diff="hard" aria-pressed="false">Hard<small>32 tiles · 16 pairs</small></button>
+    </div>
     <button class="mode-btn" id="btn-vs">VS COMPUTER<small>First to 3 rounds</small></button>
     <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
       <button class="mode-btn" id="btn-p2">2 PLAYERS<small>Pass &amp; play</small></button>
       <button class="mode-btn" id="btn-p3">3 PLAYERS<small>Pass &amp; play</small></button>
       <button class="mode-btn" id="btn-p4">4 PLAYERS<small>Pass &amp; play</small></button>
     </div>
-    <p class="howto">Sixteen cards, <b>eight pairs</b>. Flip two on your turn.
-      Match a pair to claim it and <b>go again</b>. Most pairs wins the round.
-      First to <b>3 rounds</b> takes the match.</p>
+    <p class="howto">Flip two on your turn. Match a pair to claim it and <b>go again</b>.
+      Most pairs wins the round, a tie goes to a <b>tiebreak</b>. First to <b>3 rounds</b> takes the match.</p>
   </section>
 
   <section class="screen" id="scr-game" aria-label="Game board">
@@ -458,7 +493,15 @@ const ICONS=[
  {name:"gem",  color:"#00d9ff", svg:'<path d="M50 94 L10 38 L30 10 L70 10 L90 38 Z M10 38 L90 38 M30 10 L42 38 L50 94 M70 10 L58 38 L50 94" fill-rule="evenodd"/>'},
  {name:"crown",color:"#ff8a1f", svg:'<path d="M8 78 L14 30 L36 52 L50 18 L64 52 L86 30 L92 78 Z M14 86 L86 86 L86 94 L14 94 Z"/>'},
  {name:"key",  color:"#37e05a", svg:'<path d="M34 8 A26 26 0 1 0 34 60 A26 26 0 1 0 34 8 Z M34 24 A10 10 0 1 1 34 44 A10 10 0 1 1 34 24 Z M52 42 L92 82 L80 94 L66 80 L58 88 L46 76 L60 62 L46 48 Z" fill-rule="evenodd"/>'},
- {name:"bell", color:"#ff5c5c", svg:'<path d="M50 10 A8 8 0 0 1 58 18 C72 24 78 36 78 54 L78 68 L88 80 L12 80 L22 68 L22 54 C22 36 28 24 42 18 A8 8 0 0 1 50 10 Z M38 88 A12 8 0 0 0 62 88 Z"/>'}
+ {name:"bell", color:"#ff5c5c", svg:'<path d="M50 10 A8 8 0 0 1 58 18 C72 24 78 36 78 54 L78 68 L88 80 L12 80 L22 68 L22 54 C22 36 28 24 42 18 A8 8 0 0 1 50 10 Z M38 88 A12 8 0 0 0 62 88 Z"/>'} ,
+ {name:"sun", color:"#ff9f1c", svg:'<circle cx="50" cy="50" r="23"/><path d="M50 2 L58 20 L42 20 Z M50 98 L42 80 L58 80 Z M2 50 L20 42 L20 58 Z M98 50 L80 58 L80 42 Z M16 16 L32 24 L24 32 Z M84 84 L68 76 L76 68 Z M84 16 L76 32 L68 24 Z M16 84 L24 68 L32 76 Z"/>'},
+ {name:"cloud",color:"#7dd3fc", svg:'<path d="M30 82 A18 18 0 0 1 28 46 A24 24 0 0 1 72 38 A17 17 0 0 1 74 82 Z"/>'},
+ {name:"flower",color:"#ec4899", svg:'<circle cx="50" cy="25" r="16"/><circle cx="74" cy="43" r="16"/><circle cx="65" cy="71" r="16"/><circle cx="35" cy="71" r="16"/><circle cx="26" cy="43" r="16"/><circle cx="50" cy="50" r="11"/>'},
+ {name:"mushroom",color:"#ef4444",svg:'<path d="M6 52 A44 36 0 0 1 94 52 Z M38 56 L62 56 L68 92 L32 92 Z"/>'},
+ {name:"anchor",color:"#14b8a6", svg:'<path d="M50 4 A11 11 0 1 0 50 26 A11 11 0 1 0 50 4 Z M50 11 A4 4 0 1 1 50 19 A4 4 0 1 1 50 11 Z M45 26 L55 26 L55 40 L74 40 L74 50 L55 50 L55 76 C66 73 76 64 80 52 L92 62 C86 82 70 95 50 95 C30 95 14 82 8 62 L20 52 C24 64 34 73 45 76 L45 50 L26 50 L26 40 L45 40 Z" fill-rule="evenodd"/>'},
+ {name:"rocket",color:"#8b5cf6", svg:'<path d="M50 2 C66 16 72 38 70 62 L30 62 C28 38 34 16 50 2 Z M30 48 C18 58 12 74 12 90 L30 78 Z M70 48 C82 58 88 74 88 90 L70 78 Z M40 70 L60 70 L54 96 L46 96 Z M50 26 A9 9 0 1 0 50 44 A9 9 0 1 0 50 26 Z" fill-rule="evenodd"/>'},
+ {name:"fish", color:"#06b6d4", svg:'<path d="M6 50 C24 28 48 18 70 26 L94 8 L88 50 L94 92 L70 74 C48 82 24 72 6 50 Z M26 42 A6 6 0 1 0 26 54 A6 6 0 1 0 26 42 Z" fill-rule="evenodd"/>'},
+ {name:"leaf", color:"#22c55e", svg:'<path d="M86 8 C48 12 18 34 14 74 L8 92 L18 88 C22 92 28 94 36 94 C70 94 90 58 86 8 Z"/>'}
 ];
 /* Eight themed tile sets. Each pool holds more than the eight pairs a
    round needs, so every round draws a fresh mix from the chosen set.
@@ -476,20 +519,24 @@ const TILE_SETS=[
      {name:"letter "+ch, letter:ch, color:LETTER_COLORS[i%LETTER_COLORS.length]}))},
  {id:"ocean",   name:"Ocean",   accent:"#22d3ee", tiles:glyphTiles([
    ["octopus","🐙"],["crab","🦀"],["tropical fish","🐠"],["whale","🐳"],["shark","🦈"],["squid","🦑"],
-   ["shell","🐚"],["coral","🪸"],["pufferfish","🐡"],["shrimp","🦐"],["dolphin","🐬"],["seal","🦭"]])},
+   ["shell","🐚"],["coral","🪸"],["pufferfish","🐡"],["shrimp","🦐"],["dolphin","🐬"],["seal","🦭"],
+   ["turtle","🐢"],["jellyfish","🪼"],["lobster","🦞"],["oyster","🦪"]])},
  {id:"space",   name:"Space",   accent:"#818cf8", tiles:glyphTiles([
    ["rocket","🚀"],["ringed planet","🪐"],["moon","🌙"],["star","⭐"],["comet","☄️"],["alien","👽"],
-   ["flying saucer","🛸"],["telescope","🔭"],["Earth","🌍"],["sun","☀️"],["satellite","🛰️"],["shooting star","🌠"]])},
+   ["flying saucer","🛸"],["telescope","🔭"],["Earth","🌍"],["sun","☀️"],["satellite","🛰️"],["shooting star","🌠"],
+   ["galaxy","🌌"],["astronaut","🧑‍🚀"],["space invader","👾"],["robot","🤖"]])},
  {id:"food",    name:"Food",    accent:"#fb923c", tiles:glyphTiles([
    ["apple","🍎"],["banana","🍌"],["grapes","🍇"],["strawberry","🍓"],["pizza","🍕"],["burger","🍔"],
    ["ice cream","🍦"],["donut","🍩"],["avocado","🥑"],["watermelon","🍉"],["cherries","🍒"],["cheese","🧀"],
    ["pretzel","🥨"],["popcorn","🍿"],["cookie","🍪"],["lemon","🍋"]])},
  {id:"music",   name:"Music",   accent:"#f472b6", tiles:glyphTiles([
    ["guitar","🎸"],["piano","🎹"],["drum","🥁"],["trumpet","🎺"],["saxophone","🎷"],["violin","🎻"],
-   ["banjo","🪕"],["microphone","🎤"],["headphones","🎧"],["conga drum","🪘"],["musical note","🎵"],["accordion","🪗"]])},
+   ["banjo","🪕"],["microphone","🎤"],["headphones","🎧"],["conga drum","🪘"],["musical note","🎵"],["accordion","🪗"],
+   ["flute","🪈"],["maracas","🪇"],["radio","📻"],["disc","💿"]])},
  {id:"sports",  name:"Sports",  accent:"#38bdf8", tiles:glyphTiles([
    ["soccer ball","⚽"],["basketball","🏀"],["tennis ball","🎾"],["football","🏈"],["baseball","⚾"],["bowling","🎳"],
-   ["table tennis","🏓"],["boxing glove","🥊"],["golf","⛳"],["badminton","🏸"],["martial arts uniform","🥋"],["skateboard","🛹"]])}
+   ["table tennis","🏓"],["boxing glove","🥊"],["golf","⛳"],["badminton","🏸"],["martial arts uniform","🥋"],["skateboard","🛹"],
+   ["volleyball","🏐"],["softball","🥎"],["pool ball","🎱"],["ice hockey","🏒"]])}
 ];
 let tileSetId="classic";
 try{
@@ -539,6 +586,29 @@ function selectTileSet(id){
 document.documentElement.style.setProperty("--set-accent",currentSet().accent);
 renderTileSets(); renderAttract();
 
+/* Difficulty tiers: bigger boards, longer peek, computer catches less. */
+const DIFFS=[
+ {id:"easy",  name:"Easy",  pairs:8,  cols:4, rows:4, peek:2100, cpuPeek:.30, cpuRemember:.78},
+ {id:"medium",name:"Medium",pairs:12, cols:4, rows:6, peek:3400, cpuPeek:.22, cpuRemember:.72},
+ {id:"hard",  name:"Hard",  pairs:16, cols:4, rows:8, peek:4800, cpuPeek:.16, cpuRemember:.66}
+];
+let difficultyId="easy";
+try{
+  const savedDiff=localStorage.getItem("memory-difficulty");
+  if(DIFFS.some(d=>d.id===savedDiff)) difficultyId=savedDiff;
+}catch(e){}
+const currentDiff=()=>DIFFS.find(d=>d.id===difficultyId)||DIFFS[0];
+function renderDifficulty(){
+  document.querySelectorAll(".diff-btn").forEach(b=>
+    b.setAttribute("aria-pressed",b.dataset.diff===difficultyId?"true":"false"));
+}
+function selectDifficulty(id){
+  difficultyId=id;
+  try{localStorage.setItem("memory-difficulty",id);}catch(e){}
+  renderDifficulty(); sfx.flip(); buzz(14);
+}
+renderDifficulty();
+
 let AC=null, soundOn=true;
 function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }
 function tone(f,t0,dur,type,vol){
@@ -568,6 +638,7 @@ let mode="cpu", playerCount=2;
 const blankScores=()=>({1:0,2:0,3:0,4:0});
 let deck=[], up=[], matchedBy=[], pairs=blankScores();
 let turn=1, starter=1, busy=true, peeking=false, roundOver=false;
+let phase="round", tieOrder=[], tiePairs=blankScores();
 let score=blankScores(), round=1, streak={who:0,n:0}, history=[];
 let cpuMemory={}, epoch=0; /* pos -> icon, what the computer thinks it remembers */
 const players=()=>Array.from({length:playerCount},(_,i)=>i+1);
@@ -576,6 +647,39 @@ const clsOf =p=> mode==="cpu"&&p===2 ? "cpu" : "t"+p;
 const bClsOf=p=> mode==="cpu"&&p===2 ? "bcpu" : "b"+p;
 const byCls =p=> mode==="cpu"&&p===2 ? "bycpu" : "by"+p;
 const isCpuTurn=()=> mode==="cpu"&&turn===2;
+const shortName=p=> mode==="cpu"&&p===2 ? "CPU" : "P"+p;
+function setBoardLayout(cols,rows,fill){
+  const board=$("board");
+  $("cab").classList.toggle("compact-board",rows>=8);
+  board.className=fill?"tall board-"+difficultyId:"";
+  board.style.gridTemplateColumns="repeat("+cols+",1fr)";
+  board.style.gridTemplateRows="repeat("+rows+",1fr)";
+  board.style.gap=rows>=8?"6px":rows>=6?"8px":"";
+  if(fill){ board.style.width=""; board.style.aspectRatio=""; }
+  else{
+    board.style.width="min(100cqw, calc(100cqh * "+cols+" / "+rows+"))";
+    board.style.aspectRatio=cols+" / "+rows;
+  }
+}
+function dealPeek(peekMs,bannerMain,bannerSmall){
+  renderAll();
+  document.querySelectorAll(".card").forEach(c=>c.classList.add("up","peek"));
+  flashBanner(bannerMain,"b2",bannerSmall,Math.max(700,peekMs-200));
+  sfx.peek();
+  const ep=epoch;
+  setTimeout(()=>{
+    if(ep!==epoch)return;
+    peeking=false; busy=false;
+    document.querySelectorAll(".card").forEach((c,pos)=>{
+      c.classList.remove("up","peek");
+      c.setAttribute("aria-label",cardLabel(pos));
+    });
+    if(mode==="cpu") deck.forEach((ic,pos)=>{
+      if(Math.random()<currentDiff().cpuPeek) cpuMemory[pos]=ic;
+    });
+    renderTurn(); flashTurn(); maybeCpu();
+  },peekMs);
+}
 
 function show(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
@@ -613,29 +717,34 @@ function startMatch(m,count){
 }
 function startRound(){
   epoch++;
-  activeTiles=shuffle(currentSet().tiles.slice()).slice(0,8);
-  deck=shuffle([0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7]);
-  up=[]; matchedBy=new Array(16).fill(0); pairs=blankScores();
+  phase="round"; tieOrder=[]; tiePairs=blankScores();
+  const diff=currentDiff();
+  activeTiles=shuffle(currentSet().tiles.slice()).slice(0,diff.pairs);
+  deck=shuffle(activeTiles.flatMap((_,i)=>[i,i]));
+  up=[]; matchedBy=new Array(deck.length).fill(0); pairs=blankScores();
   turn=starter; busy=true; peeking=true; roundOver=false;
   cpuMemory={};
   $("verdict").classList.remove("on"); $("matchover").classList.remove("on");
-  renderAll();
-  /* Opening peek: memorize, then cards flip down. */
-  document.querySelectorAll(".card").forEach(c=>c.classList.add("up","peek"));
-  flashBanner("MEMORIZE!","b2",currentSet().name.toUpperCase()+" · EIGHT PAIRS", reduced?900:1900);
-  sfx.peek();
-  const ep=epoch;
-  setTimeout(()=>{
-    if(ep!==epoch)return;
-    peeking=false; busy=false;
-    document.querySelectorAll(".card").forEach((c,pos)=>{
-      c.classList.remove("up","peek");
-      c.setAttribute("aria-label",cardLabel(pos));
-    });
-    /* The computer caught some of the peek, not all of it. */
-    if(mode==="cpu") deck.forEach((ic,pos)=>{ if(Math.random()<0.30) cpuMemory[pos]=ic; });
-    renderTurn(); flashTurn(); maybeCpu();
-  }, reduced?1000:2100);
+  setBoardLayout(diff.cols,diff.rows,diff.rows>4);
+  dealPeek(reduced?1200:diff.peek,"MEMORIZE!",
+    currentSet().name.toUpperCase()+" · "+diff.pairs+" PAIRS · "+diff.name.toUpperCase());
+}
+/* No draws. Tied leaders play a 3-pair tiebreak board, only they
+   take turns, most tiebreak pairs wins the round. Still tied, deal again. */
+function startTiebreak(leaders){
+  epoch++;
+  phase="tiebreak";
+  tieOrder=leaders.slice().sort((a,b)=>
+    ((a-starter-1+playerCount)%playerCount)-((b-starter-1+playerCount)%playerCount));
+  tiePairs=blankScores();
+  activeTiles=shuffle(currentSet().tiles.slice()).slice(0,3);
+  deck=shuffle([0,0,1,1,2,2]);
+  up=[]; matchedBy=new Array(6).fill(0);
+  turn=tieOrder[0]; busy=true; peeking=true;
+  cpuMemory={};
+  setBoardLayout(3,2,false);
+  dealPeek(reduced?900:1500,"TIEBREAK!",
+    tieOrder.map(shortName).join(" · ")+" · FIRST TO 2 PAIRS");
 }
 
 function renderPips(){
@@ -676,9 +785,9 @@ function renderBoard(){
 function renderTurn(){
   const pill=$("turn-pill");
   pill.className=clsOf(turn);
-  if(peeking) pill.textContent="MEMORIZE THE CARDS";
+  if(peeking) pill.textContent=phase==="tiebreak"?"TIEBREAK — MEMORIZE":"MEMORIZE THE CARDS";
   else if(isCpuTurn()) pill.textContent= up.length===1 ? "COMPUTER IS HUNTING…" : "COMPUTER THINKING…";
-  else pill.textContent= nameOf(turn)+(up.length===1?" — FIND ITS MATCH":" — FLIP TWO");
+  else pill.textContent= nameOf(turn)+(up.length===1?" — FIND ITS MATCH":phase==="tiebreak"?" — TIEBREAK":" — FLIP TWO");
   players().forEach(p=>{
     const el=$("side"+p);
     if(el)el.classList.toggle("turn",turn===p&&!peeking);
@@ -697,7 +806,7 @@ function flashBanner(main,cls,small,ms){
   flashTimer=setTimeout(()=>$("flash").classList.remove("on"),ms||700);
 }
 function flashTurn(){
-  flashBanner(nameOf(turn),bClsOf(turn), isCpuTurn()?"GET READY":"FLIP TWO CARDS",700);
+  flashBanner(nameOf(turn),bClsOf(turn), phase==="tiebreak"?"TIEBREAK":isCpuTurn()?"GET READY":"FLIP TWO CARDS",700);
 }
 
 function humanCanAct(){return !busy&&!peeking&&!roundOver&&!isCpuTurn();}
@@ -714,7 +823,7 @@ function flipCard(pos){
   el.setAttribute("aria-label",cardLabel(pos));
   sfx.flip(); buzz(14);
   /* The computer watches every flip, and remembers most of them. */
-  if(mode==="cpu"&&Math.random()<0.78) cpuMemory[pos]=deck[pos];
+  if(mode==="cpu"&&Math.random()<currentDiff().cpuRemember) cpuMemory[pos]=deck[pos];
   renderTurn();
   if(up.length===2){ busy=true; const ep=epoch; setTimeout(()=>{if(ep===epoch)resolvePair();}, reduced?350:620); }
 }
@@ -722,7 +831,7 @@ function resolvePair(){
   const [a,b]=up;
   if(deck[a]===deck[b]){
     matchedBy[a]=matchedBy[b]=turn;
-    pairs[turn]++;
+    if(phase==="tiebreak") tiePairs[turn]++; else pairs[turn]++;
     delete cpuMemory[a]; delete cpuMemory[b];
     [a,b].forEach(pos=>{
       const el=$("board").children[pos];
@@ -732,7 +841,21 @@ function resolvePair(){
     up=[]; busy=false;
     renderPips(); renderTurn();
     sfx.match(); buzz([30,40,30]);
-    if(players().reduce((sum,p)=>sum+pairs[p],0)===8){ endRound(); return; }
+    const claimed=matchedBy.filter(Boolean).length/2;
+    if(phase==="tiebreak"&&claimed===3){
+      const bestT=Math.max(...tieOrder.map(p=>tiePairs[p]));
+      const leadersT=tieOrder.filter(p=>tiePairs[p]===bestT);
+      if(leadersT.length===1) endRound(leadersT[0],true);
+      else startTiebreak(leadersT);
+      return;
+    }
+    if(phase==="round"&&claimed===currentDiff().pairs){
+      const best=Math.max(...players().map(p=>pairs[p]));
+      const leaders=players().filter(p=>pairs[p]===best);
+      if(leaders.length===1) endRound(leaders[0],false);
+      else startTiebreak(leaders);
+      return;
+    }
     flashBanner("MATCH!",bClsOf(turn),nameOf(turn)+" GOES AGAIN",650);
     maybeCpu();
   }else{
@@ -746,46 +869,41 @@ function resolvePair(){
         el.setAttribute("aria-label","Card "+(pos+1)+", face down");
       });
       up=[];
-      turn=turn%playerCount+1;
+      turn=phase==="tiebreak"
+        ? tieOrder[(tieOrder.indexOf(turn)+1)%tieOrder.length]
+        : turn%playerCount+1;
       busy=false;
       renderTurn(); sfx.turn(); flashTurn(); maybeCpu();
     }, reduced?250:780);
   }
 }
-function endRound(){
+function endRound(winner,viaTiebreak){
   roundOver=true; busy=true;
-  const best=Math.max(...players().map(p=>pairs[p]));
-  const leaders=players().filter(p=>pairs[p]===best);
-  const winner = leaders.length===1 ? leaders[0] : 0;
   history.push(winner);
-  if(winner){
-    score[winner]++;
-    if(streak.who===winner)streak.n++; else streak={who:winner,n:1};
-  }else streak={who:0,n:0};
+  score[winner]++;
+  if(streak.who===winner)streak.n++; else streak={who:winner,n:1};
   renderAll();
-  const humanWon = winner!==0 && (mode==="pp"||winner===1);
+  const humanWon = mode==="pp"||winner===1;
   const ep=epoch;
   setTimeout(()=>{
     if(ep!==epoch)return;
-    if(winner&&score[winner]>=WIN){
+    if(score[winner]>=WIN){
       $("match-banner").className="banner "+bClsOf(winner);
-      $("match-banner").innerHTML=nameOf(winner)+"<small>TAKES THE MATCH</small>";
+      $("match-banner").innerHTML=nameOf(winner)+"<small>"+
+        (viaTiebreak?"WINS THE TIEBREAK · ":"")+"TAKES THE MATCH</small>";
       $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" — ")+"</span>";
       $("matchover").classList.add("on");
       spawnConfetti(); humanWon?sfx.champ():sfx.lose(); buzz([60,50,60,50,120]);
     }else{
       const b=$("verdict-banner");
-      if(winner===0){
-        b.className="banner b2";
-        b.innerHTML="DEAD HEAT<small>TIED AT "+best+(best===1?" PAIR":" PAIRS")+" · ROUND "+round+" IS A DRAW</small>";
-      }else{
-        b.className="banner "+bClsOf(winner);
-        b.innerHTML=nameOf(winner)+"<small>"+pairs[winner]+" PAIRS · WINS ROUND "+round+"</small>";
-      }
+      b.className="banner "+bClsOf(winner);
+      b.innerHTML=nameOf(winner)+"<small>"+
+        (viaTiebreak?"WINS THE TIEBREAK":pairs[winner]+" PAIRS")+
+        " · WINS ROUND "+round+"</small>";
       $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" — ")+"</span>"+
         '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">First to '+WIN+' rounds</div>';
       $("verdict").classList.add("on");
-      winner===0?sfx.turn():humanWon?sfx.win():sfx.lose(); buzz([40,40,80]);
+      humanWon?sfx.win():sfx.lose(); buzz([40,40,80]);
     }
   }, reduced?200:900);
 }
@@ -819,10 +937,10 @@ function cpuPickFirst(){
   const known=cpuKnownPairs();
   if(known.length&&Math.random()<0.85) return known[0][0];
   const unknown=[];
-  for(let pos=0;pos<16;pos++) if(!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
+  for(let pos=0;pos<deck.length;pos++) if(!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
   if(unknown.length) return unknown[Math.floor(Math.random()*unknown.length)];
   const left=[];
-  for(let pos=0;pos<16;pos++) if(!matchedBy[pos]) left.push(pos);
+  for(let pos=0;pos<deck.length;pos++) if(!matchedBy[pos]) left.push(pos);
   return left[Math.floor(Math.random()*left.length)];
 }
 function cpuPickSecond(first){
@@ -831,10 +949,10 @@ function cpuPickSecond(first){
     .find(pos=>pos!==first&&!matchedBy[pos]&&cpuMemory[pos]===ic);
   if(mate!==undefined&&Math.random()<0.85) return mate;
   const unknown=[];
-  for(let pos=0;pos<16;pos++) if(pos!==first&&!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
+  for(let pos=0;pos<deck.length;pos++) if(pos!==first&&!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
   if(unknown.length) return unknown[Math.floor(Math.random()*unknown.length)];
   const left=[];
-  for(let pos=0;pos<16;pos++) if(pos!==first&&!matchedBy[pos]) left.push(pos);
+  for(let pos=0;pos<deck.length;pos++) if(pos!==first&&!matchedBy[pos]) left.push(pos);
   return left[Math.floor(Math.random()*left.length)];
 }
 function maybeCpu(){
@@ -883,6 +1001,8 @@ $("scr-attract").addEventListener("click",toMode);
 $("scr-attract").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toMode();}});
 $("btn-vs").addEventListener("click",()=>{sfx.coin();startMatch("cpu");});
 [2,3,4].forEach(n=>$("btn-p"+n).addEventListener("click",()=>{sfx.coin();startMatch("pp",n);}));
+document.querySelectorAll(".diff-btn").forEach(b=>
+  b.addEventListener("click",()=>selectDifficulty(b.dataset.diff)));
 $("btn-next").addEventListener("click",()=>{
   round++; starter=starter%playerCount+1; sfx.coin(); startRound();
 });
