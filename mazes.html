@@ -67,6 +67,32 @@
         @media (pointer: coarse) {
             #dpad { display: grid; }
         }
+        #dpad button.hit { background: rgba(251, 191, 36, 0.85); color: #1e1b4b; }
+        /* Movement style toggle: always available under the maze */
+        .move-toggle {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; margin-top: 12px; flex-wrap: wrap;
+        }
+        .move-toggle .move-label {
+            font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+            color: #fcd34d; text-transform: uppercase;
+        }
+        .move-toggle button {
+            min-height: 44px; min-width: 96px; padding: 8px 18px;
+            border-radius: 999px; font-weight: 800; font-size: 14px;
+            background: rgba(30, 27, 75, 0.9); color: #c4b5fd;
+            border: 1px solid rgba(167, 139, 250, 0.55);
+            touch-action: manipulation; cursor: pointer;
+        }
+        .move-toggle button[aria-pressed="true"] {
+            background: linear-gradient(90deg, #f59e0b, #ec4899);
+            color: #1e1b4b; border-color: #fcd34d;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+        }
+        .move-hint {
+            text-align: center; font-size: 12px; color: #a5b4fc;
+            margin-top: 6px; min-height: 16px;
+        }
         #modal-block-puzzle button:disabled { opacity: 0.3; }
         /* Dynamic Explainable Element Styling */
         [data-explain] {
@@ -337,6 +363,14 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Movement style: Glide (Maze Muncher steering) or Step (one square per swipe) -->
+            <div class="move-toggle" role="group" aria-label="Movement style">
+                <span class="move-label">Move</span>
+                <button id="btn-move-glide" type="button" data-move-mode="glide" aria-pressed="true">Glide</button>
+                <button id="btn-move-step" type="button" data-move-mode="step" aria-pressed="false">Step</button>
+            </div>
+            <p id="move-hint" class="move-hint"></p>
 
             <!-- Touch D-pad (touch screens only; 64px targets) -->
             <div id="dpad" class="mt-3 select-none" aria-label="Movement controls">
@@ -1751,6 +1785,21 @@
                 this.puzzleOpen = false;
                 this.puzzleSelected = null;
 
+                // Movement style: 'glide' steers like Maze Muncher (swipe
+                // sets a direction, Monromi keeps gliding until a wall),
+                // 'step' is one swipe, one square. Toggle under the maze.
+                this.moveMode = 'glide';
+                try {
+                    const savedMove = localStorage.getItem('monromi-move-mode');
+                    if (savedMove === 'glide' || savedMove === 'step') this.moveMode = savedMove;
+                } catch (e) {}
+                this.glideDir = null;
+                this.glideDesired = null;
+                this.glideTarget = null;
+                this.lastCell = { x: 1, y: 1 };
+                this.loopRunning = false;
+                this.lastFrame = 0;
+
                 this.badges = {
                     speedy: { name: 'Quantum Explorer', desc: 'Traverse level in < 15s', unlocked: false, icon: '⚡' },
                     cartographer: { name: 'Metatron\'s Architect', desc: 'Master Tier 3 & 4', unlocked: false, icon: '🔯' },
@@ -2601,6 +2650,8 @@
             startNewMaze() {
                 this.maze = MazeGenerator.generate(this.gridSize);
                 this.player = { x: 1, y: 1, trail: [] };
+                this.stopGlide();
+                this.lastCell = { x: 1, y: 1 };
                 this.exit = { x: this.gridSize - 2, y: this.gridSize - 2 };
                 this.isKeyCollected = false;
                 this.collectedStarsCount = 0;
@@ -2650,7 +2701,7 @@
                 this.isPlaying = true;
                 this.synth.startMusic(this.themeKey);
                 this.startTimer();
-                this.gameLoop();
+                this.startLoop();
             }
 
             startTimer() {
@@ -2664,60 +2715,168 @@
                 }, 1000);
             }
 
+            isOpen(x, y) {
+                return !!(this.maze[y] && this.maze[y][x] === 0);
+            }
+
+            stopGlide() {
+                this.glideDir = null;
+                this.glideDesired = null;
+                this.glideTarget = null;
+            }
+
+            // Maze Muncher steering: a swipe sets the desired direction.
+            // Monromi glides continuously, turns at cell centers when the
+            // desired direction opens, reverses at once, stops at walls.
+            steer(dx, dy) {
+                if (!this.isPlaying || this.puzzleOpen) return;
+                this.glideDesired = { x: dx, y: dy };
+                if (!this.glideDir) {
+                    this.glideDir = { x: dx, y: dy };
+                    this.synth.playSFX('move');
+                    return;
+                }
+                if (dx === -this.glideDir.x && dy === -this.glideDir.y) {
+                    this.glideDir = { x: dx, y: dy };
+                    const tx = dx > 0 ? Math.ceil(this.player.x - 1e-4)
+                        : dx < 0 ? Math.floor(this.player.x + 1e-4) : Math.round(this.player.x);
+                    const ty = dy > 0 ? Math.ceil(this.player.y - 1e-4)
+                        : dy < 0 ? Math.floor(this.player.y + 1e-4) : Math.round(this.player.y);
+                    this.glideTarget = (tx === this.player.x && ty === this.player.y)
+                        ? null : { x: tx, y: ty };
+                    this.synth.playSFX('move');
+                }
+            }
+
+            updateGlide(dt) {
+                if (this.moveMode !== 'glide' || !this.glideDir || this.puzzleOpen || !this.isPlaying) return;
+                const speed = Math.min(10, Math.max(5.5, this.gridSize * 0.42));
+                let remaining = speed * dt;
+                let guard = 0;
+                while (remaining > 0 && guard++ < 16) {
+                    if (!this.glideTarget) {
+                        const cx = Math.round(this.player.x), cy = Math.round(this.player.y);
+                        this.player.x = cx; this.player.y = cy;
+                        if (this.glideDesired && this.isOpen(cx + this.glideDesired.x, cy + this.glideDesired.y)) {
+                            if (this.glideDesired.x !== this.glideDir.x || this.glideDesired.y !== this.glideDir.y) {
+                                this.synth.playSFX('move');
+                            }
+                            this.glideDir = this.glideDesired;
+                        }
+                        if (!this.isOpen(cx + this.glideDir.x, cy + this.glideDir.y)) {
+                            this.stopGlide();
+                            this.synth.playSFX('bump');
+                            return;
+                        }
+                        this.glideTarget = { x: cx + this.glideDir.x, y: cy + this.glideDir.y };
+                    }
+                    const dist = Math.abs(this.glideTarget.x - this.player.x) +
+                        Math.abs(this.glideTarget.y - this.player.y);
+                    const step = Math.min(remaining, dist);
+                    this.player.x += this.glideDir.x * step;
+                    this.player.y += this.glideDir.y * step;
+                    remaining -= step;
+                    if (step >= dist - 1e-9) {
+                        this.player.x = this.glideTarget.x;
+                        this.player.y = this.glideTarget.y;
+                        this.lastCell = { x: this.glideTarget.x, y: this.glideTarget.y };
+                        const arrived = this.glideTarget;
+                        this.glideTarget = null;
+                        this.enterCell(arrived.x, arrived.y);
+                        if (this.puzzleOpen || !this.isPlaying) { this.stopGlide(); return; }
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            setMoveMode(mode) {
+                if (mode !== 'glide' && mode !== 'step') return;
+                this.moveMode = mode;
+                try { localStorage.setItem('monromi-move-mode', mode); } catch (e) {}
+                this.stopGlide();
+                if (mode === 'step') {
+                    // Snap to the nearest square so Step starts clean.
+                    this.player.x = Math.round(this.player.x);
+                    this.player.y = Math.round(this.player.y);
+                    if (this.player.x !== this.lastCell.x || this.player.y !== this.lastCell.y) {
+                        this.lastCell = { x: this.player.x, y: this.player.y };
+                        if (this.isPlaying && !this.puzzleOpen) this.enterCell(this.player.x, this.player.y);
+                    }
+                }
+                this.renderMoveToggle();
+            }
+
+            renderMoveToggle() {
+                document.querySelectorAll('[data-move-mode]').forEach(btn => {
+                    btn.setAttribute('aria-pressed',
+                        btn.getAttribute('data-move-mode') === this.moveMode ? 'true' : 'false');
+                });
+                const hint = document.getElementById('move-hint');
+                if (hint) hint.textContent = this.moveMode === 'glide'
+                    ? 'Glide: swipe to steer. Monromi keeps gliding until a wall.'
+                    : 'Step: one swipe, one square.';
+            }
+
             movePlayer(dx, dy) {
+                if (this.moveMode === 'glide') { this.steer(dx, dy); return; }
                 const nx = this.player.x + dx;
                 const ny = this.player.y + dy;
-
-                if (this.maze[ny] && this.maze[ny][nx] === 0) {
+                if (this.isOpen(nx, ny)) {
                     this.player.x = nx;
                     this.player.y = ny;
+                    this.lastCell = { x: nx, y: ny };
                     this.synth.playSFX('move');
-
-                    // Check Key: sealed behind the block puzzle until solved
-                    if (!this.isKeyCollected && nx === this.keyItem.x && ny === this.keyItem.y) {
-                        if (this.keyLocked) {
-                            this.openBlockPuzzle();
-                        } else {
-                            this.collectKey();
-                        }
-                    }
-
-                    // Check Stars
-                    this.stars.forEach(s => {
-                        if (!s.collected && s.x === nx && s.y === ny) {
-                            s.collected = true;
-                            this.collectedStarsCount++;
-                            this.synth.playSFX('star');
-                            document.getElementById('hud-stars').innerText = `${this.collectedStarsCount}/3`;
-
-                            // Trigger Lore Card
-                            this.activeCardLore = s.lore;
-                            document.getElementById('lore-text').innerText = s.lore.lore;
-                            document.getElementById('lore-banner').classList.remove('hidden');
-                            // Show this card's quiz (was dead: buttons never populated or shown)
-                            if (s.lore.quiz) {
-                                const quizQ = document.getElementById('lore-quiz-q');
-                                const quizFb = document.getElementById('lore-quiz-feedback');
-                                const quizA = document.getElementById('btn-quiz-answer-a');
-                                const quizB = document.getElementById('btn-quiz-answer-b');
-                                if (quizQ) { quizQ.innerText = 'Quiz: ' + s.lore.quiz.q; quizQ.classList.remove('hidden'); }
-                                if (quizFb) { quizFb.innerText = ''; quizFb.classList.add('hidden'); }
-                                if (quizA) { quizA.innerText = 'A: ' + s.lore.quiz.a; quizA.classList.remove('hidden'); quizA.disabled = false; }
-                                if (quizB) { quizB.innerText = 'B: ' + s.lore.quiz.b; quizB.classList.remove('hidden'); quizB.disabled = false; }
-                            }
-                        }
-                    });
-
-                    // Check Exit
-                    if (nx === this.exit.x && ny === this.exit.y) {
-                        if (this.isKeyCollected && this.collectedStarsCount >= 3) {
-                            this.handleWin();
-                        } else {
-                            this.synth.playSFX('bump');
-                        }
-                    }
+                    this.enterCell(nx, ny);
                 } else {
                     this.synth.playSFX('bump');
+                }
+            }
+
+            enterCell(nx, ny) {
+                // Check Key: sealed behind the block puzzle until solved
+                if (!this.isKeyCollected && nx === this.keyItem.x && ny === this.keyItem.y) {
+                    if (this.keyLocked) {
+                        this.openBlockPuzzle();
+                    } else {
+                        this.collectKey();
+                    }
+                }
+
+                // Check Stars
+                this.stars.forEach(s => {
+                    if (!s.collected && s.x === nx && s.y === ny) {
+                        s.collected = true;
+                        this.collectedStarsCount++;
+                        this.synth.playSFX('star');
+                        document.getElementById('hud-stars').innerText = `${this.collectedStarsCount}/3`;
+
+                        // Trigger Lore Card
+                        this.activeCardLore = s.lore;
+                        document.getElementById('lore-text').innerText = s.lore.lore;
+                        document.getElementById('lore-banner').classList.remove('hidden');
+                        // Show this card's quiz (was dead: buttons never populated or shown)
+                        if (s.lore.quiz) {
+                            const quizQ = document.getElementById('lore-quiz-q');
+                            const quizFb = document.getElementById('lore-quiz-feedback');
+                            const quizA = document.getElementById('btn-quiz-answer-a');
+                            const quizB = document.getElementById('btn-quiz-answer-b');
+                            if (quizQ) { quizQ.innerText = 'Quiz: ' + s.lore.quiz.q; quizQ.classList.remove('hidden'); }
+                            if (quizFb) { quizFb.innerText = ''; quizFb.classList.add('hidden'); }
+                            if (quizA) { quizA.innerText = 'A: ' + s.lore.quiz.a; quizA.classList.remove('hidden'); quizA.disabled = false; }
+                            if (quizB) { quizB.innerText = 'B: ' + s.lore.quiz.b; quizB.classList.remove('hidden'); quizB.disabled = false; }
+                        }
+                    }
+                });
+
+                // Check Exit
+                if (nx === this.exit.x && ny === this.exit.y) {
+                    if (this.isKeyCollected && this.collectedStarsCount >= 3) {
+                        this.handleWin();
+                    } else {
+                        this.synth.playSFX('bump');
+                        this.stopGlide();
+                    }
                 }
             }
 
@@ -2731,6 +2890,7 @@
 
             // ---- Sliding-block puzzle (the key's gate) ----
             openBlockPuzzle() {
+                this.stopGlide();
                 this.puzzleOpen = true;
                 this.puzzleSelected = null;
                 const pz = this.blockPuzzle;
@@ -2842,9 +3002,26 @@
                 this.renderBlockPuzzle();
             }
 
-            // ---- Touch controls: D-pad + swipe (keyboard-only play was the
-            // top mobile complaint; the D-pad is 64px and only shows on touch) ----
+            // ---- Touch controls: D-pad + swipe. Glide steers like Maze
+            // Muncher (pointermove, 22px segments, direction queued);
+            // Step keeps one swipe, one square (pointerup, 24px). ----
             bindTouch() {
+                document.querySelectorAll('[data-move-mode]').forEach(btn => {
+                    btn.addEventListener('click', () =>
+                        this.setMoveMode(btn.getAttribute('data-move-mode')));
+                });
+                this.renderMoveToggle();
+
+                const flashPad = (dx, dy) => {
+                    const id = dy < 0 ? 'dpad-up' : dy > 0 ? 'dpad-down'
+                        : dx < 0 ? 'dpad-left' : 'dpad-right';
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.classList.add('hit');
+                    setTimeout(() => el.classList.remove('hit'), 140);
+                };
+                this.flashPad = flashPad;
+
                 const holdRepeat = (el, fn) => {
                     if (!el) return;
                     let iv = null;
@@ -2852,6 +3029,7 @@
                         e.preventDefault();
                         if (!this.isPlaying || this.puzzleOpen) return;
                         fn();
+                        if (this.moveMode === 'glide') return; // one tap steers
                         iv = setInterval(() => { if (this.isPlaying && !this.puzzleOpen) fn(); }, 180);
                     };
                     const stop = () => { if (iv) { clearInterval(iv); iv = null; } };
@@ -2867,18 +3045,36 @@
 
                 const canvas = this.canvas;
                 if (!canvas) return;
-                let sx = 0, sy = 0;
-                canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+                let anchor = null;
+                canvas.addEventListener('pointerdown', (e) => {
+                    anchor = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                });
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!anchor || e.pointerId !== anchor.id) return;
+                    if (this.moveMode !== 'glide' || !this.isPlaying || this.puzzleOpen) return;
+                    const dx = e.clientX - anchor.x, dy = e.clientY - anchor.y;
+                    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+                    const dir = Math.abs(dx) > Math.abs(dy)
+                        ? { x: dx > 0 ? 1 : -1, y: 0 }
+                        : { x: 0, y: dy > 0 ? 1 : -1 };
+                    this.steer(dir.x, dir.y);
+                    flashPad(dir.x, dir.y);
+                    anchor = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                });
                 canvas.addEventListener('pointerup', (e) => {
-                    if (!this.isPlaying || this.puzzleOpen) return;
-                    const dx = e.clientX - sx, dy = e.clientY - sy;
+                    if (!anchor || e.pointerId !== anchor.id) return;
+                    const dx = e.clientX - anchor.x, dy = e.clientY - anchor.y;
+                    anchor = null;
+                    if (this.moveMode !== 'step' || !this.isPlaying || this.puzzleOpen) return;
                     if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
                     if (Math.abs(dx) > Math.abs(dy)) this.movePlayer(dx > 0 ? 1 : -1, 0);
                     else this.movePlayer(0, dy > 0 ? 1 : -1);
                 });
+                canvas.addEventListener('pointercancel', () => { anchor = null; });
             }
 
             handleWin() {
+                this.stopGlide();
                 this.isPlaying = false;
                 this.synth.playSFX('win');
                 if (this.timerInterval) clearInterval(this.timerInterval);
@@ -2909,10 +3105,20 @@
                 this.cellSize = maxW / this.gridSize;
             }
 
-            gameLoop() {
-                if (!this.isPlaying) return;
+            startLoop() {
+                if (this.loopRunning) return;
+                this.loopRunning = true;
+                this.lastFrame = performance.now();
+                requestAnimationFrame((t) => this.gameLoop(t));
+            }
+
+            gameLoop(ts) {
+                if (!this.isPlaying) { this.loopRunning = false; return; }
+                const dt = Math.min(0.1, Math.max(0, (ts - this.lastFrame) / 1000 || 0));
+                this.lastFrame = ts;
+                this.updateGlide(dt);
                 this.draw();
-                requestAnimationFrame(() => this.gameLoop());
+                requestAnimationFrame((t) => this.gameLoop(t));
             }
 
             draw() {
