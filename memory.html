@@ -301,6 +301,50 @@ body{background:#0e0a1a}
 .big-btn{background:linear-gradient(180deg,#ffe9a8,#f5c542 55%,#d99a22);color:#241703;
   box-shadow:0 6px 0 #8a5f08,0 12px 26px rgba(0,0,0,.55)}
 .big-btn:active{box-shadow:0 2px 0 #8a5f08}
+
+/* ===== Themed tile sets ===== */
+:root{--set-accent:#c4b5fd}
+#scr-mode{gap:12px}
+#scr-mode .chrome{font-size:clamp(38px,11vw,60px)}
+.mode-btn{padding:16px}
+.set-label{text-align:center;color:var(--dim);font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;font-size:12px}
+#tile-sets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  width:100%;max-width:520px;margin:0 auto}
+.set-btn{
+  font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:#2a1a4d;cursor:pointer;min-height:66px;min-width:0;
+  padding:8px 2px 7px;border-radius:14px;border:2px solid var(--line);
+  background:linear-gradient(160deg,#fff,#ddd4f5);
+  box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s;
+}
+.set-btn .set-preview{display:block;font-size:19px;line-height:1.15;letter-spacing:1px;
+  white-space:nowrap;overflow:hidden}
+.set-btn .set-preview svg{width:20px;height:20px;vertical-align:-4px}
+.set-btn .set-preview .tile-art{font-size:19px}
+.set-btn .set-preview .tile-letter{font-family:var(--disp);font-size:17px}
+.set-btn .set-name{display:block;margin-top:4px;white-space:nowrap;overflow:hidden}
+.set-btn[aria-pressed="true"]{
+  border-color:var(--a,#c4b5fd);transform:translateY(-3px);
+  box-shadow:0 7px 0 rgba(0,0,0,.45),0 0 0 2px var(--a,#c4b5fd),0 0 18px var(--a,#c4b5fd);
+}
+.set-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tile-art{font-size:clamp(36px,10.5vw,56px);line-height:1;
+  filter:drop-shadow(0 3px 3px rgba(28,11,56,.35))}
+.tile-letter{font-family:var(--disp);font-size:clamp(40px,12vw,62px);line-height:1;
+  text-shadow:0 3px 0 rgba(28,11,56,.25)}
+.mini .tile-art{font-size:32px}
+.mini .tile-letter{font-size:34px}
+.card .back{border-color:var(--set-accent)}
+.mini .mb{border-color:var(--set-accent)}
+@media (max-height:560px){
+  #tile-sets{grid-template-columns:repeat(8,1fr);max-width:none}
+  .set-btn{min-height:40px;padding:5px 1px;font-size:9px}
+  .set-btn .set-preview{display:none}
+  .set-btn .set-name{margin-top:0}
+  .set-label{display:none}
+  .mode-btn{padding:10px 16px}
+}
 </style>
 </head>
 <body>
@@ -317,6 +361,8 @@ body{background:#0e0a1a}
 
   <section class="screen" id="scr-mode" aria-label="Choose mode">
     <h2 class="chrome">MEMORY</h2>
+    <div class="set-label" id="set-label">Choose your tiles</div>
+    <div id="tile-sets" role="group" aria-labelledby="set-label"></div>
     <button class="mode-btn" id="btn-vs">VS COMPUTER<small>First to 3 rounds</small></button>
     <button class="mode-btn" id="btn-pp">PASS &amp; PLAY<small>Two humans, one phone</small></button>
     <p class="howto">Sixteen cards, <b>eight pairs</b>. Flip two on your turn.
@@ -393,16 +439,84 @@ const ICONS=[
  {name:"key",  color:"#37e05a", svg:'<path d="M34 8 A26 26 0 1 0 34 60 A26 26 0 1 0 34 8 Z M34 24 A10 10 0 1 1 34 44 A10 10 0 1 1 34 24 Z M52 42 L92 82 L80 94 L66 80 L58 88 L46 76 L60 62 L46 48 Z" fill-rule="evenodd"/>'},
  {name:"bell", color:"#ff5c5c", svg:'<path d="M50 10 A8 8 0 0 1 58 18 C72 24 78 36 78 54 L78 68 L88 80 L12 80 L22 68 L22 54 C22 36 28 24 42 18 A8 8 0 0 1 50 10 Z M38 88 A12 8 0 0 0 62 88 Z"/>'}
 ];
-function iconSvg(i){
-  const ic=ICONS[i];
-  return '<svg viewBox="0 0 100 100" aria-hidden="true" style="color:'+ic.color+'" fill="'+ic.color+'">'+ic.svg+'</svg>';
+/* Eight themed tile sets. Each pool holds more than the eight pairs a
+   round needs, so every round draws a fresh mix from the chosen set.
+   Classic keeps the original drawn art; Alphabet draws eight letters. */
+const glyphTiles=list=>list.map(([name,glyph])=>({name,glyph}));
+const LETTER_COLORS=["#e11d48","#ea580c","#ca8a04","#16a34a","#0891b2","#2563eb","#7c3aed","#db2777"];
+const TILE_SETS=[
+ {id:"classic", name:"Classic", accent:"#c4b5fd", tiles:ICONS},
+ {id:"animals", name:"Animals", accent:"#4ade80", tiles:glyphTiles([
+   ["lion","🦁"],["frog","🐸"],["butterfly","🦋"],["owl","🦉"],["fox","🦊"],["panda","🐼"],
+   ["rabbit","🐰"],["koala","🐨"],["giraffe","🦒"],["zebra","🦓"],["elephant","🐘"],["flamingo","🦩"],
+   ["parrot","🦜"],["monkey","🐵"],["unicorn","🦄"],["ladybug","🐞"]])},
+ {id:"alphabet",name:"Alphabet",accent:"#facc15",
+   tiles:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch,i)=>(
+     {name:"letter "+ch, letter:ch, color:LETTER_COLORS[i%LETTER_COLORS.length]}))},
+ {id:"ocean",   name:"Ocean",   accent:"#22d3ee", tiles:glyphTiles([
+   ["octopus","🐙"],["crab","🦀"],["tropical fish","🐠"],["whale","🐳"],["shark","🦈"],["squid","🦑"],
+   ["shell","🐚"],["coral","🪸"],["pufferfish","🐡"],["shrimp","🦐"],["dolphin","🐬"],["seal","🦭"]])},
+ {id:"space",   name:"Space",   accent:"#818cf8", tiles:glyphTiles([
+   ["rocket","🚀"],["ringed planet","🪐"],["moon","🌙"],["star","⭐"],["comet","☄️"],["alien","👽"],
+   ["flying saucer","🛸"],["telescope","🔭"],["Earth","🌍"],["sun","☀️"],["satellite","🛰️"],["shooting star","🌠"]])},
+ {id:"food",    name:"Food",    accent:"#fb923c", tiles:glyphTiles([
+   ["apple","🍎"],["banana","🍌"],["grapes","🍇"],["strawberry","🍓"],["pizza","🍕"],["burger","🍔"],
+   ["ice cream","🍦"],["donut","🍩"],["avocado","🥑"],["watermelon","🍉"],["cherries","🍒"],["cheese","🧀"],
+   ["pretzel","🥨"],["popcorn","🍿"],["cookie","🍪"],["lemon","🍋"]])},
+ {id:"music",   name:"Music",   accent:"#f472b6", tiles:glyphTiles([
+   ["guitar","🎸"],["piano","🎹"],["drum","🥁"],["trumpet","🎺"],["saxophone","🎷"],["violin","🎻"],
+   ["banjo","🪕"],["microphone","🎤"],["headphones","🎧"],["conga drum","🪘"],["musical note","🎵"],["accordion","🪗"]])},
+ {id:"sports",  name:"Sports",  accent:"#38bdf8", tiles:glyphTiles([
+   ["soccer ball","⚽"],["basketball","🏀"],["tennis ball","🎾"],["football","🏈"],["baseball","⚾"],["bowling","🎳"],
+   ["table tennis","🏓"],["boxing glove","🥊"],["golf","⛳"],["badminton","🏸"],["martial arts uniform","🥋"],["skateboard","🛹"]])}
+];
+let tileSetId="classic";
+try{
+  const saved=localStorage.getItem("memory-tile-set");
+  if(TILE_SETS.some(s=>s.id===saved)) tileSetId=saved;
+}catch(e){}
+const currentSet=()=>TILE_SETS.find(s=>s.id===tileSetId)||TILE_SETS[0];
+let activeTiles=currentSet().tiles.slice(0,8);
+function tileArt(tile){
+  if(tile.svg) return '<svg viewBox="0 0 100 100" aria-hidden="true" style="color:'+tile.color+'" fill="'+tile.color+'">'+tile.svg+'</svg>';
+  if(tile.letter) return '<span class="tile-letter" aria-hidden="true" style="color:'+tile.color+'">'+tile.letter+'</span>';
+  return '<span class="tile-art" aria-hidden="true">'+tile.glyph+'</span>';
 }
-/* Attract mini cards */
-[0,1,4,3].forEach(i=>{
-  const m=document.createElement("div"); m.className="mini";
-  m.innerHTML='<div class="mf mb"></div><div class="mf mface">'+iconSvg(i)+'</div>';
-  $("attract-cards").appendChild(m);
-});
+function iconSvg(i){ return tileArt(activeTiles[i]); }
+/* Attract mini cards show the chosen set */
+function renderAttract(){
+  const wrap=$("attract-cards"); wrap.innerHTML="";
+  currentSet().tiles.slice(0,4).forEach(tile=>{
+    const m=document.createElement("div"); m.className="mini";
+    m.innerHTML='<div class="mf mb"></div><div class="mf mface">'+tileArt(tile)+'</div>';
+    wrap.appendChild(m);
+  });
+}
+/* Tile set picker on the mode screen */
+function renderTileSets(){
+  const wrap=$("tile-sets"); wrap.innerHTML="";
+  TILE_SETS.forEach(set=>{
+    const b=document.createElement("button");
+    b.className="set-btn"; b.type="button";
+    b.style.setProperty("--a",set.accent);
+    b.setAttribute("aria-pressed",set.id===tileSetId?"true":"false");
+    b.setAttribute("aria-label",set.name+" tiles");
+    b.innerHTML='<span class="set-preview" aria-hidden="true">'+
+      set.tiles.slice(0,4).map(tileArt).join("")+'</span>'+
+      '<span class="set-name">'+set.name+'</span>';
+    b.addEventListener("click",()=>selectTileSet(set.id));
+    wrap.appendChild(b);
+  });
+}
+function selectTileSet(id){
+  tileSetId=id;
+  try{localStorage.setItem("memory-tile-set",id);}catch(e){}
+  document.documentElement.style.setProperty("--set-accent",currentSet().accent);
+  renderTileSets(); renderAttract();
+  sfx.flip(); buzz(14);
+}
+document.documentElement.style.setProperty("--set-accent",currentSet().accent);
+renderTileSets(); renderAttract();
 
 let AC=null, soundOn=true;
 function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }
@@ -456,6 +570,7 @@ function startMatch(m){
 }
 function startRound(){
   epoch++;
+  activeTiles=shuffle(currentSet().tiles.slice()).slice(0,8);
   deck=shuffle([0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7]);
   up=[]; matchedBy=new Array(16).fill(0); pairs={1:0,2:0};
   turn=starter; busy=true; peeking=true; roundOver=false;
@@ -464,7 +579,7 @@ function startRound(){
   renderAll();
   /* Opening peek: memorize, then cards flip down. */
   document.querySelectorAll(".card").forEach(c=>c.classList.add("up","peek"));
-  flashBanner("MEMORIZE!","b2","EIGHT PAIRS · TWO SECONDS", reduced?900:1900);
+  flashBanner("MEMORIZE!","b2",currentSet().name.toUpperCase()+" · EIGHT PAIRS", reduced?900:1900);
   sfx.peek();
   const ep=epoch;
   setTimeout(()=>{
@@ -500,8 +615,8 @@ function renderMeta(){
   });
 }
 function cardLabel(pos){
-  if(matchedBy[pos]) return "Card "+(pos+1)+", "+ICONS[deck[pos]].name+", matched by "+nameOf(matchedBy[pos]);
-  if(up.includes(pos)||peeking) return "Card "+(pos+1)+", "+ICONS[deck[pos]].name+", face up";
+  if(matchedBy[pos]) return "Card "+(pos+1)+", "+activeTiles[deck[pos]].name+", matched by "+nameOf(matchedBy[pos]);
+  if(up.includes(pos)||peeking) return "Card "+(pos+1)+", "+activeTiles[deck[pos]].name+", face up";
   return "Card "+(pos+1)+", face down";
 }
 function renderBoard(){
