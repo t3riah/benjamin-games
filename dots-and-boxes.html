@@ -282,6 +282,8 @@ g.edge.taken:hover .preview,g.edge.taken:focus .preview,g.edge.taken.near .previ
 :root{
   --p1:#ff6b4a; --p1b:#ffb59d; --p1d:#8f2a12;
   --p2:#38e1ff; --p2b:#b8f4ff; --p2d:#075e75;
+  --p3:#ff2d92; --p3b:#ff8ac2; --p3d:#8f0047;
+  --p4:#37e05a; --p4b:#9df0ae; --p4d:#14532d;
   --gold:#ffc94d; --goldb:#ffe9a8; --goldd:#8a5f08;
   --ink:#f2f8ff; --dim:#a9c6e2; --panel:#0e2c4c; --line:#3d6b9c;
 }
@@ -353,6 +355,71 @@ body.cpu-mode .arena{
 body.cpu-mode .edge-line.own2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba(255,201,77,.8))}
 .dot{fill:#fff;stroke:#0b2a4a;filter:drop-shadow(0 0 5px rgba(217,248,255,.8))}
 .o-kicker{color:var(--goldb);text-shadow:2px 2px 0 #04101f,0 0 18px rgba(255,201,77,.75)}
+/* Up to 4 players */
+.chrome-p3{background-image:linear-gradient(180deg,#fff 0%,#ffc2df 28%,#ff4da6 55%,#c40063 80%,#ff8ac2 100%)}
+.chrome-p4{background-image:linear-gradient(180deg,#fff 0%,#d2f7da 28%,#4ade80 55%,#15803d 80%,#9df0ae 100%)}
+.pp-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  border:3px solid #000;border-radius:20px;padding:16px 18px;color:#fff;
+  background:linear-gradient(100deg,#8f2a12 0%,#ff6b4a 30%,#7a3cff 58%,#0a7ea3 100%);
+  box-shadow:0 7px 0 #12324f,0 16px 28px rgba(0,0,0,.5)}
+.pp-card .m-kicker{font-weight:700;letter-spacing:.3em;font-size:12px;text-transform:uppercase;opacity:.9}
+.pp-card .m-name{font-family:"Bungee",sans-serif;font-size:clamp(28px,9vw,44px);line-height:1.1;
+  text-shadow:3px 3px 0 rgba(0,0,0,.65)}
+.pp-card .m-sub{font-weight:600;font-size:clamp(14px,4vw,17px);color:rgba(255,255,255,.92)}
+.pp-row{display:flex;gap:10px}
+.pp-btn{flex:1;min-width:0;min-height:64px;border:3px solid #000;border-radius:16px;color:#fff;
+  font-family:"Bungee",sans-serif;line-height:1.15;padding:10px 4px;
+  text-shadow:2px 2px 0 rgba(0,0,0,.55);transition:transform .07s,box-shadow .07s}
+.pp-btn:active{transform:translateY(4px)}
+.pp-btn .pp-num{display:block;font-size:clamp(26px,8vw,36px)}
+.pp-btn .pp-word{display:block;font-size:clamp(11px,3.4vw,14px);letter-spacing:.08em}
+#mode2p{background:linear-gradient(135deg,#ff6b4a,#38e1ff);box-shadow:0 6px 0 #12324f}
+#mode3p{background:linear-gradient(135deg,#ff6b4a,#ff2d92 60%,#38e1ff);box-shadow:0 6px 0 #3d0050}
+#mode4p{background:linear-gradient(135deg,#ff6b4a,#ff2d92 45%,#37e05a);box-shadow:0 6px 0 #14532d}
+.hud.count3{grid-template-columns:repeat(3,1fr)}
+.hud.count4{grid-template-columns:repeat(4,1fr)}
+.hud.many{gap:6px}
+.hud.many .score{padding:5px 7px 7px;border-radius:12px;text-align:center}
+.hud.many .score .s-label{font-size:12px}
+.hud.many .score .s-num{font-size:clamp(22px,7vw,30px)}
+.hud.many .bar{height:6px;margin-top:4px}
+.hud.many .hud-mid{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-width:0}
+.score.s1{border-color:var(--p1)} .score.s1 .s-label,.score.s1 .s-num{color:var(--p1b)}
+.score.s2{border-color:var(--p2)} .score.s2 .s-label,.score.s2 .s-num{color:var(--p2b)}
+.score.s3{border-color:var(--p3)} .score.s3 .s-label,.score.s3 .s-num{color:var(--p3b)}
+.score.s4{border-color:var(--p4)} .score.s4 .s-label,.score.s4 .s-num{color:var(--p4b)}
+body.cpu-mode .score.s2{border-color:var(--gold)}
+body.cpu-mode .score.s2 .s-label,body.cpu-mode .score.s2 .s-num{color:var(--goldb)}
+.score.s1 .bar i{background:var(--p1);box-shadow:0 0 8px var(--p1)}
+.score.s2 .bar i{background:var(--p2);box-shadow:0 0 8px var(--p2)}
+.score.s3 .bar i{background:var(--p3);box-shadow:0 0 8px var(--p3)}
+.score.s4 .bar i{background:var(--p4);box-shadow:0 0 8px var(--p4)}
+body.cpu-mode .score.s2 .bar i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+body.active-p1 .score.s1{box-shadow:0 0 0 3px var(--p1),0 0 26px rgba(255,107,74,.65)}
+body.active-p2 .score.s2{box-shadow:0 0 0 3px var(--p2),0 0 26px rgba(56,225,255,.65)}
+body.active-p3 .score.s3{box-shadow:0 0 0 3px var(--p3),0 0 26px rgba(255,45,146,.65)}
+body.active-p4 .score.s4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(55,224,90,.65)}
+body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(255,201,77,.65)}
+.banner.side-p3{border-color:var(--p3);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 26px rgba(255,45,146,.45),inset 0 0 34px rgba(255,45,146,.16)}
+.banner.side-p3 .what{text-shadow:3px 3px 0 var(--p3d)}
+.banner.side-p3 .hint{color:#ffc2df}
+.banner.side-p4{border-color:var(--p4);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 26px rgba(55,224,90,.45),inset 0 0 34px rgba(55,224,90,.16)}
+.banner.side-p4 .what{text-shadow:3px 3px 0 var(--p4d)}
+.banner.side-p4 .hint{color:#d2f7da}
+.edge-line.own3{stroke:var(--p3);filter:drop-shadow(0 0 6px rgba(255,45,146,.85))}
+.edge-line.own4{stroke:var(--p4);filter:drop-shadow(0 0 6px rgba(55,224,90,.85))}
+.edge-line.last.own3{stroke:var(--p3b);filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 10px var(--p3))}
+.edge-line.last.own4{stroke:var(--p4b);filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 10px var(--p4))}
+#board.turn3 .preview{stroke:var(--p3b)}
+#board.turn4 .preview{stroke:var(--p4b)}
+.final-score.many{gap:6px;width:min(100%,480px)}
+.final-score.many .score{padding:6px 6px 8px;border-radius:12px;text-align:center}
+.final-score.many .s-label{font-size:12px}
+.final-score.many .s-num{font-size:clamp(30px,9vw,44px)}
+@media(orientation:landscape) and (max-height:540px){
+  .hud.count3,.hud.count4{grid-template-columns:1fr 1fr}
+  .pp-btn{min-height:52px}
+}
 </style>
 </head>
 <body>
@@ -393,7 +460,7 @@ body.cpu-mode .edge-line.own2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba
     </svg>
     <div class="tagline">Close the box. <b>Go again.</b></div>
     <button class="big-btn pulse" id="startBtn" type="button">Press Start</button>
-    <div class="credit">4 x 4 Grid &middot; Most Boxes Wins</div>
+    <div class="credit">4 x 4 Grid &middot; 1 to 4 Players</div>
     <div class="bulbs" aria-hidden="true" style="width:100%"></div>
   </section>
 
@@ -414,12 +481,16 @@ body.cpu-mode .edge-line.own2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba
       <span class="m-sub">It claims boxes and guards its lines. Beat it anyway.</span>
       <span class="m-versus"><span class="v1">P1</span> <span class="vv">VS</span> <span class="vg">CPU</span></span>
     </button>
-    <button class="mode-card" id="mode2p" type="button">
-      <span class="m-kicker">2 Players &middot; Same Phone</span>
+    <div class="pp-card">
+      <span class="m-kicker">Same Phone</span>
       <span class="m-name">Pass &amp; Play</span>
-      <span class="m-sub">Take turns tapping lines. Hand the phone over, or crowd around it.</span>
-      <span class="m-versus"><span class="v1">P1</span> <span class="vv">VS</span> <span class="v2">P2</span></span>
-    </button>
+      <span class="m-sub">Take turns tapping lines. Close a box to go again.</span>
+      <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
+        <button class="pp-btn" id="mode2p" type="button" data-players="2"><span class="pp-num">2</span><span class="pp-word">Players</span></button>
+        <button class="pp-btn" id="mode3p" type="button" data-players="3"><span class="pp-num">3</span><span class="pp-word">Players</span></button>
+        <button class="pp-btn" id="mode4p" type="button" data-players="4"><span class="pp-num">4</span><span class="pp-word">Players</span></button>
+      </div>
+    </div>
     <div class="rules"><span>Tap <b>a line</b></span><span>Close <b>a box</b></span><span><b>Go again</b></span></div>
   </section>
 
@@ -430,23 +501,7 @@ body.cpu-mode .edge-line.own2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba
       <span class="credit-mid" id="modeLabel">Vs Computer</span>
       <button class="util sound-btn" type="button">Sound On</button>
     </div>
-    <div class="hud">
-      <div class="score left">
-        <div class="s-label">Player 1</div>
-        <div class="s-num" id="score1">0</div>
-        <div class="bar"><i id="bar1"></i></div>
-      </div>
-      <div class="hud-mid">
-        <div class="round" id="boxesLeft">16 Left</div>
-        <div class="meta" id="matchMeta">Match 0 - 0</div>
-        <div class="streak" id="streak"></div>
-      </div>
-      <div class="score right">
-        <div class="s-label" id="label2">Computer</div>
-        <div class="s-num" id="score2">0</div>
-        <div class="bar"><i id="bar2"></i></div>
-      </div>
-    </div>
+    <div class="hud" id="hud"></div>
     <div class="banner side-p1" id="banner" aria-hidden="true">
       <div class="chrome chrome-p1 who" id="bannerWho">Player 1</div>
       <div class="what" id="bannerWhat">Pick a line</div>
@@ -479,19 +534,7 @@ body.cpu-mode .edge-line.own2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba
       <div class="chrome chrome-p1 v-who" id="verdictWho">Player 1</div>
       <div class="verdict-main" id="verdictMain">Takes the grid!</div>
     </div>
-    <div class="final-score">
-      <div class="score left">
-        <div class="s-label">Player 1</div>
-        <div class="s-num" id="final1">0</div>
-        <div class="bar"><i id="finalBar1"></i></div>
-      </div>
-      <div class="final-mid">VS</div>
-      <div class="score right">
-        <div class="s-label" id="finalLabel2">Computer</div>
-        <div class="s-num" id="final2">0</div>
-        <div class="bar"><i id="finalBar2"></i></div>
-      </div>
-    </div>
+    <div class="final-score" id="finalScore"></div>
     <div class="match-line" id="matchLine">Match <b>0 - 0</b></div>
     <div class="over-btns">
       <button class="big-btn pulse" id="rematchBtn" type="button">Rematch</button>
@@ -512,7 +555,8 @@ var TOTAL=N*N;
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- state ---------- */
-var mode="cpu";          /* cpu | 2p */
+var mode="cpu";          /* cpu | pp */
+var playerCount=2;
 var current=1;           /* 1 | 2 */
 var starter=1;
 var gameStarter=1;           /* who starts the next game, alternates */
@@ -520,7 +564,7 @@ var busy=false;
 var over=false;
 var lastEdge=null;
 var claimStreak=0, streakOwner=0;
-var match={p1:0,p2:0,draws:0};
+var matchWins={1:0,2:0,3:0,4:0}, matchDraws=0;
 var H,V,boxes;           /* edge owners and box owners, 0 = open */
 var cpuTimer=null;
 
@@ -554,17 +598,24 @@ function boxSides(r,c){
   return (H[r][c]?1:0)+(H[r+1][c]?1:0)+(V[r][c]?1:0)+(V[r][c+1]?1:0);
 }
 function scores(){
-  var s=[0,0,0],r,c;
+  var s=[0,0,0,0,0],r,c;
   for(r=0;r<N;r++)for(c=0;c<N;c++)s[boxes[r][c]]++;
-  return {p1:s[1],p2:s[2],left:s[0]};
+  return {by:s,left:s[0]};
+}
+function players(){
+  var out=[];for(var p=1;p<=playerCount;p++)out.push(p);return out;
 }
 function nameOf(p){
-  if(p===1)return "Player 1";
-  return mode==="cpu"?"Computer":"Player 2";
+  if(mode==="cpu"&&p===2)return "Computer";
+  return "Player "+p;
+}
+function shortOf(p){
+  if(mode==="cpu"&&p===2)return "CPU";
+  return playerCount>2?"P"+p:nameOf(p);
 }
 function markOf(p){
-  if(p===1)return "1";
-  return mode==="cpu"?"C":"2";
+  if(mode==="cpu"&&p===2)return "C";
+  return String(p);
 }
 
 /* ---------- dom ---------- */
@@ -684,8 +735,10 @@ function paintBoard(justClaimed){
   for(var r=0;r<N;r++)for(var c=0;c<N;c++){
     var owner=boxes[r][c],key=r+"-"+c,rect=boxEls[key],txt=markEls[key];
     if(owner){
-      var fill=owner===1?"rgba(255,107,74,.45)":(mode==="cpu"?"rgba(255,201,77,.45)":"rgba(56,225,255,.42)");
-      var ink=owner===1?"#ffe3d6":(mode==="cpu"?"#fff0c2":"#d9f8ff");
+      var fills={1:"rgba(255,107,74,.45)",2:mode==="cpu"?"rgba(255,201,77,.45)":"rgba(56,225,255,.42)",
+        3:"rgba(255,45,146,.42)",4:"rgba(55,224,90,.4)"};
+      var inks={1:"#ffe3d6",2:mode==="cpu"?"#fff0c2":"#d9f8ff",3:"#ffd6ea",4:"#dcf7e2"};
+      var fill=fills[owner], ink=inks[owner];
       rect.setAttribute("fill",fill);
       txt.setAttribute("fill",ink);
       txt.textContent=markOf(owner);
@@ -744,52 +797,84 @@ function syncSoundBtns(){
 }
 
 /* ---------- hud + banner ---------- */
+function scoreCard(p,final){
+  var card=document.createElement("div");
+  card.className="score s"+p+(playerCount===2&&p===2?" right":"");
+  card.innerHTML='<div class="s-label">'+shortOf(p)+'</div>'+
+    '<div class="s-num" id="'+(final?"final":"score")+p+'">0</div>'+
+    '<div class="bar"><i id="'+(final?"finalBar":"bar")+p+'"></i></div>';
+  return card;
+}
+function buildHud(){
+  var hud=$("hud");
+  hud.className="hud count"+playerCount+(playerCount>2?" many":"");
+  hud.innerHTML="";
+  var mid=document.createElement("div");
+  mid.className="hud-mid";
+  mid.innerHTML='<div class="round" id="boxesLeft">16 Left</div>'+
+    '<div class="meta" id="matchMeta"></div><div class="streak" id="streak"></div>';
+  if(playerCount===2){
+    hud.appendChild(scoreCard(1,false));
+    hud.appendChild(mid);
+    hud.appendChild(scoreCard(2,false));
+  }else{
+    players().forEach(function(p){hud.appendChild(scoreCard(p,false));});
+    hud.appendChild(mid);
+  }
+}
+function matchText(){
+  return players().map(function(p){return matchWins[p];}).join(" - ")+
+    (matchDraws?"  D "+matchDraws:"");
+}
 function paintHud(){
   var s=scores();
-  $("score1").textContent=s.p1;
-  $("score2").textContent=s.p2;
-  $("bar1").style.width=(s.p1/TOTAL*100)+"%";
-  $("bar2").style.width=(s.p2/TOTAL*100)+"%";
-  $("boxesLeft").textContent=s.left+(s.left===1?" Box Left":" Left");
-  $("matchMeta").textContent="Match "+match.p1+" - "+match.p2+(match.draws?"  D "+match.draws:"");
-  $("streak").textContent=(claimStreak>=2)?nameOf(streakOwner)+" x"+claimStreak+" streak":"";
+  players().forEach(function(p){
+    var num=$("score"+p),bar=$("bar"+p);
+    if(num)num.textContent=s.by[p];
+    if(bar)bar.style.width=(s.by[p]/TOTAL*100)+"%";
+  });
+  if($("boxesLeft"))$("boxesLeft").textContent=s.left+(s.left===1?" Box Left":" Left");
+  if($("matchMeta"))$("matchMeta").textContent="Match "+matchText();
+  if($("streak"))$("streak").textContent=(claimStreak>=2)?nameOf(streakOwner)+" x"+claimStreak+" streak":"";
   document.body.classList.toggle("cpu-mode",mode==="cpu");
-  document.body.classList.toggle("active-p1",!over&&current===1);
-  document.body.classList.toggle("active-p2",!over&&current===2);
-  $("label2").textContent=nameOf(2);
-  $("modeLabel").textContent=mode==="cpu"?"Vs Computer":"Pass & Play";
+  [1,2,3,4].forEach(function(p){
+    document.body.classList.toggle("active-p"+p,!over&&current===p);
+  });
+  $("modeLabel").textContent=mode==="cpu"?"Vs Computer":playerCount+" Players";
 }
 function setBanner(who,what,hint,side,pop){
   var whoEl=$("bannerWho");
   whoEl.textContent=who;
-  whoEl.className="chrome who "+(side==="p1"?"chrome-p1":side==="p2"?"chrome-p2":"chrome-gold");
+  whoEl.className="chrome who "+(side==="cpu"?"chrome-gold":"chrome-"+side);
   $("bannerWhat").textContent=what;
   $("bannerHint").textContent=hint;
   banner.className="banner side-"+side+(pop&&!reduced?" pop":"");
-  live.textContent=who+". "+what+". "+hint+". Score "+scores().p1+" to "+scores().p2+".";
+  live.textContent=who+". "+what+". "+hint+". Score "+players().map(function(p){return nameOf(p)+" "+scores().by[p];}).join(", ")+".";
 }
-function sideOf(p){return p===1?"p1":(mode==="cpu"?"cpu":"p2");}
+function sideOf(p){return mode==="cpu"&&p===2?"cpu":"p"+p;}
 function turnBanner(pop){
   if(mode==="cpu"&&current===2){
     setBanner("Computer","Thinking...","Hold on, Player 1","cpu",pop);
   }else{
-    setBanner(nameOf(current),"Pick a line",
-      mode==="2p"?"Tap between two dots":"Tap between two dots",sideOf(current),pop);
+    setBanner(nameOf(current),"Pick a line","Tap between two dots",sideOf(current),pop);
   }
 }
 
 /* ---------- game flow ---------- */
-function startGame(newMode){
+function startGame(newMode,count){
   disarmQuit();
   if(newMode)mode=newMode;
+  playerCount=mode==="cpu"?2:(count||playerCount||2);
+  if(starter>playerCount)starter=1;
   if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
   freshBoard();
   current=starter;
   gameStarter=starter;
-  starter=starter===1?2:1;   /* alternate who starts each game */
+  starter=starter%playerCount+1;   /* rotate who starts each game */
   over=false;busy=false;lastEdge=null;
   claimStreak=0;streakOwner=0;
   buildBoard();
+  buildHud();
   paintBoard();
   paintHud();
   show("game");
@@ -842,7 +927,7 @@ function doMove(e){
   }else{
     sfx(mode==="cpu"&&player===2?"cpu":"line");
     buzz(18);
-    current=player===1?2:1;
+    current=player%playerCount+1;
     paintBoard();
     paintHud();
     turnBanner(false);
@@ -871,38 +956,53 @@ function maybeCpu(){
 function finishGame(){
   disarmQuit();
   var s=scores();
-  var winner=s.p1>s.p2?1:(s.p2>s.p1?2:0);
-  if(winner===1)match.p1++;else if(winner===2)match.p2++;else match.draws++;
+  var best=Math.max.apply(null,players().map(function(p){return s.by[p];}));
+  var leaders=players().filter(function(p){return s.by[p]===best;});
+  var winner=leaders.length===1?leaders[0]:0;
+  if(winner)matchWins[winner]++;else matchDraws++;
   var whoEl=$("verdictWho");
   if(winner===0){
     whoEl.textContent="Dead Even";
     whoEl.className="chrome chrome-gold v-who";
-    $("verdictMain").textContent="Nobody takes the grid.";
+    $("verdictMain").textContent=leaders.map(nameOf).join(" and ")+" tie at "+best+" boxes.";
     sfx("coin");buzz([40,40,40]);
   }else{
     whoEl.textContent=nameOf(winner);
-    whoEl.className="chrome v-who "+(winner===1?"chrome-p1":(mode==="cpu"?"chrome-gold":"chrome-p2"));
-    $("verdictMain").textContent=winner===1&&mode==="cpu"?"You take the grid!":"Takes the grid!";
+    whoEl.className="chrome v-who "+(mode==="cpu"&&winner===2?"chrome-gold":"chrome-p"+winner);
+    $("verdictMain").textContent=winner===1&&mode==="cpu"?"You take the grid!":"Takes the grid with "+best+" boxes!";
     if(mode==="cpu"&&winner===2){sfx("lose");buzz([90,50,90]);}
     else{sfx("win");buzz([50,40,50,40,120]);}
   }
-  $("final1").textContent=s.p1;
-  $("final2").textContent=s.p2;
-  $("finalBar1").style.width=(s.p1/TOTAL*100)+"%";
-  $("finalBar2").style.width=(s.p2/TOTAL*100)+"%";
-  $("finalLabel2").textContent=nameOf(2);
-  $("matchLine").innerHTML="Match <b>"+match.p1+" - "+match.p2+"</b>"+
-    (match.draws?" &middot; Draws <b>"+match.draws+"</b>":"");
+  var fs=$("finalScore");
+  fs.className="final-score"+(playerCount>2?" many":"");
+  fs.innerHTML="";
+  if(playerCount===2){
+    fs.appendChild(scoreCard(1,true));
+    var mid=document.createElement("div");mid.className="final-mid";mid.textContent="VS";
+    fs.appendChild(mid);
+    fs.appendChild(scoreCard(2,true));
+  }else{
+    players().forEach(function(p){fs.appendChild(scoreCard(p,true));});
+  }
+  players().forEach(function(p){
+    $("final"+p).textContent=s.by[p];
+    $("finalBar"+p).style.width=(s.by[p]/TOTAL*100)+"%";
+  });
+  $("matchLine").innerHTML="Match <b>"+matchText().replace(/  D /,"</b> &middot; Draws <b>")+"</b>";
   $("starterNote").textContent=nameOf(starter)+" starts the next game";
-  document.body.classList.remove("active-p1","active-p2");
+  [1,2,3,4].forEach(function(p){document.body.classList.remove("active-p"+p);});
   show("over");
   if(winner!==0&&!(mode==="cpu"&&winner===2))confetti(winner);
-  live.textContent="Game over. "+(winner?nameOf(winner)+" wins ":"Draw ")+s.p1+" to "+s.p2+".";
+  live.textContent="Game over. "+(winner?nameOf(winner)+" wins with "+best+" boxes. ":
+    "Tie at "+best+" boxes. ")+players().map(function(p){
+      return nameOf(p)+" "+s.by[p];}).join(", ")+".";
 }
 function confetti(winner){
   if(reduced)return;
   var host=$("confetti");host.innerHTML="";
-  var colors=winner===1?["#ff2d92","#ff6eb8","#ffc81f","#fff"]:["#00d9ff","#7df3ff","#ffc81f","#fff"];
+  var palettes={1:["#ff6b4a","#ffb59d","#ffc94d","#fff"],2:["#38e1ff","#b8f4ff","#ffc94d","#fff"],
+    3:["#ff2d92","#ff8ac2","#ffc94d","#fff"],4:["#37e05a","#9df0ae","#ffc94d","#fff"]};
+  var colors=palettes[winner]||palettes[1];
   for(var i=0;i<42;i++){
     var piece=document.createElement("i");
     piece.style.left=(Math.random()*100)+"%";
@@ -1079,7 +1179,11 @@ $("arena").addEventListener("pointerdown",function(){
 $("startBtn").addEventListener("click",function(){audio();sfx("coin");buzz(25);show("mode");});
 $("modeBack").addEventListener("click",function(){sfx("tap");show("attract");});
 $("modeCpu").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame("cpu");});
-$("mode2p").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame("2p");});
+[2,3,4].forEach(function(n){
+  $("mode"+n+"p").addEventListener("click",function(){
+    audio();sfx("coin");buzz(25);startGame("pp",n);
+  });
+});
 $("gameMenu").addEventListener("click",function(){
   quitTap("menu",function(){
     if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
@@ -1115,6 +1219,7 @@ document.addEventListener("dblclick",function(e){e.preventDefault();});
 /* ---------- init ---------- */
 freshBoard();
 buildBoard();
+buildHud();
 paintBoard();
 paintHud();
 syncSoundBtns();

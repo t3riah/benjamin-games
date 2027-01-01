@@ -525,6 +525,103 @@ body.active-p2 .choice{outline:3px solid rgba(39,70,144,.85);outline-offset:2px}
 #handoffBtn{background:linear-gradient(180deg,#4a6bb5,#274690 55%,#1d3570);color:#f2f6ff;
   box-shadow:0 7px 0 #12234d,0 16px 28px rgba(74,54,24,.45)}
 #handoffBtn:active{box-shadow:0 2px 0 #12234d}
+
+/* ===== 3 and 4 players: pass and play =====
+   P3 magenta, P4 green, adapted to the dojo palette. */
+:root{--p3:#b5179e;--p3b:#8a0f7a;--p3d:#5c0a52;--p4:#1e7a34;--p4b:#14532d;--p4d:#0c3a1e}
+.chrome-p3{background-image:linear-gradient(180deg,#d633b8 0%,#b5179e 55%,#5c0a52 100%)}
+.chrome-p4{background-image:linear-gradient(180deg,#2fa84f 0%,#1e7a34 55%,#0c3a1e 100%)}
+.pp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;min-height:0}
+.mode-card.pp{padding:14px 12px;align-items:center;text-align:center}
+.mode-card.pp .m-name{font-size:clamp(16px,5vw,26px);letter-spacing:0;white-space:nowrap}
+.mode-card.pp .m-kicker{font-size:10px;letter-spacing:.12em;white-space:nowrap}
+.mode-card.pp .m-sub{font-size:clamp(11px,3.4vw,14px);line-height:1.3}
+.mode-card.pp .m-versus{font-size:clamp(17px,5vw,24px);margin-top:8px}
+#mode3p{background:linear-gradient(135deg,#5c0a52,#b5179e 58%,#d633b8);
+  box-shadow:0 7px 0 #3d0636,0 16px 28px rgba(74,54,24,.45)}
+#mode3p:active{box-shadow:0 2px 0 #3d0636}
+#mode4p{background:linear-gradient(135deg,#0c3a1e,#1e7a34 58%,#2fa84f);
+  box-shadow:0 7px 0 #072612,0 16px 28px rgba(74,54,24,.45)}
+#mode4p:active{box-shadow:0 2px 0 #072612}
+.m-versus .v3{color:#ffd3f2}.m-versus .v4{color:#c9f2d4}
+#hudMulti{display:none;flex:none}
+body.multi #hudMulti{display:block}
+body.multi .hud{display:none}
+.hud-multi-scores{display:grid;gap:7px}
+body.p3 .hud-multi-scores{grid-template-columns:repeat(3,1fr)}
+body.p4 .hud-multi-scores{grid-template-columns:repeat(4,1fr)}
+.score.mp{text-align:center;padding:6px 4px 7px}
+.score.mp .s-label{font-size:clamp(12px,3.8vw,15px)}
+.score.mp .s-num{font-size:clamp(24px,7vw,32px)}
+.score.mp .pips{justify-content:center;gap:3px}
+.score.mp .pip{width:clamp(9px,2.8vw,14px)}
+.score.mp1{border-color:var(--p1)}.score.mp1 .s-label,.score.mp1 .s-num{color:var(--p1b)}
+.score.mp2{border-color:var(--p2)}.score.mp2 .s-label,.score.mp2 .s-num{color:var(--p2b)}
+.score.mp3{border-color:var(--p3)}.score.mp3 .s-label,.score.mp3 .s-num{color:var(--p3b)}
+.score.mp4{border-color:var(--p4)}.score.mp4 .s-label,.score.mp4 .s-num{color:var(--p4b)}
+.pip.on-1{background:var(--p1);border-color:var(--p1b)}
+.pip.on-2{background:var(--p2);border-color:var(--p2b)}
+.pip.on-3{background:var(--p3);border-color:var(--p3b)}
+.pip.on-4{background:var(--p4);border-color:var(--p4b)}
+body.active-p1 .score.mp1{box-shadow:0 0 0 3px var(--p1),0 0 22px rgba(217,58,30,.45)}
+body.active-p2 .score.mp2{box-shadow:0 0 0 3px var(--p2),0 0 22px rgba(39,70,144,.45)}
+body.active-p3 .score.mp3{box-shadow:0 0 0 3px var(--p3),0 0 22px rgba(181,23,158,.45)}
+body.active-p4 .score.mp4{box-shadow:0 0 0 3px var(--p4),0 0 22px rgba(30,122,52,.45)}
+.hud-multi-meta{display:flex;justify-content:center;gap:14px;margin-top:5px;
+  font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.hud-multi-meta .round{font-family:"Bungee",sans-serif;color:var(--ink);letter-spacing:.02em}
+.banner.side-p3{border-color:var(--p3);box-shadow:0 8px 24px rgba(74,54,24,.35),0 0 22px rgba(181,23,158,.4)}
+.banner.side-p3 .what{text-shadow:2px 2px 0 rgba(181,23,158,.35)}
+.banner.side-p3 .hint{color:var(--p3b)}
+.banner.side-p4{border-color:var(--p4);box-shadow:0 8px 24px rgba(74,54,24,.35),0 0 22px rgba(30,122,52,.4)}
+.banner.side-p4 .what{text-shadow:2px 2px 0 rgba(30,122,52,.35)}
+.banner.side-p4 .hint{color:var(--p4b)}
+.verdict-main.v-p3{color:var(--p3b)}.verdict-main.v-p4{color:var(--p4b)}
+body.active-p3 .choice{outline:3px solid rgba(181,23,158,.85);outline-offset:2px}
+body.active-p4 .choice{outline:3px solid rgba(30,122,52,.85);outline-offset:2px}
+#multiReveal{display:none;position:relative;z-index:2;flex:1;min-height:0;
+  gap:8px;align-content:center;justify-items:center;padding:4px 2px}
+body.multi #multiReveal{display:grid}
+body.multi .fighters,body.multi .vs{display:none}
+body.p3 #multiReveal{grid-template-columns:repeat(3,1fr)}
+body.p4 #multiReveal{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+body.p3 #multiReveal{grid-template-rows:minmax(0,1fr)}
+.m-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;min-width:0;min-height:0;
+  border:3px solid #1a1712;border-radius:16px;padding:7px 4px 6px;
+  background:rgba(255,252,244,.72)}
+.m-tile .f-tag{font-size:clamp(13px,4vw,17px)}
+.m-tile .m-art{width:min(21vw,11dvh,100px);height:min(21vw,11dvh,100px);flex:none;
+  display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 10px 8px rgba(74,54,24,.4))}
+body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
+.m-tile .m-art svg{width:100%;height:100%;overflow:visible}
+.m-tile .f-name{font-size:clamp(13px,4vw,17px)}
+.m-tile.mp1{border-color:var(--p1)}.m-tile.mp1 .f-tag,.m-tile.mp1 .f-name{color:var(--p1b)}
+.m-tile.mp2{border-color:var(--p2)}.m-tile.mp2 .f-tag,.m-tile.mp2 .f-name{color:var(--p2b)}
+.m-tile.mp3{border-color:var(--p3)}.m-tile.mp3 .f-tag,.m-tile.mp3 .f-name{color:var(--p3b)}
+.m-tile.mp4{border-color:var(--p4)}.m-tile.mp4 .f-tag,.m-tile.mp4 .f-name{color:var(--p4b)}
+.m-tile.scorer{background:#fff7e0;box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(201,138,4,.55)}
+.m-tile.scorer .f-name::after{content:" ★"}
+.m-tile.dim{opacity:.62}
+.m-tile.locked .m-art{opacity:.85}
+#handoff.next-p3{background:radial-gradient(ellipse 80% 55% at 50% 36%,rgba(181,23,158,.24),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(26,23,18,.04) 0 2px,transparent 2px 4px),#f1e4c8}
+#handoff.next-p4{background:radial-gradient(ellipse 80% 55% at 50% 36%,rgba(30,122,52,.24),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(26,23,18,.04) 0 2px,transparent 2px 4px),#f1e4c8}
+#handoff.next-p3 #handoffBtn{background:linear-gradient(180deg,#d633b8,#b5179e 55%,#8a0f7a);
+  box-shadow:0 7px 0 #5c0a52,0 16px 28px rgba(74,54,24,.45)}
+#handoff.next-p4 #handoffBtn{background:linear-gradient(180deg,#2fa84f,#1e7a34 55%,#14532d);
+  box-shadow:0 7px 0 #0c3a1e,0 16px 28px rgba(74,54,24,.45)}
+@media(max-height:660px){
+  #screen-mode{gap:8px}
+  .mode-card{padding:11px 14px}
+  .m-icons{margin-top:5px}
+  .m-icons .t-icon{width:38px;height:38px}
+  .mode-card.pp{padding:9px 6px}
+  .mode-card.pp .m-versus{display:none}
+  .m-tile{padding:5px 3px 4px}
+  .score.mp .s-num{font-size:22px}
+}
 </style>
 </head>
 <body class="cpu-mode">
@@ -562,11 +659,26 @@ body.active-p2 .choice{outline:3px solid rgba(39,70,144,.85);outline-offset:2px}
       <span class="m-name">VS COMPUTER</span>
       <span class="m-sub">You vs the machine. First to 5 takes the crown.</span><span class="m-icons" aria-hidden="true"><span class="t-icon" data-icon="rock"></span><span class="t-icon" data-icon="paper"></span><span class="t-icon" data-icon="scissors"></span></span>
     </button>
-    <button class="mode-card" id="mode2p" type="button">
-      <span class="m-kicker">★ 2 Players · Same Phone</span>
-      <span class="m-name">PASS &amp; PLAY</span>
-      <span class="m-sub">Player 1 picks in secret, hands the phone over, Player 2 throws. No peeking!</span><span class="m-versus" aria-hidden="true"><span class="v1">P1</span> <span class="vv">VS</span> <span class="v2">P2</span></span>
-    </button>
+    <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
+      <button class="mode-card pp" id="mode2p" type="button" aria-label="2 players, pass and play">
+        <span class="m-kicker">Pass &amp; Play</span>
+        <span class="m-name">2 PLAYERS</span>
+        <span class="m-sub">Secret picks. Pass the phone. No peeking!</span>
+        <span class="m-versus" aria-hidden="true"><span class="v1">P1</span> <span class="vv">VS</span> <span class="v2">P2</span></span>
+      </button>
+      <button class="mode-card pp" id="mode3p" type="button" aria-label="3 players, pass and play">
+        <span class="m-kicker">Pass &amp; Play</span>
+        <span class="m-name">3 PLAYERS</span>
+        <span class="m-sub">Secret picks. Winning shape scores.</span>
+        <span class="m-versus" aria-hidden="true"><span class="v1">P1</span> <span class="v2">P2</span> <span class="v3">P3</span></span>
+      </button>
+      <button class="mode-card pp" id="mode4p" type="button" aria-label="4 players, pass and play">
+        <span class="m-kicker">Pass &amp; Play</span>
+        <span class="m-name">4 PLAYERS</span>
+        <span class="m-sub">Secret picks. Winning shape scores.</span>
+        <span class="m-versus" aria-hidden="true"><span class="v1">P1</span> <span class="v2">P2</span> <span class="v3">P3</span> <span class="v4">P4</span></span>
+      </button>
+    </div>
     <div class="rules" aria-label="Rules">
       <span><b>Rock</b> smashes scissors</span>
       <span><b>Scissors</b> cut paper</span>
@@ -601,6 +713,15 @@ body.active-p2 .choice{outline:3px solid rgba(39,70,144,.85);outline-offset:2px}
       </div>
     </div>
 
+    <div id="hudMulti" aria-label="Scoreboard">
+      <div class="hud-multi-scores" id="hudMultiScores"></div>
+      <div class="hud-multi-meta">
+        <span class="round" id="roundLabelMulti">ROUND 1</span>
+        <span id="drawsLabelMulti">0 draws · first to 5</span>
+        <span id="streakLabelMulti"></span>
+      </div>
+    </div>
+
     <div class="banner" id="banner" aria-live="polite">
       <div class="chrome chrome-gold who" id="bannerWho">YOUR TURN</div>
       <div class="what" id="bannerWhat">PICK YOUR MOVE!</div>
@@ -623,6 +744,7 @@ body.active-p2 .choice{outline:3px solid rgba(39,70,144,.85);outline-offset:2px}
           <div class="f-name" id="nameCpu">Ready?</div>
         </div>
       </div>
+      <div id="multiReveal" aria-label="Player throws"></div>
       <div class="verdict" aria-live="polite">
         <div class="verdict-main" id="verdictMain">Pick your move!</div>
         <div class="verdict-sub" id="verdictSub">First to 5 wins the match.</div>
@@ -647,9 +769,9 @@ body.active-p2 .choice{outline:3px solid rgba(39,70,144,.85);outline-offset:2px}
   <!-- ===== HANDOFF ===== -->
   <div class="overlay" id="handoff" role="dialog" aria-label="Pass the phone to Player 2">
     <div class="bulbs" style="width:100%" aria-hidden="true"></div>
-    <div class="o-kicker">✓ PLAYER 1 LOCKED IN</div>
-    <div class="o-big chrome chrome-p2">PASS TO<br>PLAYER 2</div>
-    <p class="o-sub">Player 1's pick is hidden. Hand the phone over — no peeking!</p>
+    <div class="o-kicker" id="handoffKicker">✓ PLAYER 1 LOCKED IN</div>
+    <div class="o-big chrome chrome-p2" id="handoffBig">PASS TO<br>PLAYER 2</div>
+    <p class="o-sub" id="handoffSub">Player 1's pick is hidden. Hand the phone over — no peeking!</p>
     <button class="big-btn pulse" id="handoffBtn" type="button">I'M PLAYER 2 — READY!</button>
     <div class="bulbs" style="width:100%" aria-hidden="true"></div>
   </div>
@@ -707,9 +829,14 @@ var CHOICES=["rock","paper","scissors"];
 var BEATS={rock:"scissors",paper:"rock",scissors:"paper"};
 var VERB={rock:"smashes",paper:"covers",scissors:"cut"};
 var TARGET=5;
-var state={mode:"cpu",you:0,cpu:0,draws:0,round:0,streak:0,streakSide:0,
+var state={mode:"cpu",playerCount:2,you:0,cpu:0,scores:[0,0,0,0],draws:0,round:0,streak:0,streakSide:0,
   bestStreak:0,bestSide:1,busy:false,matchOver:false,sound:true,
-  turn:1,p1Pick:null,handoffOpen:false,screen:"attract"};
+  turn:1,p1Pick:null,picks:[],handoffOpen:false,screen:"attract"};
+function isPP(){return state.mode==="pp";}
+function isMulti(){return isPP()&&state.playerCount>2;}
+function playerList(){var a=[];for(var i=1;i<=state.playerCount;i++)a.push(i);return a;}
+function nameList(nums){return nums.map(function(n){return "Player "+n;}).join(" and ");}
+function shortList(nums){return nums.map(function(n){return "P"+n;}).join(" + ");}
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var $=function(id){return document.getElementById(id);};
 var arena=$("arena"),artYou=$("artYou"),artCpu=$("artCpu"),nameYou=$("nameYou"),nameCpu=$("nameCpu"),
@@ -760,13 +887,21 @@ function showScreen(name){state.screen=name;
   ["attract","mode","game"].forEach(function(n){$("screen-"+n).classList.toggle("on",n===name);});}
 function setBanner(who,what,hint,side){
   bannerWho.textContent=who;bannerWhat.textContent=what;bannerHint.textContent=hint||"";
-  banner.className="banner"+(side==="p1"?" side-p1":side==="p2"?" side-p2":"");
-  bannerWho.className="chrome who "+(side==="p1"?"chrome-p1":side==="p2"?"chrome-p2":"chrome-gold");
-  document.body.classList.toggle("active-p1",side==="p1");
-  document.body.classList.toggle("active-p2",side==="p2");}
+  banner.className="banner"+(side&&side.indexOf("p")===0?" side-"+side:"");
+  bannerWho.className="chrome who "+(side&&side.indexOf("p")===0?"chrome-"+side:"chrome-gold");
+  [1,2,3,4].forEach(function(n){
+    document.body.classList.toggle("active-p"+n,side==="p"+n);});}
 function bannerPickTurn(){
-  if(state.mode==="2p")setBanner("PLAYER 1","PICK YOUR MOVE!","Player 2 — look away!","p1");
-  else setBanner("YOUR TURN","PICK YOUR MOVE!","Tap a move to throw","cpu");}
+  if(isPP()){
+    var others=playerList().filter(function(n){return n!==state.turn;});
+    setBanner("PLAYER "+state.turn,"PICK YOUR MOVE!",
+      isMulti()?"Everyone else, look away!":"Player "+others[0]+" — look away!","p"+state.turn);
+    document.querySelector(".choices").setAttribute("aria-label",
+      "Player "+state.turn+", choose your move in secret");
+  }else{
+    setBanner("YOUR TURN","PICK YOUR MOVE!","Tap a move to throw","cpu");
+    document.querySelector(".choices").setAttribute("aria-label","Choose your move");
+  }}
 function setChoices(on){choiceBtns.forEach(function(b){b.disabled=!on;});}
 function setIdleArt(){
   artYou.innerHTML=artFor(null);artCpu.innerHTML=artFor(null);
@@ -775,13 +910,39 @@ function setIdleArt(){
   nameYou.textContent="Ready?";nameCpu.textContent="Ready?";}
 function buildPips(){var h="";for(var i=0;i<TARGET;i++)h+='<span class="pip"></span>';
   $("pipsYou").innerHTML=h;$("pipsCpu").innerHTML=h;}
+function buildMultiHud(){
+  var wrap=$("hudMultiScores");wrap.innerHTML="";
+  playerList().forEach(function(n){
+    var d=document.createElement("div");
+    d.className="score mp mp"+n;d.id="scoreMp"+n;
+    d.setAttribute("aria-label","Player "+n+" score");
+    var pips="";for(var i=0;i<TARGET;i++)pips+='<span class="pip"></span>';
+    d.innerHTML='<div class="s-label">PLAYER '+n+'</div>'+
+      '<div class="s-num" id="scoreNum'+n+'">0</div>'+
+      '<div class="pips" id="pipsMp'+n+'">'+pips+"</div>";
+    wrap.appendChild(d);
+  });
+}
 function paintScore(){
+  if(isMulti()){
+    playerList().forEach(function(n){
+      var num=$("scoreNum"+n);if(num)num.textContent=state.scores[n-1];
+      var pips=$("pipsMp"+n);
+      if(pips)[].forEach.call(pips.children,function(pip,i){
+        pip.className="pip"+(i<state.scores[n-1]?" on-"+n:"");});
+    });
+    $("roundLabelMulti").textContent="ROUND "+(state.round+1);
+    $("drawsLabelMulti").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to 5";
+    $("streakLabelMulti").textContent=state.streak>=2?
+      "P"+state.streakSide+" 🔥 "+state.streak+" IN A ROW":"";
+    return;
+  }
   $("scoreYou").textContent=state.you;$("scoreCpu").textContent=state.cpu;
   $("roundLabel").textContent="ROUND "+(state.round+1);
   $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to 5";
   var st=$("streakLabel");
-  if(state.streak>=2&&(state.mode==="2p"||state.streakSide===1)){
-    st.textContent=(state.mode==="2p"?"P"+state.streakSide+" ":"")+"🔥 "+state.streak+" IN A ROW";
+  if(state.streak>=2&&(isPP()||state.streakSide===1)){
+    st.textContent=(isPP()?"P"+state.streakSide+" ":"")+"🔥 "+state.streak+" IN A ROW";
   }else st.textContent="";
   [].forEach.call($("pipsYou").children,function(p,i){p.className="pip"+(i<state.you?" on-l":"");});
   [].forEach.call($("pipsCpu").children,function(p,i){p.className="pip"+(i<state.cpu?" on-r":"");});}
@@ -791,6 +952,37 @@ function addHistory(pick,cls,label){
   chip.innerHTML='<span class="mini">'+artFor(pick)+"</span>"+label;
   historyRow.insertBefore(chip,historyRow.firstChild);
   while(historyRow.children.length>6)historyRow.removeChild(historyRow.lastChild);}
+
+/* ===== 3 and 4 player reveal tiles ===== */
+function renderMulti(stage,picks,scorers){
+  var wrap=$("multiReveal");wrap.innerHTML="";
+  playerList().forEach(function(n){
+    var pick=picks?picks[n-1]:null;
+    var tile=document.createElement("div");
+    var cls="m-tile mp"+n;
+    var art,name,label;
+    if(stage==="reveal"&&pick){
+      art=artFor(pick,{snipping:pick==="scissors"&&scorers&&scorers.indexOf(n)>=0});
+      name=cap(pick);
+      if(scorers&&scorers.indexOf(n)>=0){cls+=" scorer";label="Player "+n+" threw "+pick+" and scored";}
+      else{cls+=" dim";label="Player "+n+" threw "+pick;}
+    }else if(stage==="count"){
+      art=rockSVG();name="…";label="Player "+n+" is throwing";
+    }else if(state.picks[n-1]){
+      cls+=" locked";art=artFor(null);name="Locked in";
+      label="Player "+n+" has locked in a secret pick";
+    }else if(n===state.turn){
+      art=artFor(null);name="Picking";label="Player "+n+" is picking in secret";
+    }else{
+      art=artFor(null);name="Waiting";label="Player "+n+" is waiting";
+    }
+    tile.className=cls;tile.setAttribute("aria-label",label);
+    tile.innerHTML='<div class="f-tag">PLAYER '+n+'</div>'+
+      '<div class="m-art'+(stage==="count"&&!reduced?" count-shake":"")+'">'+art+"</div>"+
+      '<div class="f-name">'+name+"</div>";
+    wrap.appendChild(tile);
+  });
+}
 
 /* ===== particles ===== */
 function burst(el,colors,count){if(reduced)return;
@@ -815,37 +1007,66 @@ function confetti(){if(reduced)return;
       {duration:1400+Math.random()*900,delay:Math.random()*350,easing:"cubic-bezier(.3,.6,.6,1)"}).onfinish=(function(e){return function(){e.remove();};})(p);}}
 
 /* ===== game flow ===== */
-function applyLabels(){var two=state.mode==="2p";
-  document.body.classList.toggle("cpu-mode",!two);
-  $("scoreLabelYou").textContent=two?"PLAYER 1":"YOU";
-  $("scoreLabelCpu").textContent=two?"PLAYER 2":"COMPUTER";
-  $("tagYou").textContent=two?"PLAYER 1":"YOU";
-  $("tagCpu").textContent=two?"PLAYER 2":"COMPUTER";}
-function startGame(mode){state.mode=mode;applyLabels();resetGame();showScreen("game");}
+function applyLabels(){var pp=isPP();
+  document.body.classList.toggle("cpu-mode",!pp);
+  document.body.classList.toggle("multi",isMulti());
+  document.body.classList.toggle("p3",isMulti()&&state.playerCount===3);
+  document.body.classList.toggle("p4",isMulti()&&state.playerCount===4);
+  $("scoreLabelYou").textContent=pp?"PLAYER 1":"YOU";
+  $("scoreLabelCpu").textContent=pp?"PLAYER 2":"COMPUTER";
+  $("tagYou").textContent=pp?"PLAYER 1":"YOU";
+  $("tagCpu").textContent=pp?"PLAYER 2":"COMPUTER";
+  if(isMulti())buildMultiHud();}
+function startGame(mode,count){
+  state.mode=mode;
+  state.playerCount=mode==="cpu"?2:(count||2);
+  applyLabels();resetGame();showScreen("game");}
 function resetGame(){
-  state.you=0;state.cpu=0;state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
+  state.you=0;state.cpu=0;state.scores=[0,0,0,0];state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
   state.bestStreak=0;state.bestSide=1;state.matchOver=false;state.busy=false;
-  state.turn=1;state.p1Pick=null;state.handoffOpen=false;
+  state.turn=1;state.p1Pick=null;state.picks=[];state.handoffOpen=false;
   handoff.classList.remove("on");matchOverEl.classList.remove("on");
   historyRow.innerHTML='<span class="h-empty">No rounds yet</span>';
-  verdictMain.textContent=state.mode==="2p"?"Player 1 picks first!":"Pick your move!";
+  verdictMain.textContent=isPP()?"Player 1 picks first!":"Pick your move!";
   verdictMain.className="verdict-main";
   verdictSub.textContent="First to 5 wins the match.";
   vsBadge.style.visibility="visible";
-  bannerPickTurn();setIdleArt();paintScore();setChoices(true);}
+  bannerPickTurn();setIdleArt();
+  if(isMulti())renderMulti("pick");
+  paintScore();setChoices(true);}
 function onPick(pick){
   if(state.screen!=="game"||state.busy||state.matchOver||state.handoffOpen)return;
   buzz(12);
-  if(state.mode==="2p"&&state.turn===1){
-    state.p1Pick=pick;state.turn=2;sfx.lock();showHandoff();return;}
-  if(state.mode==="2p"){var p1=state.p1Pick;state.p1Pick=null;runRound(p1,pick);}
-  else runRound(pick,CHOICES[Math.floor(Math.random()*3)]);}
+  if(isPP()){
+    state.picks[state.turn-1]=pick;
+    if(state.turn<state.playerCount){
+      state.turn++;sfx.lock();showHandoff();return;
+    }
+    var picks=state.picks.slice();state.picks=[];
+    if(isMulti())runMultiRound(picks);
+    else runRound(picks[0],picks[1]);
+    return;
+  }
+  runRound(pick,CHOICES[Math.floor(Math.random()*3)]);}
 function showHandoff(){
-  state.handoffOpen=true;setChoices(false);setIdleArt();
-  nameYou.textContent="Locked in";nameCpu.textContent="Waiting…";
+  var next=state.turn,prev=next-1;
+  state.handoffOpen=true;setChoices(false);
+  if(isMulti())renderMulti("pick");
+  else{setIdleArt();nameYou.textContent="Locked in";nameCpu.textContent="Waiting…";}
   verdictMain.textContent="";verdictMain.className="verdict-main";verdictSub.textContent="";
-  setBanner("PLAYER 1","LOCKED IN!","Pass the phone to Player 2 ▶","p1");
-  handoff.classList.add("on");buzz([20,40,20]);
+  setBanner("PLAYER "+prev,"LOCKED IN!","Pass the phone to Player "+next+" ▶","p"+prev);
+  handoff.className="overlay on next-p"+next;
+  handoff.setAttribute("aria-label","Pass the phone to Player "+next);
+  $("handoffKicker").textContent="✓ PLAYER "+prev+" LOCKED IN";
+  $("handoffBig").innerHTML="PASS TO<br>PLAYER "+next;
+  $("handoffBig").className="o-big chrome chrome-p"+next;
+  $("handoffSub").textContent=isMulti()
+    ?"Secret picks stay hidden. Hand the phone to Player "+next+". No peeking!"
+    :"Player 1's pick is hidden. Hand the phone over — no peeking!";
+  $("handoffBtn").textContent=isMulti()
+    ?"I'M PLAYER "+next+". READY!"
+    :"I'M PLAYER 2 — READY!";
+  buzz([20,40,20]);
   setTimeout(function(){$("handoffBtn").focus();},60);}
 function showWord(t){countWord.textContent=t;countWord.classList.remove("pop");
   void countWord.offsetWidth;countWord.style.opacity="1";countWord.classList.add("pop");}
@@ -854,7 +1075,7 @@ function hideWord(){countWord.style.opacity="0";countWord.classList.remove("pop"
 async function runRound(youPick,cpuPick){
   if(state.busy||state.matchOver)return;
   state.busy=true;setChoices(false);
-  setBanner("GET READY!","SHOOT ON THREE!",state.mode==="2p"?"Both picks locked in":"The computer throws too","cpu");
+  setBanner("GET READY!","SHOOT ON THREE!",isPP()?"Both picks locked in":"The computer throws too","cpu");
   verdictMain.textContent="";verdictMain.className="verdict-main";verdictSub.textContent="";
   vsBadge.style.visibility="hidden";
   artYou.innerHTML=rockSVG();artCpu.innerHTML=rockSVG();
@@ -884,7 +1105,7 @@ async function runRound(youPick,cpuPick){
     artYou.classList.add("tie-bump");artCpu.classList.add("tie-bump");
     sfx.tie();
     verdictMain.textContent="It's a tie!";verdictMain.classList.add("tie");
-    verdictSub.textContent=(state.mode==="2p"?"Both threw ":"You both threw ")+cap(youPick)+". No points — go again.";
+    verdictSub.textContent=(isPP()?"Both threw ":"You both threw ")+cap(youPick)+". No points — go again.";
     addHistory(youPick,"t","Tied");
   }else{
     var dir=youWin?1:-1;
@@ -907,18 +1128,18 @@ async function runRound(youPick,cpuPick){
     if(!youWin)loserArt.classList.add("dim");
     var winSide=youWin?1:2;
     if(state.streakSide===winSide)state.streak++;else{state.streakSide=winSide;state.streak=1;}
-    if((state.mode==="2p"||winSide===1)&&state.streak>state.bestStreak){
+    if((isPP()||winSide===1)&&state.streak>state.bestStreak){
       state.bestStreak=state.streak;state.bestSide=winSide;}
     if(youWin)state.you++;else state.cpu++;
-    if(state.mode==="2p"){addHistory(winner,youWin?"w":"l",youWin?"P1 won":"P2 won");}
+    if(isPP()){addHistory(winner,youWin?"w":"l",youWin?"P1 won":"P2 won");}
     else{addHistory(youPick,youWin?"w":"l",youWin?"Won":"Lost");if(youWin)sfx.win();else sfx.lose();}
-    if(state.mode==="2p")sfx.win();
-    buzz(youWin||state.mode==="2p"?[25,40,25]:60);
+    if(isPP())sfx.win();
+    buzz(youWin||isPP()?[25,40,25]:60);
     var flavor=winner==="rock"?"Smashed flat. Brutal.":
       winner==="scissors"?"Snip snip — sliced clean in two.":"Wrapped up and going nowhere.";
     verdictMain.textContent=cap(winner)+" "+VERB[winner]+" "+cap(loser)+"!";
-    verdictMain.classList.add(state.mode==="2p"?(youWin?"v-p1":"v-p2"):(youWin?"win":"lose"));
-    verdictSub.textContent=state.mode==="2p"?flavor+" Point to Player "+winSide+".":
+    verdictMain.classList.add(isPP()?(youWin?"v-p1":"v-p2"):(youWin?"win":"lose"));
+    verdictSub.textContent=isPP()?flavor+" Point to Player "+winSide+".":
       youWin?flavor:(winner==="rock"?"Your scissors got flattened.":
         winner==="scissors"?"Your paper got shredded.":"Your rock disappeared under there.");
   }
@@ -928,7 +1149,7 @@ async function runRound(youPick,cpuPick){
     state.matchOver=true;
     var champ=state.you>=TARGET;
     var title=$("matchTitle");
-    if(state.mode==="2p"){
+    if(isPP()){
       title.textContent=champ?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
       title.className="o-big chrome "+(champ?"chrome-p1":"chrome-p2");
       $("matchSub").textContent="Final score — Player 1 "+state.you+" · Player 2 "+state.cpu+
@@ -944,7 +1165,7 @@ async function runRound(youPick,cpuPick){
       setBanner(champ?"YOU":"COMPUTER",champ?"WIN THE MATCH!":"WINS THE MATCH!","Tap rematch to run it back","cpu");
     }
     matchOverEl.classList.add("on");
-    if(champ||state.mode==="2p"){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
+    if(champ||isPP()){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
     else sfx.lose();
     setTimeout(function(){$("againBtn").focus();},60);
   }else{
@@ -953,20 +1174,111 @@ async function runRound(youPick,cpuPick){
   state.busy=false;
 }
 
+/* ===== 3 and 4 player rounds =====
+   One shape only, or all three shapes: draw, nobody scores.
+   Otherwise every player who threw the winning shape scores 1. */
+async function runMultiRound(picks){
+  if(state.busy||state.matchOver)return;
+  state.busy=true;setChoices(false);
+  setBanner("GET READY!","SHOOT ON THREE!","All picks locked in","cpu");
+  verdictMain.textContent="";verdictMain.className="verdict-main";verdictSub.textContent="";
+  renderMulti("count",picks);
+  if(reduced){await wait(250);}
+  else{
+    var words=["ROCK","PAPER","SCISSORS"];
+    for(var i=0;i<words.length;i++){showWord(words[i]+"…");sfx.tick();buzz(8);await wait(400);}
+    showWord("SHOOT!");sfx.shoot();buzz(30);await wait(230);}
+  hideWord();
+  var shapes=CHOICES.filter(function(c){return picks.indexOf(c)>=0;});
+  var draw=shapes.length!==2;
+  var winShape=null,scorers=[];
+  if(!draw){
+    winShape=BEATS[shapes[0]]===shapes[1]?shapes[0]:shapes[1];
+    scorers=playerList().filter(function(n){return picks[n-1]===winShape;});
+  }
+  var loseShape=draw?null:shapes.filter(function(c){return c!==winShape;})[0];
+  renderMulti("reveal",picks,scorers);
+  buzz(25);
+  await wait(reduced?60:240);
+  state.round++;
+  if(draw){
+    state.draws++;state.streak=0;state.streakSide=0;
+    sfx.tie();
+    setBanner("DRAW","NO POINTS","Throw again","cpu");
+    verdictMain.textContent="Draw!";verdictMain.classList.add("tie");
+    verdictSub.textContent=shapes.length===1
+      ?"Everyone threw "+cap(shapes[0])+". Nobody scores."
+      :"All three shapes came out. Nobody scores.";
+    addHistory(picks[0],"t","Draw");
+  }else{
+    scorers.forEach(function(n){state.scores[n-1]++;});
+    if(scorers.length===1){
+      if(state.streakSide===scorers[0])state.streak++;
+      else{state.streakSide=scorers[0];state.streak=1;}
+      if(state.streak>state.bestStreak){
+        state.bestStreak=state.streak;state.bestSide=scorers[0];}
+    }else{state.streak=0;state.streakSide=0;}
+    sfx.win();buzz([25,40,25]);
+    setBanner(shortList(scorers),scorers.length===1?"SCORES!":"SCORE!",
+      cap(winShape)+" "+VERB[winShape]+" "+cap(loseShape),"p"+scorers[0]);
+    verdictMain.textContent=scorers.length===1
+      ?"Player "+scorers[0]+" scores!"
+      :shortList(scorers)+" score!";
+    verdictMain.classList.add("v-p"+scorers[0]);
+    verdictSub.textContent=cap(winShape)+" "+VERB[winShape]+" "+cap(loseShape)+
+      ". Point to "+nameList(scorers)+".";
+    addHistory(winShape,"w",shortList(scorers));
+  }
+  paintScore();
+  await wait(reduced?250:1300);
+  var best=Math.max.apply(null,state.scores.slice(0,state.playerCount));
+  var leaders=playerList().filter(function(n){return state.scores[n-1]===best;});
+  if(best>=TARGET&&leaders.length===1){
+    state.matchOver=true;
+    var champ=leaders[0];
+    var title=$("matchTitle");
+    title.textContent="PLAYER "+champ+" WINS!";
+    title.className="o-big chrome chrome-p"+champ;
+    $("matchSub").textContent="Final score: "+playerList().map(function(n){
+      return "Player "+n+" "+state.scores[n-1];}).join(" · ")+
+      " · "+state.draws+(state.draws===1?" draw":" draws")+
+      (state.bestStreak>=2?". Best streak: Player "+state.bestSide+", "+
+        state.bestStreak+" in a row.":".");
+    setBanner("PLAYER "+champ,"WINS THE MATCH!","Tap rematch to run it back","p"+champ);
+    matchOverEl.classList.add("on");
+    sfx.fanfare();confetti();buzz([40,50,40,50,90]);
+    setTimeout(function(){$("againBtn").focus();},60);
+  }else{
+    if(best>=TARGET&&leaders.length>1){
+      verdictSub.textContent="Tied at the top on "+best+
+        ". Keep throwing until one player leads.";
+    }
+    state.turn=1;state.picks=[];
+    bannerPickTurn();renderMulti("pick");setChoices(true);
+  }
+  state.busy=false;
+}
+
 /* ===== wiring ===== */
 $("startBtn").addEventListener("click",function(){ac();sfx.coin();buzz(15);showScreen("mode");});
 $("modeBack").addEventListener("click",function(){sfx.select();showScreen("attract");});
 $("modeCpu").addEventListener("click",function(){sfx.select();buzz(15);startGame("cpu");});
-$("mode2p").addEventListener("click",function(){sfx.select();buzz(15);startGame("2p");});
-$("menuBtn").addEventListener("click",function(){if(state.busy)return;sfx.select();showScreen("attract");});
-$("matchMenuBtn").addEventListener("click",function(){sfx.select();matchOverEl.classList.remove("on");showScreen("attract");});
+$("mode2p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",2);});
+$("mode3p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",3);});
+$("mode4p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",4);});
+$("menuBtn").addEventListener("click",function(){if(state.busy)return;sfx.select();showScreen("mode");});
+$("matchMenuBtn").addEventListener("click",function(){sfx.select();matchOverEl.classList.remove("on");showScreen("mode");});
 $("againBtn").addEventListener("click",function(){sfx.select();buzz(15);resetGame();});
 $("handoffBtn").addEventListener("click",function(){
   state.handoffOpen=false;handoff.classList.remove("on");sfx.select();buzz(15);
-  nameYou.textContent="Locked in";nameCpu.textContent="Ready?";
-  verdictMain.textContent="Player 2, your throw";verdictMain.className="verdict-main v-p2";
-  verdictSub.textContent="Player 1's pick stays hidden until the reveal.";
-  setBanner("PLAYER 2","PICK YOUR MOVE!","Player 1 — no peeking!","p2");
+  if(isMulti())renderMulti("pick");
+  else{nameYou.textContent="Locked in";nameCpu.textContent="Ready?";}
+  verdictMain.textContent="Player "+state.turn+", your throw";
+  verdictMain.className="verdict-main v-p"+state.turn;
+  verdictSub.textContent=isMulti()
+    ?"Earlier picks stay hidden until the reveal."
+    :"Player 1's pick stays hidden until the reveal.";
+  bannerPickTurn();
   setChoices(true);});
 choiceBtns.forEach(function(b){b.addEventListener("click",function(){onPick(b.getAttribute("data-choice"));});});
 var soundBtn=$("soundBtn");
@@ -979,7 +1291,11 @@ document.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
   if(state.screen==="attract"&&(k==="enter"||k===" ")){e.preventDefault();$("startBtn").click();return;}
   if(state.screen==="mode"){
-    if(k==="1")startGame("cpu");else if(k==="2")startGame("2p");return;}
+    if(k==="1")startGame("cpu");
+    else if(k==="2")startGame("pp",2);
+    else if(k==="3")startGame("pp",3);
+    else if(k==="4")startGame("pp",4);
+    return;}
   if(state.screen!=="game"||state.matchOver)return;
   var pick=null;
   if(k==="1"||k==="r")pick="rock";

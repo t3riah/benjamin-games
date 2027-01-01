@@ -75,7 +75,6 @@ body{
 .mode-btn:active{transform:skewX(-4deg) translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.55)}
 .mode-btn small{display:block;font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.08em;margin-top:4px;opacity:.75}
 #btn-vs{background:linear-gradient(180deg,var(--goldb),var(--gold) 55%,#e09a00)}
-#btn-pp{background:linear-gradient(90deg,var(--p1),#b44dff 55%,var(--p2));color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .toggle-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .toggle-row .lbl{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--dim)}
 .toggle-row .lbl b{color:var(--ink)}
@@ -245,7 +244,6 @@ body{background:#0d100d}
 .attract-gems .gem:nth-child(3){background:linear-gradient(160deg,#fff 0%,#ffe9b0 28%,#e8a33d 60%,#8a5a10 100%);
   filter:drop-shadow(0 0 14px rgba(232,163,61,.65))}
 #btn-vs{background:linear-gradient(180deg,#ffd98a,#e8a33d 55%,#b97a1e);color:#2a1a02}
-#btn-pp{background:linear-gradient(90deg,#065f3a,#12b76a 45%,#9b5de5 100%);color:#fff}
 .switch[aria-checked="true"]{border-color:var(--gold)}
 .switch[aria-checked="true"]::after{background:var(--goldb);box-shadow:0 0 10px rgba(255,217,138,.8)}
 .side{background:rgba(20,24,19,.9)}
@@ -297,6 +295,37 @@ body{background:#0d100d}
 .big-btn{background:linear-gradient(180deg,#ffd98a,#e8a33d 55%,#b97a1e);color:#2a1a02;
   box-shadow:0 6px 0 #6e4a0c,0 12px 26px rgba(0,0,0,.55)}
 .big-btn:active{box-shadow:0 2px 0 #6e4a0c}
+/* Up to 4 players: P3 ruby pink, P4 lime green, jewel vault palette */
+:root{--p3:#ff4d7e;--p3b:#ff9db8;--p3d:#8f1d3d;--p4:#84cc16;--p4b:#bef264;--p4d:#3f6212}
+.pp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.pp-row .mode-btn{font-size:clamp(16px,4.8vw,22px);padding:16px 6px;color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.pp-row .mode-btn small{font-size:11px}
+#btn-p2{background:linear-gradient(100deg,#065f3a,#12b76a 45%,#9b5de5 100%)}
+#btn-p3{background:linear-gradient(100deg,#8f1d3d,#ff4d7e 48%,#9b5de5 100%)}
+#btn-p4{background:linear-gradient(100deg,#3f6212,#84cc16 48%,#12b76a 100%)}
+.misere-note{text-align:center;color:var(--dim);font-size:12px;line-height:1.45;
+  max-width:420px;margin:-6px auto 0}
+.misere-note b{color:var(--ink)}
+.scorebar.many{gap:6px}
+.scorebar.many .side{padding:5px 6px;border-radius:11px;text-align:left}
+.scorebar.many .side .who{font-size:12px}
+.scorebar.many .side .pips{justify-content:flex-start;gap:3px}
+.scorebar.many .pip{width:11px}
+.side.s3{border-color:var(--p3d)} .side.s3 .who{color:var(--p3b)}
+.side.s3 .pip.lit{background:var(--p3);box-shadow:0 0 8px var(--p3)}
+.side.s4{border-color:var(--p4d)} .side.s4 .who{color:var(--p4b)}
+.side.s4 .pip.lit{background:var(--p4);box-shadow:0 0 8px var(--p4)}
+.side.s3.turn{color:var(--p3)} .side.s4.turn{color:var(--p4)}
+.hchip.w3{background:var(--p3);color:#fff}.hchip.w4{background:var(--p4)}
+#turn-pill.t3{background:linear-gradient(180deg,var(--p3b),var(--p3));color:#2b0412}
+#turn-pill.t4{background:linear-gradient(180deg,var(--p4b),var(--p4));color:#1a2e05}
+.b3{color:var(--p3b)} .b4{color:var(--p4b)}
+@media (max-height:560px){
+  .pp-row .mode-btn{padding:11px 4px}
+  .pp-row .mode-btn small{display:none}
+  .misere-note{font-size:11px;margin-top:-4px}
+}
 </style>
 </head>
 <body>
@@ -310,29 +339,31 @@ body{background:#0d100d}
       <span class="gem"></span><span class="gem"></span><span class="gem"></span>
     </div>
     <div class="insert blink">INSERT COIN</div>
-    <div class="credit">Tap anywhere · 1 or 2 players</div>
+    <div class="credit">Tap anywhere · 1 to 4 players</div>
   </section>
 
   <section class="screen" id="scr-mode" aria-label="Choose mode">
     <h2 class="chrome">NIM</h2>
     <button class="mode-btn" id="btn-vs">VS COMPUTER<small>First to 5 rounds</small></button>
-    <button class="mode-btn" id="btn-pp">PASS &amp; PLAY<small>Two humans, one phone</small></button>
+    <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
+      <button class="mode-btn" id="btn-p2" aria-label="2 players, pass and play">2 PLAYERS<small>Pass &amp; play</small></button>
+      <button class="mode-btn" id="btn-p3" aria-label="3 players, pass and play">3 PLAYERS<small>Pass &amp; play</small></button>
+      <button class="mode-btn" id="btn-p4" aria-label="4 players, pass and play">4 PLAYERS<small>Pass &amp; play</small></button>
+    </div>
     <div class="toggle-row">
       <span class="lbl">Last gem <b id="misere-lbl">WINS</b></span>
       <button class="switch" id="misere-sw" role="switch" aria-checked="false" aria-label="Misère mode: last gem loses"></button>
       <span class="lbl">Misère: last gem <b>loses</b></span>
     </div>
+    <p class="misere-note">Misère applies to <b>VS Computer and 2 players only</b>.
+      With 3 or 4 players the last gem always wins.</p>
     <p class="howto">Take any number of gems from <b>one pile</b> on your turn.
       Tap gems to mark them, then hit <b>TAKE</b>. Whoever takes the last gem wins the round.</p>
   </section>
 
   <section class="screen" id="scr-game" aria-label="Game board">
     <div id="hud">
-      <div class="scorebar">
-        <div class="side s1" id="side1"><div class="who" id="who1">PLAYER 1</div><div class="pips" id="pips1"></div></div>
-        <div class="vs">VS</div>
-        <div class="side s2" id="side2"><div class="who" id="who2">PLAYER 2</div><div class="pips" id="pips2"></div></div>
-      </div>
+      <div class="scorebar" id="scorebar" aria-label="Round wins by player"></div>
       <div class="meta">
         <span id="round-lbl">Round 1</span>
         <span id="streak-lbl" aria-live="polite"></span>
@@ -411,10 +442,15 @@ const sfx={
 };
 function buzz(p){ if(navigator.vibrate) try{navigator.vibrate(p)}catch(e){} }
 
-let mode="cpu", misere=false;
+let mode="cpu", misere=false, playerCount=2;
 let piles=[], sel=-1, takeN=0, turn=1, starter=1, busy=false;
-let score={1:0,2:0}, round=1, streak={who:0,n:0}, history=[];
-const nameOf=p=> mode==="cpu" ? (p===1?"PLAYER 1":"COMPUTER") : "PLAYER "+p;
+const blankScores=()=>({1:0,2:0,3:0,4:0});
+let score=blankScores(), round=1, streak={who:0,n:0}, history=[];
+const players=()=>Array.from({length:playerCount},(_,i)=>i+1);
+const nameOf=p=> mode==="cpu"&&p===2 ? "COMPUTER" : "PLAYER "+p;
+/* Misere needs exactly two sides, so it only applies to VS Computer
+   and 2-player. Three and four players always play normal. */
+const misereOn=()=>misere&&playerCount===2;
 const clsOf =p=> mode==="cpu"&&p===2 ? "cpu" : "t"+p;
 const bClsOf=p=> mode==="cpu"&&p===2 ? "bcpu" : "b"+p;
 
@@ -427,10 +463,28 @@ function newSetup(){
   while((p[0]^p[1]^p[2])===0 || new Set(p).size===1);
   return p;
 }
-function startMatch(m){
-  mode=m; score={1:0,2:0}; round=1; starter=1; streak={who:0,n:0}; history=[];
-  $("who2").textContent=nameOf(2);
-  $("side2").className="side "+(mode==="cpu"?"cpu":"s2");
+function buildHud(){
+  const bar=$("scorebar");
+  bar.className="scorebar"+(playerCount>2?" many":"");
+  bar.style.gridTemplateColumns=playerCount===2?"1fr auto 1fr":"repeat("+playerCount+",1fr)";
+  bar.innerHTML="";
+  players().forEach(p=>{
+    if(p===2&&playerCount===2){
+      const vs=document.createElement("div"); vs.className="vs"; vs.textContent="VS";
+      bar.appendChild(vs);
+    }
+    const side=document.createElement("div");
+    side.className="side "+(mode==="cpu"&&p===2?"cpu":"s"+p);
+    side.id="side"+p;
+    const label=mode==="cpu"&&p===2?"COMPUTER":playerCount>2?"P"+p:"PLAYER "+p;
+    side.innerHTML='<div class="who">'+label+'</div><div class="pips" id="pips'+p+'"></div>';
+    bar.appendChild(side);
+  });
+}
+function startMatch(m,count){
+  mode=m; playerCount=m==="cpu"?2:(count||2);
+  score=blankScores(); round=1; starter=1; streak={who:0,n:0}; history=[];
+  buildHud();
   show("scr-game");
   startRound();
 }
@@ -443,13 +497,15 @@ function startRound(){
 function total(){return piles.reduce((a,b)=>a+b,0)}
 
 function renderPips(){
-  [1,2].forEach(p=>{
-    const el=$("pips"+p); el.innerHTML="";
+  players().forEach(p=>{
+    const el=$("pips"+p); if(!el)return; el.innerHTML="";
     for(let i=0;i<WIN;i++){const d=document.createElement("span");d.className="pip"+(i<score[p]?" lit":"");el.appendChild(d);}
+    $("side"+p).setAttribute("aria-label",
+      nameOf(p)+", "+score[p]+" round win"+(score[p]===1?"":"s"));
   });
 }
 function renderMeta(){
-  $("round-lbl").textContent="Round "+round+(misere?" · Misère":"");
+  $("round-lbl").textContent="Round "+round+(misereOn()?" · Misère":"");
   $("streak-lbl").textContent = streak.n>=2 ? nameOf(streak.who)+" ×"+streak.n+" streak" : "";
   const h=$("history"); h.innerHTML="";
   history.slice(-8).forEach(w=>{
@@ -500,8 +556,10 @@ function renderTurn(){
   const pill=$("turn-pill");
   pill.className=clsOf(turn);
   pill.textContent = (mode==="cpu"&&turn===2) ? "COMPUTER THINKING…" : nameOf(turn)+" — YOUR MOVE";
-  $("side1").classList.toggle("turn",turn===1);
-  $("side2").classList.toggle("turn",turn===2);
+  players().forEach(p=>{
+    const el=$("side"+p);
+    if(el)el.classList.toggle("turn",turn===p);
+  });
 }
 function renderAll(){renderPips();renderMeta();renderPiles();renderControls();renderTurn();}
 
@@ -545,14 +603,14 @@ function doTake(pi,n){
   setTimeout(()=>{
     piles[pi]-=n; sel=-1; takeN=0;
     if(total()===0){endRound(turn);return;}
-    turn=turn===1?2:1; busy=false;
+    turn=turn%playerCount+1; busy=false;
     renderAll(); sfx.turn(); flashTurn(); maybeCpu();
   }, reduced?60:420);
 }
 
 function endRound(lastTaker){
   busy=true;
-  const winner = misere ? (lastTaker===1?2:1) : lastTaker;
+  const winner = misereOn() ? (lastTaker===1?2:1) : lastTaker;
   score[winner]++; history.push(winner);
   if(streak.who===winner)streak.n++; else streak={who:winner,n:1};
   renderAll();
@@ -560,13 +618,13 @@ function endRound(lastTaker){
   if(score[winner]>=WIN){
     $("match-banner").className="banner "+bClsOf(winner);
     $("match-banner").innerHTML=nameOf(winner)+"<small>TAKES THE MATCH</small>";
-    $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+score[1]+" — "+score[2]+"</span>";
+    $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" — ")+"</span>";
     $("matchover").classList.add("on");
     spawnConfetti(); humanWon?sfx.champ():sfx.lose(); buzz([60,50,60,50,120]);
   }else{
     $("verdict-banner").className="banner "+bClsOf(winner);
-    $("verdict-banner").innerHTML=nameOf(winner)+"<small>"+(misere?"DODGES THE LAST GEM":"TAKES THE LAST GEM")+" · WINS ROUND "+round+"</small>";
-    $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+score[1]+" — "+score[2]+"</span>"+
+    $("verdict-banner").innerHTML=nameOf(winner)+"<small>"+(misereOn()?"DODGES THE LAST GEM":"TAKES THE LAST GEM")+" · WINS ROUND "+round+"</small>";
+    $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" — ")+"</span>"+
       '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">First to '+WIN+'</div>';
     $("verdict").classList.add("on");
     humanWon?sfx.win():sfx.lose(); buzz([40,40,80]);
@@ -575,7 +633,7 @@ function endRound(lastTaker){
 function spawnConfetti(){
   if(reduced)return;
   const c=$("confetti");c.innerHTML="";
-  const cols=["#ff2d92","#00d9ff","#ffc81f","#37e05a","#b44dff"];
+  const cols=["#12b76a","#9b5de5","#ff4d7e","#84cc16","#e8a33d"];
   for(let i=0;i<60;i++){
     const s=document.createElement("i");
     s.style.left=Math.random()*100+"%";
@@ -596,7 +654,7 @@ function cpuMove(){
         const target=c^x;
         if(target<c){
           let take=c-target;
-          if(misere){
+          if(misereOn()){
             const after=piles.slice(); after[i]-=take;
             if(after.every(v=>v<=1)){
               const ones=after.filter(v=>v===1).length;
@@ -608,7 +666,7 @@ function cpuMove(){
         }
       }
     }
-    if(misere && nz.every(([c])=>c===1)) return [nz[0][1],1];
+    if(misereOn() && nz.every(([c])=>c===1)) return [nz[0][1],1];
     const [c,i]=nz[Math.floor(Math.random()*nz.length)];
     return [i,1+Math.floor(Math.random()*c)];
   };
@@ -650,14 +708,14 @@ function disarm(g){
   g.btn.classList.remove("armed"); g.btn.textContent=g.label;
 }
 function cancelArms(){guards.forEach(disarm);}
-guard($("btn-restart"),"Restart",()=>{score={1:0,2:0};round=1;starter=1;streak={who:0,n:0};history=[];startRound();});
+guard($("btn-restart"),"Restart",()=>{score=blankScores();round=1;starter=1;streak={who:0,n:0};history=[];startRound();});
 guard($("btn-mode"),"Change Mode",()=>{cancelArms();show("scr-mode");});
 
 function toMode(){sfx.coin();buzz(20);show("scr-mode");}
 $("scr-attract").addEventListener("click",toMode);
 $("scr-attract").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toMode();}});
 $("btn-vs").addEventListener("click",()=>{sfx.coin();startMatch("cpu");});
-$("btn-pp").addEventListener("click",()=>{sfx.coin();startMatch("pp");});
+[2,3,4].forEach(n=>$("btn-p"+n).addEventListener("click",()=>{sfx.coin();startMatch("pp",n);}));
 $("misere-sw").addEventListener("click",()=>{
   misere=!misere;
   $("misere-sw").setAttribute("aria-checked",String(misere));
@@ -665,9 +723,9 @@ $("misere-sw").addEventListener("click",()=>{
   sfx.select();
 });
 $("btn-next").addEventListener("click",()=>{
-  round++; starter=starter===1?2:1; sfx.coin(); startRound();
+  round++; starter=starter%playerCount+1; sfx.coin(); startRound();
 });
-$("btn-rematch").addEventListener("click",()=>{sfx.coin();startMatch(mode);});
+$("btn-rematch").addEventListener("click",()=>{sfx.coin();startMatch(mode,playerCount);});
 $("btn-verdict-menu").addEventListener("click",()=>{$("verdict").classList.remove("on");show("scr-mode");});
 $("btn-match-menu").addEventListener("click",()=>{$("matchover").classList.remove("on");show("scr-mode");});
 $("btn-sound").addEventListener("click",()=>{

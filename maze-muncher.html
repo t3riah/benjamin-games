@@ -72,6 +72,9 @@
   .legend canvas{width:29px;height:29px;flex:none}
   .legend small{display:block;font-size:14px;color:var(--dim);letter-spacing:.14em;font-weight:600}
   .modes{display:flex;flex-direction:column;gap:10px;width:min(88vw,360px);margin-top:4px}
+  .modes.players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .modes.players .bigbtn{font-size:clamp(15px,4.6vw,19px);padding:11px 4px;min-height:52px}
+  .modes.players #btn1p{grid-column:1/-1;font-size:clamp(20px,6vw,27px)}
   .bigbtn{font-family:Bungee,system-ui,sans-serif;font-size:clamp(20px,6vw,27px);
     padding:13px 12px;border:3px solid #fff;border-radius:16px;cursor:pointer;color:#1a0533;
     background:linear-gradient(180deg,#ffe873,var(--gold) 55%,#e08a00);
@@ -97,6 +100,9 @@
   #hudPlayer{font-family:Bungee,system-ui,sans-serif;font-size:14px;padding:5px 12px;border-radius:999px;
     border:2px solid var(--magenta);color:#ffd7ec;background:rgba(255,46,154,.16);white-space:nowrap}
   #hudPlayer.p2{border-color:var(--cyan);color:#d6f7ff;background:rgba(25,227,255,.14)}
+  #hudPlayer.p3{border-color:#ff8fab;color:#ffe3ee;background:rgba(255,143,171,.16)}
+  #hudPlayer.p4{border-color:#37e05a;color:#dcffe4;background:rgba(55,224,90,.14)}
+  #scoreLabel.multi{white-space:nowrap;font-size:10px;letter-spacing:0;line-height:1.35}
   #lives{display:flex;gap:3px;justify-content:flex-end;min-height:22px}
   #lives canvas{width:22px;height:22px}
   #mazeWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
@@ -111,6 +117,8 @@
     text-shadow:3px 4px 0 #160a4d,0 0 26px rgba(255,198,26,.65)}
   #bannerText.magenta{color:var(--magenta);text-shadow:3px 4px 0 #160a4d,0 0 26px rgba(255,46,154,.7)}
   #bannerText.cyan{color:var(--cyan);text-shadow:3px 4px 0 #160a4d,0 0 26px rgba(25,227,255,.7)}
+  #bannerText.pink{color:#ff8fab;text-shadow:3px 4px 0 #160a4d,0 0 26px rgba(255,143,171,.7)}
+  #bannerText.green{color:#37e05a;text-shadow:3px 4px 0 #160a4d,0 0 26px rgba(55,224,90,.7)}
   #bannerSub{font-size:clamp(18px,5.4vw,24px);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
   #bannerBtn{display:none}
   #bannerBtn.on{display:block}
@@ -137,7 +145,9 @@
   .over-title{font-family:Bungee,system-ui,sans-serif;font-size:clamp(44px,14vw,80px);line-height:.98;
     transform:skewX(-6deg);color:var(--red);
     text-shadow:3px 4px 0 #160a4d,0 0 30px rgba(255,51,85,.7)}
-  .finalscores{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+  .finalscores{display:flex;gap:18px 26px;justify-content:center;flex-wrap:wrap;max-width:92vw}
+  .winnerline{font-family:Bungee,system-ui,sans-serif;font-size:clamp(22px,6.5vw,34px);
+    color:#fff;text-shadow:2px 3px 0 #160a4d,0 0 22px rgba(255,198,26,.55);text-align:center}
   .finalscores .hudval{font-size:32px}
   .newhi{font-family:Bungee,system-ui,sans-serif;color:var(--gold);font-size:20px;
     animation:blink .8s steps(2) infinite;text-shadow:0 0 16px rgba(255,198,26,.8)}
@@ -147,6 +157,15 @@
     .legend div{font-size:17px}.legend canvas{width:27px;height:27px}
     .bigbtn{min-height:54px;padding:12px}
     #attract{gap:7px}
+  }
+  @media (max-height:640px){
+    #attract{gap:5px}
+    h1 .l1{font-size:40px}h1 .l2{font-size:32px}
+    .tag{font-size:15px}
+    .legend div{font-size:15px}.legend canvas{width:24px;height:24px}
+    .legend small{font-size:12px}
+    .modes.players .bigbtn{min-height:48px}
+    .hint{font-size:14px}
   }
   @media (max-width:370px){
     .sidebtns{width:62px}
@@ -191,11 +210,13 @@
     </div>
     <div>
       <div class="legend" id="legend"></div>
-      <div class="modes">
+      <div class="modes players">
         <button class="bigbtn" id="btn1p">1 Player</button>
-        <button class="bigbtn alt" id="btn2p">2 Players &middot; Pass &amp; Play</button>
+        <button class="bigbtn alt" id="btn2p">2 Players</button>
+        <button class="bigbtn alt" id="btn3p">3 Players</button>
+        <button class="bigbtn alt" id="btn4p">4 Players</button>
       </div>
-      <p class="hint" style="margin:9px 0 6px">Swipe, D-pad, or arrow keys to steer</p>
+      <p class="hint" style="margin:9px 0 6px">Pass &amp; play, alternating lives.<br>Swipe, D-pad, or arrow keys to steer</p>
       <div class="soundrow" style="justify-content:center">
         <button class="chip" id="soundBtn" aria-label="Toggle sound">Sound: On</button>
       </div>
@@ -249,6 +270,7 @@
   <section class="screen" id="over" aria-label="Game over">
     <div class="over-title">Game<br>Over</div>
     <div class="newhi" id="newHi" style="display:none">New High Score!</div>
+    <div class="winnerline" id="winnerLine"></div>
     <div class="finalscores" id="finalScores"></div>
     <div class="modes">
       <button class="bigbtn" id="againBtn">Play Again</button>
@@ -340,6 +362,8 @@ var canvas=document.getElementById("maze"),ctx=canvas.getContext("2d");
 var tile=18,wallCanvas=null,wallFlashCanvas=null;
 var state="attract"; /* attract ready playing paused dying levelclear switch over */
 var mode=1,players=[],current=0,hiScore=0,newHiFlag=false;
+var PLAYER_COLORS=["#ff2e9a","#19e3ff","#ff8fab","#37e05a"];
+var PLAYER_BANNERS=["magenta","cyan","pink","green"];
 var hero=null,ghosts=[],popups=[];
 var frightTimer=0,frightTotal=0,ghostChain=0;
 var modeIndex=0,modeTimer=0;
@@ -584,13 +608,21 @@ function startDeath(){
  state="dying";deathT=0;AudioSys.death();buzz([80,60,120]);
 }
 function afterDeath(){
- var p=P();p.lives--;updateHUD();
- var other=mode===2?players[1-current]:null;
- if(other&&other.lives>0){
-   current=1-current;resetPositions();updateHUD();
-   state="switch";
-   showBanner("Player "+(current+1),p.lives>0?"Pass the phone":"Pass the phone. Player "+(2-current)+" is out",true,current===0?"magenta":"cyan");
-   return;
+ var p=P(),dead=current;p.lives--;updateHUD();
+ if(mode>1){
+   var next=-1;
+   for(var i=1;i<mode;i++){
+     var cand=(dead+i)%mode;
+     if(players[cand].lives>0){next=cand;break;}
+   }
+   if(next>=0){
+     current=next;resetPositions();updateHUD();
+     state="switch";
+     showBanner("Player "+(current+1),
+       p.lives>0?"Pass the phone":"Pass the phone. Player "+(dead+1)+" is out",
+       true,PLAYER_BANNERS[current]);
+     return;
+   }
  }
  if(p.lives>0){resetPositions();beginReady();}
  else gameOver();
@@ -602,9 +634,16 @@ function nextLevel(){
 function gameOver(){
  state="over";hideBanner();
  document.getElementById("newHi").style.display=newHiFlag?"block":"none";
+ var best=Math.max.apply(null,players.map(function(pl){return pl.score;}));
+ var leaders=players.map(function(pl,i){return pl.score===best?i:-1;})
+   .filter(function(i){return i>=0;});
+ var wl=document.getElementById("winnerLine");
+ if(mode===1)wl.textContent="";
+ else if(leaders.length===1)wl.textContent="Player "+(leaders[0]+1)+" wins";
+ else wl.textContent="Tie: "+leaders.map(function(i){return "Player "+(i+1);}).join(" and ");
  var html="";
  players.forEach(function(pl,i){
-   html+='<div><div class="hudlabel">Player '+(i+1)+'</div><div class="hudval" style="color:'+(i===0?"#ff2e9a":"#19e3ff")+'">'+pl.score+'</div>'+
+   html+='<div><div class="hudlabel">Player '+(i+1)+'</div><div class="hudval" style="color:'+PLAYER_COLORS[i]+'">'+pl.score+'</div>'+
      '<div class="hudlabel">Level '+pl.level+'</div></div>';
  });
  html+='<div><div class="hudlabel">High Score</div><div class="hudval" style="color:#ffc61a">'+hiScore+'</div></div>';
@@ -613,12 +652,14 @@ function gameOver(){
 }
 function beginReady(){
  state="ready";stateTimer=1.35;
- showBanner("Ready!","Level "+P().level,false,current===0?"magenta":"cyan");
+ showBanner("Ready!","Level "+P().level,false,PLAYER_BANNERS[current]);
 }
 function startGame(m){
  AudioSys.ensure();AudioSys.start();
- mode=m;players=[newPlayer()];if(m===2)players.push(newPlayer());
+ mode=m;players=[];
+ for(var i=0;i<m;i++)players.push(newPlayer());
  current=0;newHiFlag=false;
+ document.getElementById("winnerLine").textContent="";
  resetPositions();updateHUD();showScreen("game");resize();
  beginReady();
 }
@@ -803,7 +844,7 @@ function draw(){
    drawGhost(ctx,(g.x+0.5)*tile,(g.y+0.5)*tile,tile*0.52,g.def,g.dir,
      frightened&&g.state==="active",flashWhite,g.state==="eyes"||g.state==="entering",animTime+g.phase);
  });
- var bow=current===0?"#ff2e9a":"#19e3ff";
+ var bow=PLAYER_COLORS[current];
  if(state==="dying"){
    var dp=Math.min(deathT/1.35,1);
    if(dp<1)drawHero(ctx,(hero.x+0.5)*tile,(hero.y+0.5)*tile,tile*0.52,hero.dir,0,bow,dp);
@@ -827,16 +868,22 @@ function updateHUD(){
  if(!players.length)return;
  var p=P();
  $("hudScore").textContent=p.score;
- $("scoreLabel").textContent=mode===2?("P1 "+players[0].score+"  ·  P2 "+players[1].score):"Score";
+ var sl=$("scoreLabel");
+ if(mode>1){
+   sl.className="hudlabel multi";
+   sl.innerHTML=players.map(function(pl,i){
+     return '<span style="color:'+PLAYER_COLORS[i]+'">P'+(i+1)+' '+pl.score+'</span>';
+   }).join(" · ");
+ }else{sl.className="hudlabel";sl.textContent="Score";}
  $("hudLevel").textContent=p.level;
  $("hudHi").textContent=hiScore;
  var hp=$("hudPlayer");
  hp.textContent="Player "+(current+1);
- hp.className=current===1?"p2":"";hp.id="hudPlayer";
+ hp.className=current>0?"p"+(current+1):"";hp.id="hudPlayer";
  var livesEl=$("lives");livesEl.innerHTML="";
  for(var i=0;i<Math.min(p.lives,6);i++){
    var c=document.createElement("canvas");c.width=c.height=44;
-   drawHero(c.getContext("2d"),22,22,17,DIRS.right,2.2,current===0?"#ff2e9a":"#19e3ff");
+   drawHero(c.getContext("2d"),22,22,17,DIRS.right,2.2,PLAYER_COLORS[current]);
    livesEl.appendChild(c);
  }
 }
@@ -967,8 +1014,9 @@ armable("menuBtn","Quit? Tap again",function(){
 $("pauseBtn").addEventListener("click",function(){AudioSys.ensure();togglePause();});
 $("soundBtn").addEventListener("click",toggleSound);
 $("soundBtn2").addEventListener("click",toggleSound);
-$("btn1p").addEventListener("click",function(){startGame(1);});
-$("btn2p").addEventListener("click",function(){startGame(2);});
+[1,2,3,4].forEach(function(n){
+ $("btn"+n+"p").addEventListener("click",function(){startGame(n);});
+});
 $("againBtn").addEventListener("click",function(){startGame(mode);});
 $("overMenuBtn").addEventListener("click",function(){state="attract";showScreen("attract");});
 function confirmSwitch(){
@@ -1028,7 +1076,10 @@ window.__mm={
  get lives(){return P().lives;},
  get pellets(){return P().pellets.size;},
  get fright(){return frightTimer;},
- start:startGame,steer:steer,
+ start:startGame,steer:steer,afterDeath:afterDeath,
+ get players(){return players;},
+ get current(){return current;},
+ get mode(){return mode;},
  teleport:function(x,y){hero.x=x;hero.y=y;},
  setPellets:function(n){var p=P();var keys=Array.from(p.pellets);p.pellets=new Set(keys.slice(0,n));},
  kill:function(){if(state==="playing")startDeath();}
