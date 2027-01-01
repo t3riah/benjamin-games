@@ -79,6 +79,17 @@ button{font-family:inherit;min-height:36px}
 #btn-vs{background:linear-gradient(180deg,var(--goldb),var(--gold) 55%,#e09a00)}
 #btn-pp{background:linear-gradient(90deg,var(--p1),#b44dff 55%,var(--p2));color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff-wrap{display:flex;flex-direction:column;gap:6px}
+.diff-lbl{text-align:center;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--dim)}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.diff-btn{font-family:var(--disp);cursor:pointer;border-radius:14px;padding:11px 6px;transform:skewX(-4deg);
+  background:rgba(18,18,43,.92);border:3px solid var(--line);color:var(--dim);
+  font-size:clamp(15px,4.6vw,20px);line-height:1.1;box-shadow:0 5px 0 rgba(0,0,0,.55);
+  transition:background .12s,color .12s,border-color .12s}
+.diff-btn small{display:block;font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.02em;margin-top:3px;opacity:.85}
+.diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,var(--goldb),var(--gold) 55%,#e09a00);
+  border-color:var(--goldb);color:#14082e;box-shadow:0 5px 0 rgba(0,0,0,.55),0 0 22px rgba(255,200,31,.55)}
+.diff-btn:active{transform:skewX(-4deg) translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.55)}
 .rule-btn{font-family:var(--disp);cursor:pointer;border-radius:16px;padding:14px 10px;transform:skewX(-4deg);
   background:rgba(18,18,43,.92);border:3px solid var(--line);color:var(--dim);
   font-size:clamp(15px,4.8vw,21px);line-height:1.12;box-shadow:0 5px 0 rgba(0,0,0,.55);
@@ -93,6 +104,9 @@ button{font-family:inherit;min-height:36px}
 .toggle-row .lbl{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--dim)}
 .switch{width:64px;height:36px;border-radius:20px;border:2px solid var(--line);background:var(--panel);position:relative;cursor:pointer;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--dim);transition:left .15s,background .15s}
+.diff-btn{background:rgba(28,42,32,.94)}
+.diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f0d48a,#c9973f 55%,#96691f);
+  border-color:#f0d48a;color:#2a1a02;box-shadow:0 5px 0 rgba(0,0,0,.55),0 0 20px rgba(201,151,63,.5)}
 .switch[aria-checked="true"]{border-color:var(--gold)}
 .switch[aria-checked="true"]::after{left:31px;background:var(--gold);box-shadow:0 0 10px rgba(255,200,31,.8)}
 .howto{text-align:center;color:var(--dim);font-size:14px;line-height:1.55;max-width:440px;margin:0 auto}
@@ -215,6 +229,18 @@ button{font-family:inherit;min-height:36px}
 .vbtn.alt{background:none;border:2px solid var(--line);color:var(--dim);font-family:var(--body);font-weight:700;
   font-size:14px;letter-spacing:.12em;text-transform:uppercase;box-shadow:none}
 
+@media (max-height:700px){
+  #scr-mode{gap:6px}
+  #scr-mode>*{flex:none}
+  #scr-mode .chrome{font-size:clamp(28px,8vh,44px)}
+  #scr-mode .mode-btn{padding:8px 16px;font-size:clamp(18px,5vh,25px)}
+  #scr-mode .mode-btn small{font-size:11.5px;margin-top:2px}
+  #scr-mode .rule-btn{padding:8px}
+  #scr-mode .rule-btn small{font-size:11px;margin-top:2px}
+  #scr-mode .diff-btn{padding:7px 4px}
+  #scr-mode .diff-btn small{font-size:10.5px;margin-top:2px}
+  #scr-mode .howto{font-size:12px;line-height:1.35}
+}
 @media (max-height:560px){
   :root{--board:min(94vw,540px,calc(100dvh - 156px))}
   .bulbs{display:none}
@@ -229,6 +255,9 @@ button{font-family:inherit;min-height:36px}
   #scr-mode .chrome{font-size:clamp(30px,10vh,52px)}
   .mode-btn{padding:10px 16px;font-size:clamp(18px,5.5vh,26px)}
   .rule-btn{padding:8px;font-size:15px}
+  .diff-btn{padding:7px 4px;font-size:15px}
+  .diff-btn small{display:none}
+  .diff-lbl{font-size:11px}
   .rule-btn small{font-size:11px;margin-top:2px}
   .howto{font-size:12.5px;max-width:560px}
 }
@@ -238,6 +267,8 @@ button{font-family:inherit;min-height:36px}
   .side{padding:5px 6px}
   .ctl{font-size:11.5px}
   .rule-btn{font-size:14px;padding:10px 6px}
+  .diff-btn{font-size:14px;padding:9px 4px}
+  .diff-grid{gap:7px}
   .rule-btn small{font-size:11px}
   #streak{font-size:9px;letter-spacing:.05em}
   .tray .none{font-size:8.5px;letter-spacing:.02em}
@@ -366,7 +397,15 @@ body{background:#101a13}
       <button class="rule-btn" id="rule-standard" aria-pressed="true">STANDARD KINGS<small>One square, any diagonal &middot; classic rules</small></button>
       <button class="rule-btn" id="rule-flying" aria-pressed="false">FLYING KINGS<small>Flies any distance &middot; lands past the jump</small></button>
     </div>
-    <button class="mode-btn" id="btn-vs">VS COMPUTER<small>Gold pieces &middot; sharp, but beatable</small></button>
+    <div class="diff-wrap">
+      <div class="diff-lbl" id="diff-lbl">Computer strength</div>
+      <div class="diff-grid" role="group" aria-labelledby="diff-lbl">
+        <button class="diff-btn" id="diff-easy" data-diff="easy" aria-pressed="false">EASY<small>Gentle, for learning</small></button>
+        <button class="diff-btn" id="diff-normal" data-diff="normal" aria-pressed="true">NORMAL<small>Sharp, but beatable</small></button>
+        <button class="diff-btn" id="diff-hard" data-diff="hard" aria-pressed="false">HARD<small>No free moves</small></button>
+      </div>
+    </div>
+    <button class="mode-btn" id="btn-vs">VS COMPUTER<small id="vs-sub">Gold pieces &middot; Normal computer</small></button>
     <button class="mode-btn" id="btn-pp">PASS &amp; PLAY<small>Two humans &middot; hand the phone over</small></button>
     <p class="howto" id="howto">Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>.
       Reach the far row to get <b>kinged</b>: kings move <b>one square</b> any diagonal. <b>First to 3 games</b> takes the match.</p>
@@ -600,6 +639,22 @@ var S={
   lastFrom:null, lastTo:null, quietPlies:0, movesMade:0,
   sound:true, capturedBy:[0,0,0]
 };
+/* Computer strength. Normal is the original tuning: depth 5 standard,
+   4 flying, 14% blunder. Easy is kid-friendly, Hard never blunders. */
+var DIFFS={
+  easy:{label:"Easy",depth:{standard:2,flying:2},blunder:0.35},
+  normal:{label:"Normal",depth:{standard:5,flying:4},blunder:0.14},
+  hard:{label:"Hard",depth:{standard:6,flying:6},blunder:0}
+};
+var difficulty="normal";
+try{
+  var savedDiff=localStorage.getItem("checkers-difficulty");
+  if(savedDiff&&DIFFS[savedDiff]) difficulty=savedDiff;
+}catch(e){}
+function cpuParams(){
+  var d=DIFFS[difficulty];
+  return {level:difficulty,label:d.label,depth:d.depth[S.rules],blunder:d.blunder};
+}
 var pieceEls={}; /* "r,c" -> element, rebuilt each render with identity tracking */
 var pieceIds={}; /* "r,c" -> stable id */
 var nextId=1;
@@ -737,7 +792,9 @@ function render(){
     tray.innerHTML=html;
   });
   var rtag=$("rules-tag");
-  rtag.textContent=S.rules==="flying"?"FLYING KINGS":"STANDARD KINGS";
+  rtag.textContent=(S.rules==="flying"?"FLYING KINGS":"STANDARD KINGS")+
+    (S.mode==="cpu"?" \u00b7 "+DIFFS[difficulty].label.toUpperCase():"");
+  rtag.style.letterSpacing=S.mode==="cpu"?".07em":"";
   rtag.classList.toggle("flying",S.rules==="flying");
   var pill=$("pill");
   if(S.over){pill.textContent="GAME OVER";pill.className=S.turn===1?"t1":(S.mode==="cpu"?"tcpu":"t2");}
@@ -919,7 +976,8 @@ function maybeCpu(){
 }
 function cpuTurn(){
   if(S.over||S.turn!==2) return;
-  var turn=aiChooseTurn(S.board,2,S.rules==="flying"?4:5,0.14,Math.random,S.rules);
+  var cp=cpuParams();
+  var turn=aiChooseTurn(S.board,2,cp.depth,cp.blunder,Math.random,S.rules);
   if(!turn){gameOver(1,"no moves left");return;}
   var i=0;
   (function step(){
@@ -982,6 +1040,22 @@ function setSound(on){
   $("btn-sound").textContent=on?"Sound On":"Sound Off";
   if(on) sfx("coin");
 }
+function setDifficulty(level){
+  if(!DIFFS[level]) return;
+  difficulty=level;
+  try{localStorage.setItem("checkers-difficulty",level);}catch(e){}
+  ["easy","normal","hard"].forEach(function(k){
+    $("diff-"+k).setAttribute("aria-pressed",String(k===level));
+  });
+  $("vs-sub").textContent="Gold pieces \u00b7 "+DIFFS[level].label+" computer";
+  render();
+}
+["easy","normal","hard"].forEach(function(k){
+  $("diff-"+k).addEventListener("click",function(){
+    setDifficulty(k);sfx("select");buzz(15);
+  });
+});
+setDifficulty(difficulty);
 $("rule-standard").addEventListener("click",function(){setRules("standard");sfx("select");buzz(15);});
 $("rule-flying").addEventListener("click",function(){setRules("flying");sfx("king");buzz(25);});
 $("sw-sound").addEventListener("click",function(){setSound(!S.sound);});
@@ -1008,7 +1082,9 @@ render();
 /* Small handle for automated verification of rules and states. */
 window.__ck={S:S,legalMoves:legalMoves,capturesFrom:capturesFrom,fullTurns:fullTurns,
   aiChooseTurn:aiChooseTurn,startBoard:startBoard,newMatch:newMatch,newGame:newGame,
-  render:render,clearPieces:clearPieces,setRules:setRules};
+  render:render,clearPieces:clearPieces,setRules:setRules,
+  setDifficulty:setDifficulty,cpuParams:cpuParams,
+  getDifficulty:function(){return difficulty;}};
 </script>
 </body>
 </html>

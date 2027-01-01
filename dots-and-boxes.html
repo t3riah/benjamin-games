@@ -420,6 +420,31 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
   .hud.count3,.hud.count4{grid-template-columns:1fr 1fr}
   .pp-btn{min-height:52px}
 }
+/* Computer strength picker */
+.diff-row{flex:none;display:flex;align-items:center;gap:8px;border:3px solid #000;border-radius:16px;
+  padding:8px 10px;background:rgba(4,24,46,.72);box-shadow:0 5px 0 rgba(0,0,0,.55)}
+.diff-label{font-family:"Bungee",sans-serif;font-size:clamp(11px,3.4vw,14px);line-height:1.15;
+  color:var(--goldb);text-transform:uppercase;flex:0 1 92px}
+.diff-btns{display:flex;gap:6px;flex:1;min-width:0}
+.diff-btn{flex:1;min-width:0;min-height:44px;border:3px solid rgba(255,201,77,.55);border-radius:12px;
+  background:rgba(255,255,255,.08);color:#fff;font-family:"Bungee",sans-serif;
+  font-size:clamp(12px,3.8vw,16px);padding:8px 2px;cursor:pointer}
+.diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffe08a,#ffc94d);color:#3a2400;
+  border-color:#000;box-shadow:0 4px 0 #5e3f00}
+.diff-btn:active{transform:translateY(2px)}
+@media(max-height:640px){
+  #screen-mode{gap:8px}
+  .mode-head .chrome{font-size:30px}
+  .mode-card,.pp-card{padding:10px 14px;gap:2px}
+  .mode-card .m-name,.pp-card .m-name{font-size:26px}
+  .mode-card .m-sub,.pp-card .m-sub{font-size:13px}
+  .m-versus{font-size:20px;margin-top:2px}
+  .pp-card{gap:6px}
+  .pp-btn{min-height:50px;padding:6px 4px}
+  .pp-btn .pp-num{font-size:24px}
+  .diff-row{padding:6px 8px}
+  .diff-btn{min-height:38px}
+}
 </style>
 </head>
 <body>
@@ -478,9 +503,17 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
     <button class="mode-card" id="modeCpu" type="button">
       <span class="m-kicker">1 Player</span>
       <span class="m-name">Vs Computer</span>
-      <span class="m-sub">It claims boxes and guards its lines. Beat it anyway.</span>
+      <span class="m-sub" id="cpuSub">It claims boxes and guards its lines. Beat it anyway.</span>
       <span class="m-versus"><span class="v1">P1</span> <span class="vv">VS</span> <span class="vg">CPU</span></span>
     </button>
+    <div class="diff-row">
+      <span class="diff-label" id="diffLabel">Computer strength</span>
+      <div class="diff-btns" role="group" aria-labelledby="diffLabel">
+        <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">Easy</button>
+        <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">Normal</button>
+        <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">Hard</button>
+      </div>
+    </div>
     <div class="pp-card">
       <span class="m-kicker">Same Phone</span>
       <span class="m-name">Pass &amp; Play</span>
@@ -567,6 +600,28 @@ var claimStreak=0, streakOwner=0;
 var matchWins={1:0,2:0,3:0,4:0}, matchDraws=0;
 var H,V,boxes;           /* edge owners and box owners, 0 = open */
 var cpuTimer=null;
+var difficulty="normal";
+try{
+  var savedDiff=localStorage.getItem("dots-difficulty");
+  if(savedDiff==="easy"||savedDiff==="normal"||savedDiff==="hard")difficulty=savedDiff;
+}catch(e){}
+function diffName(){return difficulty.charAt(0).toUpperCase()+difficulty.slice(1);}
+function renderDifficulty(){
+  var btns=document.querySelectorAll(".diff-btn");
+  for(var i=0;i<btns.length;i++)
+    btns[i].setAttribute("aria-pressed",btns[i].dataset.diff===difficulty?"true":"false");
+  $("cpuSub").textContent=
+    difficulty==="easy"?"A gentle computer. It misses boxes sometimes.":
+    difficulty==="hard"?"No loose lines. It guards every chain.":
+    "It claims boxes and guards its lines. Beat it anyway.";
+}
+function setDifficulty(d){
+  if(d!=="easy"&&d!=="normal"&&d!=="hard")return;
+  difficulty=d;
+  try{localStorage.setItem("dots-difficulty",d);}catch(e){}
+  renderDifficulty();
+  paintHud();
+}
 
 function freshBoard(){
   H=[];V=[];boxes=[];
@@ -840,7 +895,7 @@ function paintHud(){
   [1,2,3,4].forEach(function(p){
     document.body.classList.toggle("active-p"+p,!over&&current===p);
   });
-  $("modeLabel").textContent=mode==="cpu"?"Vs Computer":playerCount+" Players";
+  $("modeLabel").textContent=mode==="cpu"?"Vs Computer \u00b7 "+diffName():playerCount+" Players";
 }
 function setBanner(who,what,hint,side,pop){
   var whoEl=$("bannerWho");
@@ -1045,7 +1100,7 @@ function chainCost(e){
   restoreState(saved);
   return taken;
 }
-function cpuChoose(){
+function cpuChooseNormal(){
   var open=allEdges().filter(function(e){return !edgeOwner(e);});
   if(!open.length)return null;
   /* 1. Claim any box on the table. */
@@ -1082,6 +1137,89 @@ function cpuChoose(){
     if(cost<bestCost){bestCost=cost;best=e;}
   });
   return best;
+}
+function claimEdges(open){
+  return open.filter(function(e){
+    return adjacentBoxes(e).some(function(b){return boxSides(b[0],b[1])===3;});
+  });
+}
+function safeEdges(open){
+  return open.filter(function(e){
+    return adjacentBoxes(e).every(function(b){return boxSides(b[0],b[1])<2;});
+  });
+}
+function randomPick(list){return list[Math.floor(Math.random()*list.length)];}
+/* Boxes a greedy claim run would take from here, without changing state. */
+function greedyClaimCount(){
+  var saved=cloneState(),taken=0,progress=true,guard=0;
+  while(progress&&guard++<60){
+    progress=false;
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      if(!boxes[r][c]&&boxSides(r,c)===3){
+        if(!H[r][c])applyMove({t:"h",r:r,c:c},2);
+        else if(!H[r+1][c])applyMove({t:"h",r:r+1,c:c},2);
+        else if(!V[r][c])applyMove({t:"v",r:r,c:c},2);
+        else applyMove({t:"v",r:r,c:c+1},2);
+        taken++;progress=true;
+      }
+    }
+  }
+  restoreState(saved);
+  return taken;
+}
+function cpuChooseEasy(){
+  var open=allEdges().filter(function(e){return !edgeOwner(e);});
+  if(!open.length)return null;
+  var claims=claimEdges(open);
+  if(claims.length){
+    /* Kid friendly: spots the box only about 40 percent of the time. */
+    if(Math.random()<0.4)return randomPick(claims);
+    var rest=open.filter(function(e){return claims.indexOf(e)<0;});
+    return rest.length?randomPick(rest):randomPick(claims);
+  }
+  /* Mostly loose random lines, now and then a safe one. */
+  if(Math.random()<0.75)return randomPick(open);
+  var safe=safeEdges(open);
+  return safe.length?randomPick(safe):randomPick(open);
+}
+function cpuChooseHard(){
+  var open=allEdges().filter(function(e){return !edgeOwner(e);});
+  if(!open.length)return null;
+  var claims=claimEdges(open);
+  var safe=safeEdges(open);
+  if(claims.length){
+    /* Chain control: with two boxes left in the chain, more boxes
+       beyond it, and no safe line anywhere, sacrifice the two.
+       The opponent takes both, then must open the next chain. */
+    if(greedyClaimCount()===2&&scores().left>2&&!safe.length){
+      for(var i=0;i<open.length;i++){
+        if(claims.indexOf(open[i])<0&&chainCost(open[i])===2)return open[i];
+      }
+    }
+    var doubles=claims.filter(function(e){
+      return adjacentBoxes(e).filter(function(b){return boxSides(b[0],b[1])===3;}).length>1;
+    });
+    return (doubles.length?doubles:claims)[0];
+  }
+  if(safe.length){
+    /* No random loose lines. Build toward a claim when possible. */
+    var building=safe.filter(function(e){
+      return adjacentBoxes(e).some(function(b){return boxSides(b[0],b[1])===1;});
+    });
+    return (building.length?building:safe)[0];
+  }
+  /* Forced to open a chain: smallest giveaway, measured exactly. */
+  var best=null,bestCost=Infinity;
+  open.forEach(function(e){
+    var cost=chainCost(e);
+    if(cost<bestCost){bestCost=cost;best=e;}
+  });
+  return best;
+}
+function cpuChoose(){
+  if(difficulty==="easy")return cpuChooseEasy();
+  if(difficulty==="hard")return cpuChooseHard();
+  return cpuChooseNormal();
 }
 
 /* ---------- board tapping with nearest-line snapping ---------- */
@@ -1179,6 +1317,12 @@ $("arena").addEventListener("pointerdown",function(){
 $("startBtn").addEventListener("click",function(){audio();sfx("coin");buzz(25);show("mode");});
 $("modeBack").addEventListener("click",function(){sfx("tap");show("attract");});
 $("modeCpu").addEventListener("click",function(){audio();sfx("coin");buzz(25);startGame("cpu");});
+var diffBtns=document.querySelectorAll(".diff-btn");
+for(var di=0;di<diffBtns.length;di++){
+  diffBtns[di].addEventListener("click",function(){
+    audio();sfx("tap");buzz(14);setDifficulty(this.dataset.diff);
+  });
+}
 [2,3,4].forEach(function(n){
   $("mode"+n+"p").addEventListener("click",function(){
     audio();sfx("coin");buzz(25);startGame("pp",n);
@@ -1221,7 +1365,22 @@ freshBoard();
 buildBoard();
 buildHud();
 paintBoard();
+renderDifficulty();
 paintHud();
+/* Small hook so QA can set forced positions and ask the computer. */
+window.__dots={
+  cpuChoose:function(){return cpuChoose();},
+  setDifficulty:setDifficulty,
+  getDifficulty:function(){return difficulty;},
+  setup:function(edges){
+    freshBoard();
+    edges.forEach(function(e){setEdge(e,1);});
+    adjacentBoxes({t:"h",r:0,c:0});
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++)
+      if(boxSides(r,c)===4)boxes[r][c]=1;
+    paintBoard();paintHud();
+  }
+};
 syncSoundBtns();
 show("attract");
 })();

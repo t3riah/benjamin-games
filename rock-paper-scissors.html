@@ -612,8 +612,20 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
   box-shadow:0 7px 0 #5c0a52,0 16px 28px rgba(74,54,24,.45)}
 #handoff.next-p4 #handoffBtn{background:linear-gradient(180deg,#2fa84f,#1e7a34 55%,#14532d);
   box-shadow:0 7px 0 #0c3a1e,0 16px 28px rgba(74,54,24,.45)}
+.diff-picker{flex:none;text-align:center}
+.diff-label{font-weight:700;letter-spacing:.24em;font-size:11px;text-transform:uppercase;color:var(--dim)}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:5px}
+.diff-btn{appearance:none;cursor:pointer;border:3px solid #1a1712;border-radius:14px;padding:8px 4px;
+  font-family:"Bungee",sans-serif;font-size:clamp(14px,4.4vw,18px);color:#1a1712;
+  background:rgba(255,252,244,.72);box-shadow:0 4px 0 #1a1712}
+.diff-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1712}
+.diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffc81f,#e0a81c);color:#3a2703;
+  box-shadow:0 4px 0 #5e3f00,0 0 0 2px #fff7e0 inset}
+.diff-note{margin-top:5px;font-size:12.5px;font-weight:600;color:var(--dim);min-height:16px}
 @media(max-height:660px){
   #screen-mode{gap:8px}
+  .diff-btn{padding:6px 4px}
+  .diff-note{font-size:11.5px;margin-top:3px;min-height:14px}
   .mode-card{padding:11px 14px}
   .m-icons{margin-top:5px}
   .m-icons .t-icon{width:38px;height:38px}
@@ -659,6 +671,15 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
       <span class="m-name">VS COMPUTER</span>
       <span class="m-sub">You vs the machine. First to 5 takes the crown.</span><span class="m-icons" aria-hidden="true"><span class="t-icon" data-icon="rock"></span><span class="t-icon" data-icon="paper"></span><span class="t-icon" data-icon="scissors"></span></span>
     </button>
+    <div class="diff-picker" role="group" aria-label="Computer strength">
+      <div class="diff-label">Computer strength</div>
+      <div class="diff-row">
+        <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">Easy</button>
+        <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">Normal</button>
+        <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="diff-note" id="diffNote">Normal throws at random.</div>
+    </div>
     <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
       <button class="mode-card pp" id="mode2p" type="button" aria-label="2 players, pass and play">
         <span class="m-kicker">Pass &amp; Play</span>
@@ -837,6 +858,52 @@ function isMulti(){return isPP()&&state.playerCount>2;}
 function playerList(){var a=[];for(var i=1;i<=state.playerCount;i++)a.push(i);return a;}
 function nameList(nums){return nums.map(function(n){return "Player "+n;}).join(" and ");}
 function shortList(nums){return nums.map(function(n){return "P"+n;}).join(" + ");}
+
+/* ===== computer difficulty: Easy / Normal / Hard =====
+   Normal is the original uniform random throw. Easy repeats a learnable
+   pattern. Hard predicts from the player's earlier throws this match only.
+   It never sees the current pick: cpuThrow runs before the pick is recorded. */
+var DIFF_NOTES={easy:"Easy falls into a pattern you can learn.",
+  normal:"Normal throws at random.",
+  hard:"Hard learns your habits and counters them."};
+var difficulty="normal";
+try{var savedDiff=localStorage.getItem("rps-difficulty");
+  if(DIFF_NOTES[savedDiff])difficulty=savedDiff;}catch(e){}
+var cpuHistory=[];   /* player's throws earlier this match */
+var easyStep=0;
+var EASY_PATTERN=["rock","paper","scissors"];
+var COUNTER={rock:"paper",paper:"scissors",scissors:"rock"};
+function renderDifficulty(){
+  document.querySelectorAll(".diff-btn").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-diff")===difficulty?"true":"false");});
+  var note=document.getElementById("diffNote");
+  if(note)note.textContent=DIFF_NOTES[difficulty];}
+function selectDifficulty(id){
+  if(!DIFF_NOTES[id])return;
+  difficulty=id;
+  try{localStorage.setItem("rps-difficulty",id);}catch(e){}
+  renderDifficulty();buzz(12);}
+function cpuThrow(){
+  if(difficulty==="easy"){
+    var patternPick=EASY_PATTERN[easyStep%EASY_PATTERN.length];easyStep++;
+    if(Math.random()<0.7)return patternPick;
+    var others=CHOICES.filter(function(c){return c!==patternPick;});
+    return others[Math.floor(Math.random()*others.length)];}
+  if(difficulty==="hard"&&cpuHistory.length>=3){
+    var score={rock:0,paper:0,scissors:0},last=cpuHistory[cpuHistory.length-1];
+    cpuHistory.forEach(function(c,i){
+      score[c]+=1;
+      if(i>0&&cpuHistory[i-1]===last)score[c]+=2;});
+    var best=Math.max(score.rock,score.paper,score.scissors);
+    var predicted=CHOICES.filter(function(c){return score[c]===best;});
+    var guess=predicted[Math.floor(Math.random()*predicted.length)];
+    if(Math.random()<0.85)return COUNTER[guess];}
+  return CHOICES[Math.floor(Math.random()*3)];}
+window.__rpsDifficulty={cpuThrow:cpuThrow,
+  record:function(c){cpuHistory.push(c);},
+  reset:function(){cpuHistory=[];easyStep=0;},
+  set:function(id){difficulty=id;renderDifficulty();},
+  get:function(){return difficulty;}};
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var $=function(id){return document.getElementById(id);};
 var arena=$("arena"),artYou=$("artYou"),artCpu=$("artCpu"),nameYou=$("nameYou"),nameCpu=$("nameCpu"),
@@ -939,7 +1006,7 @@ function paintScore(){
   }
   $("scoreYou").textContent=state.you;$("scoreCpu").textContent=state.cpu;
   $("roundLabel").textContent="ROUND "+(state.round+1);
-  $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to 5";
+  $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to 5"+(isPP()?"":" · "+cap(difficulty));
   var st=$("streakLabel");
   if(state.streak>=2&&(isPP()||state.streakSide===1)){
     st.textContent=(isPP()?"P"+state.streakSide+" ":"")+"🔥 "+state.streak+" IN A ROW";
@@ -1013,7 +1080,7 @@ function applyLabels(){var pp=isPP();
   document.body.classList.toggle("p3",isMulti()&&state.playerCount===3);
   document.body.classList.toggle("p4",isMulti()&&state.playerCount===4);
   $("scoreLabelYou").textContent=pp?"PLAYER 1":"YOU";
-  $("scoreLabelCpu").textContent=pp?"PLAYER 2":"COMPUTER";
+  $("scoreLabelCpu").textContent=pp?"PLAYER 2":"CPU · "+difficulty.toUpperCase();
   $("tagYou").textContent=pp?"PLAYER 1":"YOU";
   $("tagCpu").textContent=pp?"PLAYER 2":"COMPUTER";
   if(isMulti())buildMultiHud();}
@@ -1025,6 +1092,7 @@ function resetGame(){
   state.you=0;state.cpu=0;state.scores=[0,0,0,0];state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
   state.bestStreak=0;state.bestSide=1;state.matchOver=false;state.busy=false;
   state.turn=1;state.p1Pick=null;state.picks=[];state.handoffOpen=false;
+  cpuHistory=[];easyStep=0;
   handoff.classList.remove("on");matchOverEl.classList.remove("on");
   historyRow.innerHTML='<span class="h-empty">No rounds yet</span>';
   verdictMain.textContent=isPP()?"Player 1 picks first!":"Pick your move!";
@@ -1047,7 +1115,7 @@ function onPick(pick){
     else runRound(picks[0],picks[1]);
     return;
   }
-  runRound(pick,CHOICES[Math.floor(Math.random()*3)]);}
+  var cpuPick=cpuThrow();cpuHistory.push(pick);runRound(pick,cpuPick);}
 function showHandoff(){
   var next=state.turn,prev=next-1;
   state.handoffOpen=true;setChoices(false);
@@ -1262,6 +1330,9 @@ async function runMultiRound(picks){
 /* ===== wiring ===== */
 $("startBtn").addEventListener("click",function(){ac();sfx.coin();buzz(15);showScreen("mode");});
 $("modeBack").addEventListener("click",function(){sfx.select();showScreen("attract");});
+document.querySelectorAll(".diff-btn").forEach(function(b){
+  b.addEventListener("click",function(){sfx.select();selectDifficulty(b.getAttribute("data-diff"));});});
+renderDifficulty();
 $("modeCpu").addEventListener("click",function(){sfx.select();buzz(15);startGame("cpu");});
 $("mode2p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",2);});
 $("mode3p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",3);});

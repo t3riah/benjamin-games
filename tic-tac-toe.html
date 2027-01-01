@@ -419,10 +419,10 @@ body.cpu-mode .cell.filled-o{background:linear-gradient(180deg,#4a3a07,#1f1603 7
 :root{--p3:#37e05a;--p3b:#8dffb0;--p3d:#14532d;--p4:#ffc81f;--p4b:#ffe98a;--p4d:#9a6a00}
 .pp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0}
 .mode-card.pp{padding:14px 12px}
-.mode-card.pp .m-name{font-size:clamp(15px,4.6vw,22px);letter-spacing:0}
+.mode-card.pp .m-name{font-size:clamp(14px,4.2vw,20px);letter-spacing:0}
 .mode-card.pp .m-sub{font-size:clamp(12px,3.6vw,15px)}
 .mode-card.pp .m-kicker{font-size:10px;letter-spacing:.18em}
-.m-versus.small{font-size:clamp(20px,6vw,30px)}
+.m-versus.small{font-size:clamp(18px,5.4vw,26px)}
 .m-versus .v3{color:#8dffb0}.m-versus .v4{color:#ffe98a}
 #mode3p{background:linear-gradient(120deg,#005f75 0%,#00b8d9 30%,#14532d 68%,#37e05a 100%);
   box-shadow:0 7px 0 #052e16,0 16px 28px rgba(0,0,0,.5)}
@@ -481,6 +481,39 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
   .hud.multi{gap:6px}
   .hud.multi .pip{width:12px}
 }
+
+/* ===== computer difficulty picker ===== */
+.diff-box{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;
+  background:rgba(5,10,18,.72);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
+.diff-label{font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase;color:var(--goldb);white-space:nowrap}
+.diff-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.diff-btn{appearance:none;border:2px solid var(--line);border-radius:11px;background:#0a1622;color:var(--dim);
+  font-family:inherit;font-weight:800;letter-spacing:.08em;font-size:14px;padding:9px 2px;cursor:pointer;text-transform:uppercase}
+.diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffe98a,#ffc81f);border-color:#000;color:#2a1a02;
+  box-shadow:0 3px 0 #5e3f00}
+.diff-btn:active{transform:translateY(2px)}
+.diff-note{grid-column:1/-1;text-align:center;font-size:12.5px;font-weight:600;color:var(--dim);min-height:16px}
+.diff-box{grid-template-columns:1fr;gap:5px}
+.diff-label{text-align:center}
+@media(max-height:660px){
+  #screen-mode{gap:8px}
+  .mode-head .chrome{font-size:30px}
+  .mode-head p{display:none}
+  #modeCpu .m-versus{display:none}
+  #modeCpu{flex:0 1 auto;padding:10px 14px}
+  #modeCpu .m-name{font-size:26px}
+  #modeCpu .m-versus{margin-top:2px;font-size:22px}
+  .mode-card.pp{padding:8px;gap:2px}
+  .mode-card.pp .m-kicker{font-size:9px;letter-spacing:.1em}
+  .mode-card.pp .m-name{font-size:16px}
+  .mode-card.pp .m-sub{font-size:11px;line-height:1.3}
+  .mode-card.pp .m-versus{display:none}
+  .rules{font-size:11px;gap:4px 10px}
+  #modeBack{min-height:34px;padding:7px 18px}
+  .diff-box{padding:6px 8px;gap:4px}
+  .diff-btn{padding:7px 2px;font-size:13px}
+  .diff-note{font-size:11.5px;min-height:14px}
+}
 </style>
 </head>
 <body class="cpu-mode">
@@ -499,7 +532,7 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
       <span class="t-icon" data-icon="o"></span>
       <span class="t-icon" data-icon="x"></span>
     </div>
-    <div class="tagline">First to <b>3</b> wins the match</div>
+    <div class="tagline">First to <b>5</b> wins the match</div>
     <button class="big-btn pulse" id="startBtn" type="button">▶ PRESS START</button>
     <div class="credit">1 Credit · Free Play</div>
     <div class="bulbs" aria-hidden="true"></div>
@@ -514,6 +547,15 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
       <span class="m-name">VS COMPUTER</span>
       <span class="m-sub">You are X. The machine is O. 3x3 board, three in a row. First to 5 takes the crown.</span><span class="m-versus" aria-hidden="true"><span class="v1">X</span> <span class="vv">VS</span> <span class="vg">O</span></span>
     </button>
+    <div class="diff-box">
+      <div class="diff-label" id="diffLabel">Computer strength</div>
+      <div class="diff-row" role="group" aria-labelledby="diffLabel">
+        <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">Easy</button>
+        <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">Normal</button>
+        <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="diff-note" id="diffNote">Normal: a fair fight. The classic computer.</div>
+    </div>
     <div class="pp-row" role="group" aria-label="Pass and play player count">
       <button class="mode-card pp" id="mode2p" type="button">
         <span class="m-kicker">★ Pass &amp; Play</span>
@@ -625,6 +667,23 @@ document.querySelectorAll("[data-icon]").forEach(function(el){
 
 /* ===== state ===== */
 var TARGET=5;
+var DIFFS={
+  easy:{label:"Easy",bestRate:0.25,note:"Easy: a gentle computer. Good for learning."},
+  normal:{label:"Normal",bestRate:0.68,note:"Normal: a fair fight. The classic computer."},
+  hard:{label:"Hard",bestRate:1,note:"Hard: the computer cannot lose. Best result is a draw."}
+};
+var difficulty="normal";
+try{var savedDiff=localStorage.getItem("ttt-difficulty");
+  if(savedDiff&&DIFFS[savedDiff])difficulty=savedDiff;}catch(e){}
+function renderDifficulty(){
+  document.querySelectorAll(".diff-btn").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.diff===difficulty?"true":"false");});
+  $("diffNote").textContent=DIFFS[difficulty].note;}
+function selectDifficulty(id){
+  if(!DIFFS[id])return;
+  difficulty=id;
+  try{localStorage.setItem("ttt-difficulty",id);}catch(e){}
+  renderDifficulty();}
 var PLAYERS=[
   {mark:"x",symbol:"X",name:"X",colors:["#00e5ff","#a8f4ff","#fff"]},
   {mark:"o",symbol:"O",name:"O",colors:["#ff2d92","#ffb3d9","#fff"]},
@@ -861,9 +920,16 @@ function minimax(b,isMax,depth){
   return best;}
 function cpuPick(){
   var b=state.board.slice(),e=empties(b),i,idx;
-  for(i=0;i<e.length;i++){b[e[i]]=2;if(winnerOf(b))return e[i];b[e[i]]=null;}
-  for(i=0;i<e.length;i++){b[e[i]]=1;if(winnerOf(b))return e[i];b[e[i]]=null;}
-  if(Math.random()<0.68){
+  var rate=DIFFS[difficulty].bestRate;
+  /* Easy only plays its best move about 25% of the time, so it sometimes
+     misses a win or a block. Normal and Hard always take wins and blocks,
+     exactly as the computer always has. */
+  var sharp=difficulty!=="easy"||Math.random()<rate;
+  if(sharp){
+    for(i=0;i<e.length;i++){b[e[i]]=2;if(winnerOf(b))return e[i];b[e[i]]=null;}
+    for(i=0;i<e.length;i++){b[e[i]]=1;if(winnerOf(b))return e[i];b[e[i]]=null;}
+  }
+  if(sharp&&(difficulty!=="normal"||Math.random()<rate)){
     var bestScore=-99,best=[];
     for(i=0;i<e.length;i++){b[e[i]]=2;var s=minimax(b,false,0);b[e[i]]=null;
       if(s>bestScore){bestScore=s;best=[e[i]];}else if(s===bestScore)best.push(e[i]);}
@@ -880,7 +946,8 @@ function applyLabels(){
   renderHud();
   if(state.playerCount===2){
     $("scoreLabelYou").textContent=state.mode==="pp"?"PLAYER 1 · X":"YOU · X";
-    $("scoreLabelCpu").textContent=state.mode==="pp"?"PLAYER 2 · O":"COMPUTER · O";
+    $("scoreLabelCpu").textContent=state.mode==="pp"?"PLAYER 2 · O":
+      "COMPUTER · "+DIFFS[difficulty].label.toUpperCase()+" · O";
   }}
 function startGame(mode,count){
   state.mode=mode;
@@ -1060,6 +1127,10 @@ async function endRound(w){var gen=state.gen;
 $("startBtn").addEventListener("click",function(){ac();sfx.coin();buzz(15);showScreen("mode");});
 $("modeBack").addEventListener("click",function(){sfx.select();showScreen("attract");});
 $("modeCpu").addEventListener("click",function(){sfx.select();buzz(15);startGame("cpu");});
+document.querySelectorAll(".diff-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    selectDifficulty(b.dataset.diff);sfx.select();buzz(10);});});
+renderDifficulty();
 $("mode2p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",2);});
 $("mode3p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",3);});
 $("mode4p").addEventListener("click",function(){sfx.select();buzz(15);startGame("pp",4);});
@@ -1084,6 +1155,8 @@ document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:
 
 state.board=new Array(9).fill(null);
 applyLabels();buildBoard();paintBoard(-1);paintScore();bannerTurn();
+window.__tttTest={cpuPick:cpuPick,winnerOf:winnerOf,empties:empties,state:state,
+  selectDifficulty:selectDifficulty,getDifficulty:function(){return difficulty;}};
 })();
 </script>
 </body>
