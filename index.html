@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>No 13th Floor Games</title>
-<meta name="description" content="Sixteen small games. Pick one and play.">
+<meta name="description" content="Seventeen small games. Pick one and play.">
 <style>
   :root {
     --void: #020205;
@@ -218,6 +218,7 @@
   .card.mancala { --accent: #D97706; }
   .card.mancala .play { color: #fff; }
   .card.reversi { --accent: #22C55E; }
+  .card.marbles { --accent: #38BDF8; }
   footer {
     text-align: center;
     margin-top: 28px;
@@ -231,7 +232,7 @@
 <div class="wrap">
   <header>
     <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Sixteen small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
+    <p>Seventeen small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
   </header>
 
   <section class="daily" aria-labelledby="daily-title">
@@ -380,6 +381,14 @@
       <p class="how"><strong>How to play:</strong> Tap a glowing square to place a disc. Play the computer on Easy, Normal, or Hard, or pass the phone back and forth.</p>
       <a class="play" href="reversi.html">Play Reversi &rarr;</a>
     </section>
+
+    <section class="card marbles" data-tags="solo p2 p34 computer" aria-labelledby="marbles-title">
+      <h2 id="marbles-title">Marbles <span class="dot">&bull;</span></h2>
+      <p class="tags">Solo &middot; 2 to 4 players &middot; Vs computer</p>
+      <p class="desc">Thirteen glass marbles in a chalk ring on sunlit clay. Knock them out to keep them. First to 7 takes the ring.</p>
+      <p class="how"><strong>How to play:</strong> Drag back and let go to shoot. Knock one out and keep your shooter in the ring for a bonus shot. Play solo, vs the computer on Easy, Normal, or Hard, or pass the phone with 2 to 4 players.</p>
+      <a class="play" href="marbles.html">Play Marbles &rarr;</a>
+    </section>
   </main>
 
   <footer>Saved on your device only. No accounts, no ads.</footer>
@@ -388,7 +397,7 @@
 <script>
 "use strict";
 // One challenge per day, picked by the local date so everyone on the
-// same day sees the same game. Rotates through all sixteen.
+// same day sees the same game. Rotates through all seventeen.
 const DAILY = [
   { name: "Monromi's Mazes", href: "mazes.html", goal: "Finish a maze with all three constants and the key." },
   { name: "Gabriella's Gumdrops", href: "gumdrops.html", goal: "Chain five same-color catches in a row." },
@@ -406,6 +415,7 @@ const DAILY = [
   { name: "Four in a Row", href: "four-in-a-row.html", goal: "Beat the Normal computer without letting it set a double threat." },
   { name: "Mancala", href: "mancala.html", goal: "Win a game and finish with more stones in your store than on the board." },
   { name: "Reversi", href: "reversi.html", goal: "Take a corner and keep it to the end." },
+  { name: "Marbles", href: "marbles.html", goal: "Knock three marbles out of the ring in one game." },
 ];
 function dailyIndex(date) {
   const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
