@@ -486,7 +486,7 @@ body{background:#0e0a1a}
       <button class="mode-btn" id="btn-p4">4 PLAYERS<small>Pass &amp; play</small></button>
     </div>
     <p class="howto">Flip two on your turn. Match a pair to claim it and <b>go again</b>.
-      Most pairs wins the round, a tie goes to a <b>tiebreak</b>. First to <b>3 rounds</b> takes the match.
+      Most pairs wins the round. A tie goes to a <b>tiebreak</b>: first to <b>2 pairs</b> takes the round. First to <b>3 rounds</b> takes the match.
       Solo: clear the board in as few moves as you can.</p>
     <a class="home-link" href="index.html">Back to all games</a>
   </section>
@@ -729,7 +729,7 @@ let mode="cpu", playerCount=2;
 const blankScores=()=>({1:0,2:0,3:0,4:0});
 let deck=[], up=[], matchedBy=[], pairs=blankScores();
 let turn=1, starter=1, busy=true, peeking=false, roundOver=false;
-let phase="round", tieOrder=[], tiePairs=blankScores();
+let phase="round", tieOrder=[], tiePairs=blankScores(), tiebreakNote="";
 let score=blankScores(), round=1, streak={who:0,n:0}, history=[];
 let cpuMemory={}, epoch=0;
 let soloMoves=0, soloStartAt=0, soloElapsedMs=0, soloTimer=null, peekLabel=""; /* pos -> icon, what the computer thinks it remembers */
@@ -739,6 +739,7 @@ const clsOf =p=> mode==="cpu"&&p===2 ? "cpu" : "t"+p;
 const bClsOf=p=> mode==="cpu"&&p===2 ? "bcpu" : "b"+p;
 const byCls =p=> mode==="cpu"&&p===2 ? "bycpu" : "by"+p;
 const isCpuTurn=()=> mode==="cpu"&&turn===2;
+const pairWord=n=>n===1?"PAIR":"PAIRS";
 const shortName=p=> mode==="cpu"&&p===2 ? "CPU" : "P"+p;
 function setBoardLayout(cols,rows,fill){
   const board=$("board");
@@ -755,7 +756,7 @@ function setBoardLayout(cols,rows,fill){
 }
 function dealPeek(peekMs,bannerMain,bannerSmall){
   /* No banner over the board during the peek. The HUD pill says it. */
-  peekLabel=phase==="tiebreak"?"TIEBREAK · MEMORIZE · FIRST TO 2"
+  peekLabel=phase==="tiebreak"?(tiebreakNote?tiebreakNote+" · ":"")+"TIEBREAK · MEMORIZE · FIRST TO 2"
     :"MEMORIZE · "+currentDiff().pairs+" PAIRS";
   clearTimeout(flashTimer); $("flash").classList.remove("on");
   renderAll();
@@ -799,7 +800,7 @@ function buildHud(){
     side.id="side"+p;
     const label=mode==="cpu"&&p===2?"COMPUTER":mode==="solo"?"SOLO":playerCount>2?"P"+p:"PLAYER "+p;
     side.innerHTML='<div class="who"><span>'+label+'</span>'+
-      '<span class="pairs"><span id="pairs'+p+'">0</span><small> PAIRS</small></span></div>'+
+      '<span class="pairs"><span id="pairs'+p+'">0</span><small id="pairword'+p+'"> PAIRS</small></span></div>'+
       '<div class="pips" id="pips'+p+'"></div>';
     bar.appendChild(side);
   });
@@ -813,7 +814,7 @@ function startMatch(m,count){
 }
 function startRound(){
   epoch++;
-  phase="round"; tieOrder=[]; tiePairs=blankScores();
+  phase="round"; tieOrder=[]; tiePairs=blankScores(); tiebreakNote="";
   const diff=currentDiff();
   activeTiles=shuffle(currentSet().tiles.slice()).slice(0,diff.pairs);
   deck=shuffle(activeTiles.flatMap((_,i)=>[i,i]));
@@ -827,8 +828,10 @@ function startRound(){
     currentSet().name.toUpperCase()+" · "+diff.pairs+" PAIRS · "+diff.name.toUpperCase());
 }
 /* No draws. Tied leaders play a 3-pair tiebreak board, only they
-   take turns, most tiebreak pairs wins the round. Still tied, deal again. */
-function startTiebreak(leaders){
+   take turns, and the round ends the moment one of them reaches
+   2 pairs. A 1-1-1 split deals a fresh tiebreak board. */
+function startTiebreak(leaders,note){
+  tiebreakNote=note||"";
   epoch++;
   phase="tiebreak";
   tieOrder=leaders.slice().sort((a,b)=>
@@ -849,6 +852,7 @@ function renderPips(){
     const el=$("pips"+p); if(!el)return; el.innerHTML="";
     for(let i=0;i<WIN;i++){const d=document.createElement("span");d.className="pip"+(i<score[p]?" lit":"");el.appendChild(d);}
     $("pairs"+p).textContent=pairs[p];
+    const pw=$("pairword"+p); if(pw)pw.textContent=" "+pairWord(pairs[p]);
   });
 }
 function fmtTime(ms){
@@ -959,11 +963,12 @@ function resolvePair(){
     sfx.match(); buzz([30,40,30]);
     const claimed=matchedBy.filter(Boolean).length/2;
     if(mode==="solo"&&claimed===currentDiff().pairs){endSolo();return;}
+    if(phase==="tiebreak"&&tiePairs[turn]>=2){endRound(turn,true);return;}
     if(phase==="tiebreak"&&claimed===3){
       const bestT=Math.max(...tieOrder.map(p=>tiePairs[p]));
       const leadersT=tieOrder.filter(p=>tiePairs[p]===bestT);
       if(leadersT.length===1) endRound(leadersT[0],true);
-      else startTiebreak(leadersT);
+      else startTiebreak(leadersT,"STILL TIED, DEALING AGAIN");
       return;
     }
     if(phase==="round"&&claimed===currentDiff().pairs){
@@ -1010,7 +1015,7 @@ function endSolo(){
     b.innerHTML="SOLO CLEAR!<small>"+verdict+"</small>";
     $("match-score").innerHTML=
       '<span style="font-family:var(--disp);font-size:clamp(24px,7vw,38px)">'+
-      total+" pairs · "+soloMoves+" moves · "+fmtTime(soloElapsedMs)+"</span>"+
+      total+" "+pairWord(total).toLowerCase()+" · "+soloMoves+" moves · "+fmtTime(soloElapsedMs)+"</span>"+
       '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">'+
       currentSet().name+" tiles · "+currentDiff().name+" board</div>";
     $("btn-next").textContent="PLAY AGAIN";
@@ -1040,7 +1045,7 @@ function endRound(winner,viaTiebreak){
       const b=$("verdict-banner");
       b.className="banner "+bClsOf(winner);
       b.innerHTML=nameOf(winner)+"<small>"+
-        (viaTiebreak?"WINS THE TIEBREAK":pairs[winner]+" PAIRS")+
+        (viaTiebreak?"WINS THE TIEBREAK · "+tiePairs[winner]+" "+pairWord(tiePairs[winner]):pairs[winner]+" "+pairWord(pairs[winner]))+
         " · WINS ROUND "+round+"</small>";
       $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" - ")+"</span>"+
         '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">First to '+WIN+' rounds</div>';

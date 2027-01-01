@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pig - No 13th Floor Games</title>
+<meta name="theme-color" content="#2a1420">
+<meta name="description" content="Roll the die, build your turn total, hold to bank it. Roll a 1 and lose the lot. First to 100 wins.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#fff6e8; --dim:#e8c9a8; --panel:rgba(43,24,18,.86); --line:#8a5a34;
+  --straw:#f2c14e; --barn:#c94f38; --sage:#9dbb6a; --dusk:#7d8fd4;
+  --mud:#3a2418; --cream:#fff3d6;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink);background:#2a1420;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+#cab{
+  position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 12px) calc(var(--sal) + 14px);
+  background:
+    radial-gradient(circle at 50% 62%, rgba(255,170,60,.55) 0 52px, rgba(255,140,60,.22) 54px 96px, transparent 98px),
+    linear-gradient(180deg,#241126 0%,#4a1e33 34%,#8a3b34 55%,#c96a3a 68%,#5a3420 69%,#33200f 100%);
+}
+#cab::before{
+  content:"";position:absolute;left:0;right:0;bottom:9%;height:74px;pointer-events:none;opacity:.55;
+  background:
+    linear-gradient(180deg,transparent 10px,#1d1008 10px 18px,transparent 18px 40px,#1d1008 40px 48px,transparent 48px),
+    repeating-linear-gradient(90deg,transparent 0 34px,#1d1008 34px 44px,transparent 44px 78px);
+}
+#cab::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:9%;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(97deg,transparent 0 9px,rgba(242,193,78,.35) 9px 11px,transparent 11px 22px);
+}
+.topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px;position:relative;z-index:3}
+.back{white-space:nowrap;color:var(--dim);text-decoration:none;font-weight:700;font-size:14px;padding:9px 2px}
+.back:active{color:var(--ink)}
+.icon-btn{
+  font:inherit;font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--ink);
+  background:var(--panel);border:2px solid var(--line);border-radius:999px;
+  padding:8px 13px;cursor:pointer;min-height:38px;
+}
+.icon-btn:active{transform:translateY(2px)}
+.top-btns{display:flex;gap:8px}
+.screen{flex:1;display:none;flex-direction:column;min-height:0;width:100%;max-width:460px;margin:0 auto;position:relative;z-index:2}
+.screen.on{display:flex}
+#scr-mode{justify-content:center;gap:13px;text-align:center}
+h1{
+  font-size:clamp(72px,21vw,118px);line-height:.92;font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(180deg,#fff8e2 0%,#f7d774 45%,#e08a3c 78%,#a85a28 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(35,16,8,.9)) drop-shadow(0 10px 24px rgba(255,150,50,.35));
+}
+.tagline{color:var(--ink);font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:12px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.rules{color:var(--dim);font-size:15px;line-height:1.5;max-width:380px;margin:0 auto;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.rules b{color:var(--ink)}
+.pick-label{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.seg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.seg button{
+  font:inherit;font-weight:800;font-size:14px;color:var(--dim);cursor:pointer;
+  background:rgba(43,24,18,.8);border:2px solid var(--line);border-radius:999px;
+  padding:9px 16px;min-height:42px;
+}
+.seg button[aria-pressed="true"]{color:#2a1608;background:var(--straw);border-color:#ffe9a8}
+.mode-btn{
+  font:inherit;font-weight:900;letter-spacing:.05em;color:#2a1608;cursor:pointer;
+  background:linear-gradient(180deg,#ffe9a8,#f2c14e 55%,#d99a2b);
+  border:3px solid #7a4a16;border-radius:18px;padding:15px 18px;font-size:20px;
+  box-shadow:0 6px 0 #5a3410,0 12px 24px rgba(0,0,0,.45);
+}
+.mode-btn small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#6a4416;margin-top:2px}
+.mode-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5a3410}
+.pp-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pp-btn{
+  font:inherit;font-weight:900;color:var(--ink);cursor:pointer;font-size:17px;
+  background:rgba(43,24,18,.88);border:2px solid var(--line);border-radius:16px;
+  padding:12px 6px;min-height:56px;box-shadow:0 4px 0 rgba(0,0,0,.5);
+}
+.pp-btn small{display:block;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.pp-btn:active{transform:translateY(3px)}
+.credit{color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.08em;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+
+/* play screen */
+#scr-play{gap:10px}
+#scoreboard{display:grid;gap:8px;flex:none}
+.chip{
+  background:var(--panel);border:2px solid rgba(138,90,52,.7);border-radius:14px;
+  padding:7px 10px 8px;text-align:center;min-width:0;transition:border-color .2s,transform .2s;
+}
+.chip .who{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .pts{font-size:26px;font-weight:900;line-height:1.05}
+.chip .bar{height:6px;border-radius:3px;background:rgba(255,246,232,.16);overflow:hidden;margin-top:4px}
+.chip .bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .45s ease}
+.chip.active{border-color:#ffe9a8;transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#banner{
+  flex:none;text-align:center;font-weight:900;letter-spacing:.08em;font-size:clamp(19px,5.6vw,26px);
+  text-shadow:0 3px 0 rgba(35,16,8,.9),0 6px 18px rgba(0,0,0,.6);min-height:32px;
+}
+#banner small{display:block;font-size:11px;letter-spacing:.22em;color:var(--dim);font-weight:800}
+#stage{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(16px,6vw,34px);
+  background:radial-gradient(ellipse at 50% 78%,rgba(20,10,5,.55),transparent 68%);
+  border-radius:24px;
+}
+#die{
+  width:clamp(118px,34vw,168px);height:clamp(118px,34vw,168px);flex:none;
+  background:linear-gradient(145deg,#fffaf0,#f3dfba 60%,#e2c491);
+  border:4px solid #8a5a34;border-radius:26px;
+  box-shadow:0 14px 0 rgba(30,16,7,.85),0 24px 34px rgba(0,0,0,.5),inset 0 3px 0 #fff;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:12px;gap:5px;
+}
+#die .pip{border-radius:50%;align-self:center;justify-self:center;width:88%;height:88%}
+#die .pip.on{background:radial-gradient(circle at 38% 34%,#7a4a3a,#33200f 70%);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+#die .pip.one{background:radial-gradient(circle at 38% 34%,#e0705a,#a8321f 70%)}
+#die.rolling{animation:tumble .45s ease-in-out}
+#die.bust{border-color:#e0705a;box-shadow:0 14px 0 rgba(60,14,7,.9),0 0 34px rgba(224,80,50,.75)}
+@keyframes tumble{
+  0%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-16px)}
+  55%{transform:rotate(8deg) translateY(-6px)}80%{transform:rotate(-3deg) translateY(2px)}
+  100%{transform:rotate(0) translateY(0)}
+}
+#turn-box{text-align:center;min-width:104px}
+#turn-box .k{font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#turn-total{font-size:clamp(54px,16vw,84px);font-weight:900;line-height:1;text-shadow:0 4px 0 rgba(35,16,8,.9),0 10px 24px rgba(0,0,0,.55)}
+#turn-box .bank-note{font-size:13px;font-weight:700;color:var(--dim);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#status{
+  flex:none;text-align:center;font-size:16px;font-weight:700;min-height:24px;
+  text-shadow:0 2px 8px rgba(0,0,0,.85);
+}
+#status.bad{color:#ffb59d}
+#status.good{color:#ffe9a8}
+#controls{flex:none;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding-bottom:2px}
+.big-btn{
+  font:inherit;font-weight:900;letter-spacing:.06em;cursor:pointer;border-radius:20px;
+  padding:18px 10px;font-size:24px;min-height:72px;
+}
+.big-btn small{display:block;font-size:11px;letter-spacing:.16em;font-weight:800;margin-top:2px}
+#btn-roll{color:#2a1608;background:linear-gradient(180deg,#ffe9a8,#f2c14e 55%,#d99a2b);border:3px solid #7a4a16;box-shadow:0 7px 0 #5a3410,0 14px 26px rgba(0,0,0,.45)}
+#btn-roll small{color:#6a4416}
+#btn-hold{color:var(--ink);background:linear-gradient(180deg,#5d7a3d,#42592a);border:3px solid #2c3d1a;box-shadow:0 7px 0 #1e2b10,0 14px 26px rgba(0,0,0,.45)}
+#btn-hold small{color:#cfe3ae}
+.big-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.6)}
+.big-btn:disabled{opacity:.42;cursor:default}
+
+/* overlays */
+.overlay{
+  position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;padding:24px;background:rgba(26,12,16,.88);backdrop-filter:blur(3px);border-radius:24px;
+}
+.overlay.on{display:flex}
+.overlay .kick{font-size:12px;font-weight:900;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
+.overlay .big{font-size:clamp(34px,10vw,52px);font-weight:900;line-height:1.05;text-shadow:0 4px 0 rgba(0,0,0,.7)}
+.overlay .sub{color:var(--dim);font-size:16px;line-height:1.5;max-width:340px}
+.overlay .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.over-btn{
+  font:inherit;font-weight:900;font-size:17px;cursor:pointer;border-radius:16px;padding:14px 22px;min-height:56px;
+  color:#2a1608;background:linear-gradient(180deg,#ffe9a8,#f2c14e);border:3px solid #7a4a16;box-shadow:0 5px 0 #5a3410;
+}
+.over-btn.alt{color:var(--ink);background:var(--panel);border-color:var(--line);box-shadow:0 5px 0 rgba(0,0,0,.55)}
+.over-btn:active{transform:translateY(3px)}
+.over-back{color:var(--dim);font-weight:700;text-decoration:none;padding:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:360px){.back{font-size:12.5px}.icon-btn{padding:8px 10px;font-size:11px}}
+@media (max-height:640px){
+  #scr-mode{gap:9px}
+  h1{font-size:clamp(54px,15vw,80px)}
+  .rules{font-size:13.5px}
+  .mode-btn{padding:11px 14px;font-size:17px}
+  .pp-btn{min-height:48px;padding:8px 4px}
+  #die{width:clamp(96px,28vw,128px);height:clamp(96px,28vw,128px)}
+  #turn-total{font-size:48px}
+  .big-btn{min-height:60px;padding:12px 8px;font-size:20px}
+  .chip .pts{font-size:21px}
+  #banner{min-height:27px}
+}
+@media (prefers-reduced-motion:reduce){
+  #die.rolling{animation:none}
+  .chip,.chip .bar i{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="cab">
+  <div class="topbar">
+    <a class="back" href="index.html">&larr; Back to all games</a>
+    <div class="top-btns">
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true">SOUND ON</button>
+      <button class="icon-btn" id="btn-quit" type="button" hidden>QUIT</button>
+    </div>
+  </div>
+
+  <section class="screen on" id="scr-mode" aria-label="Choose how to play">
+    <div>
+      <h1>PIG</h1>
+      <p class="tagline">Roll. Build. Bank it or lose it.</p>
+    </div>
+    <p class="rules">Roll the die and add to your <b>turn total</b>. <b>Hold</b> to bank it.
+      Roll a <b>1</b> and the whole turn total is gone. First to the target wins.</p>
+    <div>
+      <p class="pick-label">Game length</p>
+      <div class="seg" role="group" aria-label="Game length">
+        <button type="button" id="len-100" aria-pressed="true">First to 100</button>
+        <button type="button" id="len-50" aria-pressed="false">Quick: first to 50</button>
+      </div>
+    </div>
+    <div>
+      <p class="pick-label">Computer strength</p>
+      <div class="seg" role="group" aria-label="Computer strength">
+        <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-diff="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-diff="hard" aria-pressed="false">Hard</button>
+      </div>
+    </div>
+    <button class="mode-btn" id="btn-vs" type="button">VS COMPUTER<small id="vs-sub">You roll first</small></button>
+    <div class="pp-row">
+      <button class="pp-btn" type="button" data-players="2">2<small>Players</small></button>
+      <button class="pp-btn" type="button" data-players="3">3<small>Players</small></button>
+      <button class="pp-btn" type="button" data-players="4">4<small>Players</small></button>
+    </div>
+    <p class="credit">Pass and play &middot; R rolls, H holds</p>
+  </section>
+
+  <section class="screen" id="scr-play" aria-label="Pig game">
+    <div id="scoreboard"></div>
+    <div id="banner"><small id="banner-kick">First to 100</small><span id="banner-who">Your turn</span></div>
+    <div id="stage">
+      <div id="die" role="img" aria-label="Die showing 6"></div>
+      <div id="turn-box">
+        <div class="k">Turn total</div>
+        <div id="turn-total">0</div>
+        <div class="bank-note" id="bank-note">Hold to bank 0</div>
+      </div>
+    </div>
+    <p id="status" aria-live="polite">Tap Roll to start your turn.</p>
+    <div id="controls">
+      <button class="big-btn" id="btn-roll" type="button">ROLL<small>Press R</small></button>
+      <button class="big-btn" id="btn-hold" type="button" disabled>HOLD<small>Press H</small></button>
+    </div>
+
+    <div class="overlay" id="ov-handoff" role="dialog" aria-label="Pass the phone">
+      <p class="kick">Pass and play</p>
+      <p class="big" id="handoff-who">Player 2</p>
+      <p class="sub" id="handoff-sub">Your turn to roll.</p>
+      <button class="over-btn" id="btn-ready" type="button">I am ready</button>
+    </div>
+
+    <div class="overlay" id="ov-win" role="dialog" aria-label="Game over">
+      <p class="kick">Game over</p>
+      <p class="big" id="win-who">You win</p>
+      <p class="sub" id="win-sub"></p>
+      <div class="row">
+        <button class="over-btn" id="btn-rematch" type="button">Rematch</button>
+        <button class="over-btn alt" id="btn-change" type="button">Change mode</button>
+      </div>
+      <a class="over-back" href="index.html">&larr; Back to all games</a>
+    </div>
+  </section>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COLORS = ["#f2c14e", "#e0705a", "#9dbb6a", "#7d8fd4"];
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+
+let mode = "cpu";            // "cpu" or "pp"
+let playerCount = 2;
+let target = 100;
+let difficulty = "normal";
+let scores = [0, 0];
+let turn = 0;
+let starter = 0;
+let turnTotal = 0;
+let busy = false;
+let over = false;
+let handoffUp = false;
+let cpuThreshold = 20;
+let quitArmed = false;
+let soundOn = true;
+try { soundOn = localStorage.getItem("pig-sound") !== "0"; } catch (e) {}
+let rollQueue = [];          // test hook: scripted die values
+let timers = [];
+
+function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+function names() {
+  if (mode === "cpu") return ["You", "Computer"];
+  return Array.from({length: playerCount}, (_, i) => "Player " + (i + 1));
+}
+function isCpuTurn() { return mode === "cpu" && turn === 1 && !over; }
+function oppBest(me) {
+  let best = 0;
+  scores.forEach((s, i) => { if (i !== me && s > best) best = s; });
+  return best;
+}
+
+/* Computer hold strategy.
+   Easy: timid threshold with mistakes. Normal: hold at 20 or to win.
+   Hard: score-aware, pushes when behind or threatened, protects a lead. */
+function sampleThreshold(diff, my, opp, tgt) {
+  if (diff === "easy") {
+    let t = 9 + Math.floor(Math.random() * 8);        // 9 to 16
+    const r = Math.random();
+    if (r < 0.18) t += 10;                            // greedy mistake
+    else if (r < 0.36) t = Math.max(5, t - 6);        // timid mistake
+    return t;
+  }
+  if (diff === "normal") return 20;
+  // hard
+  const needed = tgt - my;
+  let t = 21;
+  const gap = my - opp;
+  if (gap <= -25) t = 27;
+  else if (gap <= -12) t = 24;
+  else if (gap >= 25) t = 15;
+  else if (gap >= 12) t = 18;
+  if (opp >= tgt - 15 && gap < 0) t = Math.max(t, 26);  // opponent threatens to close
+  if (opp >= tgt - 8 && gap < 0) t = needed;            // last chance: go for the win
+  return Math.min(t, needed);
+}
+function cpuShouldHold() {
+  if (scores[turn] + turnTotal >= target) return true;
+  if (turnTotal === 0) return false;
+  if (difficulty === "hard") {
+    cpuThreshold = sampleThreshold("hard", scores[turn], oppBest(turn), target);
+  }
+  return turnTotal >= cpuThreshold;
+}
+
+/* sound */
+let actx = null;
+function tone(freq, dur, type, gain, when) {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t0 = actx.currentTime + (when || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.16, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  roll() { [300, 420, 360].forEach((f, i) => tone(f, 0.07, "square", 0.05, i * 0.09)); },
+  good(v) { tone(440 + v * 60, 0.14, "triangle", 0.16); },
+  bust() { tone(196, 0.28, "sawtooth", 0.12); tone(147, 0.36, "sawtooth", 0.12, 0.12); },
+  bank() { tone(659, 0.12, "triangle", 0.16); tone(880, 0.18, "triangle", 0.16, 0.1); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "triangle", 0.18, i * 0.13)); }
+};
+
+/* rendering */
+function drawDie(v) {
+  const die = $("die");
+  die.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement("span");
+    p.className = "pip" + (PIPS[v].includes(i) ? (v === 1 ? " one" : " on") : "");
+    die.appendChild(p);
+  }
+  die.setAttribute("aria-label", "Die showing " + v);
+}
+function renderScores() {
+  const sb = $("scoreboard");
+  sb.style.gridTemplateColumns = "repeat(" + scores.length + ", 1fr)";
+  sb.innerHTML = "";
+  names().forEach((n, i) => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (i === turn && !over ? " active" : "");
+    const label = mode === "pp" && scores.length > 2 ? "P" + (i + 1) : n;
+    chip.innerHTML = '<div class="who" style="color:' + COLORS[i] + '">' + label + '</div>' +
+      '<div class="pts">' + scores[i] + '</div>' +
+      '<div class="bar"><i style="background:' + COLORS[i] + ';width:' +
+      Math.min(100, scores[i] / target * 100) + '%"></i></div>';
+    sb.appendChild(chip);
+  });
+}
+function setStatus(text, cls) {
+  const s = $("status");
+  s.textContent = text;
+  s.className = cls || "";
+  $("live").textContent = text;
+}
+function render() {
+  renderScores();
+  $("banner-kick").textContent = "First to " + target + (mode === "cpu" ? " · Computer: " + difficulty : " · Pass and play");
+  $("banner-who").textContent = over ? "Game over" : names()[turn] + (mode === "cpu" && turn === 0 ? "r turn" : " turn");
+  $("banner-who").style.color = COLORS[turn];
+  $("turn-total").textContent = turnTotal;
+  $("bank-note").textContent = turnTotal > 0
+    ? "Hold to bank " + turnTotal + " (total " + (scores[turn] + turnTotal) + ")"
+    : "Hold to bank 0";
+  const human = !busy && !over && !handoffUp && !isCpuTurn();
+  $("btn-roll").disabled = !human;
+  $("btn-hold").disabled = !human || turnTotal === 0;
+}
+
+/* game flow */
+function startGame() {
+  clearTimers();
+  scores = Array.from({length: mode === "cpu" ? 2 : playerCount}, () => 0);
+  turn = starter;
+  turnTotal = 0;
+  busy = false; over = false; handoffUp = false;
+  $("ov-win").classList.remove("on");
+  $("ov-handoff").classList.remove("on");
+  $("die").classList.remove("bust");
+  drawDie(6);
+  $("scr-mode").classList.remove("on");
+  $("scr-play").classList.add("on");
+  $("btn-quit").hidden = false;
+  beginTurn(true);
+}
+function beginTurn(first) {
+  turnTotal = 0;
+  $("die").classList.remove("bust");
+  if (isCpuTurn()) {
+    cpuThreshold = sampleThreshold(difficulty, scores[turn], oppBest(turn), target);
+    setStatus("Computer is rolling.");
+    render();
+    busy = true; render();
+    later(cpuStep, reduced ? 250 : 750);
+    return;
+  }
+  if (mode === "pp" && !first) {
+    handoffUp = true;
+    $("handoff-who").textContent = names()[turn];
+    $("handoff-who").style.color = COLORS[turn];
+    $("handoff-sub").textContent = "You have " + scores[turn] + " banked. First to " + target + " wins.";
+    $("ov-handoff").classList.add("on");
+    setStatus(names()[turn] + " to roll.");
+    render();
+    $("btn-ready").focus();
+    return;
+  }
+  setStatus(mode === "cpu" ? "Your turn. Tap Roll." : names()[turn] + ", tap Roll.");
+  render();
+}
+function nextTurn() {
+  turn = (turn + 1) % scores.length;
+  beginTurn(false);
+}
+function nextRollValue() {
+  if (rollQueue.length) return rollQueue.shift();
+  return 1 + Math.floor(Math.random() * 6);
+}
+function doRoll() {
+  if (busy || over || handoffUp) return;
+  busy = true;
+  $("die").classList.remove("bust");
+  render();
+  sfx.roll();
+  const value = nextRollValue();
+  const die = $("die");
+  if (reduced) {
+    drawDie(value);
+    later(() => settleRoll(value), 90);
+    return;
+  }
+  die.classList.remove("rolling");
+  void die.offsetWidth;
+  die.classList.add("rolling");
+  let ticks = 0;
+  const iv = setInterval(() => {
+    drawDie(1 + Math.floor(Math.random() * 6));
+    if (++ticks >= 6) {
+      clearInterval(iv);
+      drawDie(value);
+      later(() => settleRoll(value), 130);
+    }
+  }, 68);
+  timers.push(iv);
+}
+function settleRoll(value) {
+  const who = names()[turn];
+  if (value === 1) {
+    const lost = turnTotal;
+    turnTotal = 0;
+    $("die").classList.add("bust");
+    sfx.bust();
+    setStatus(who + " rolled a 1. " + (lost > 0 ? lost + " lost. " : "") + "Turn passes.", "bad");
+    busy = false;
+    render();
+    busy = true; render();
+    later(() => { busy = false; if (!over) nextTurn(); }, reduced ? 500 : 1150);
+    return;
+  }
+  turnTotal += value;
+  sfx.good(value);
+  const canWin = scores[turn] + turnTotal >= target;
+  setStatus(who + " rolled " + value + ". Turn total " + turnTotal + (canWin ? ". Hold to win." : "."), canWin ? "good" : "");
+  busy = false;
+  render();
+  if (isCpuTurn()) {
+    busy = true; render();
+    later(cpuStep, reduced ? 300 : 800);
+  }
+}
+function doHold() {
+  if (busy || over || handoffUp || turnTotal === 0) return;
+  const who = names()[turn];
+  const banked = turnTotal;
+  scores[turn] += banked;
+  turnTotal = 0;
+  sfx.bank();
+  if (scores[turn] >= target) { winGame(); return; }
+  setStatus(who + " banked " + banked + ". Total " + scores[turn] + ".", "good");
+  render();
+  busy = true; render();
+  later(() => { busy = false; if (!over) nextTurn(); }, reduced ? 350 : 800);
+}
+function cpuStep() {
+  if (over || !isCpuTurn()) { busy = false; render(); return; }
+  busy = false;
+  if (turnTotal > 0 && cpuShouldHold()) doHold();
+  else doRoll();
+}
+function winGame() {
+  over = true;
+  busy = false;
+  sfx.win();
+  render();
+  const who = names()[turn];
+  $("win-who").textContent = (mode === "cpu" && turn === 0) ? "You win" : who + " wins";
+  $("win-who").style.color = COLORS[turn];
+  $("win-sub").textContent = names().map((n, i) => n + " " + scores[i]).join(" · ") +
+    ". First to " + target + (mode === "cpu" ? ", computer on " + difficulty + "." : ".");
+  setStatus($("win-who").textContent + " with " + scores[turn] + ".", "good");
+  later(() => $("ov-win").classList.add("on"), reduced ? 150 : 650);
+}
+function toMode() {
+  clearTimers();
+  over = false; busy = false; handoffUp = false;
+  $("ov-win").classList.remove("on");
+  $("ov-handoff").classList.remove("on");
+  $("scr-play").classList.remove("on");
+  $("scr-mode").classList.add("on");
+  $("btn-quit").hidden = true;
+  quitArmed = false;
+  $("btn-quit").textContent = "QUIT";
+}
+
+/* controls */
+$("btn-vs").addEventListener("click", () => { mode = "cpu"; starter = 0; startGame(); });
+document.querySelectorAll("[data-players]").forEach(b => {
+  b.addEventListener("click", () => {
+    mode = "pp";
+    playerCount = parseInt(b.getAttribute("data-players"), 10);
+    starter = 0;
+    startGame();
+  });
+});
+function setTarget(t) {
+  target = t;
+  $("len-100").setAttribute("aria-pressed", String(t === 100));
+  $("len-50").setAttribute("aria-pressed", String(t === 50));
+}
+$("len-100").addEventListener("click", () => setTarget(100));
+$("len-50").addEventListener("click", () => setTarget(50));
+document.querySelectorAll("[data-diff]").forEach(b => {
+  b.addEventListener("click", () => {
+    difficulty = b.getAttribute("data-diff");
+    document.querySelectorAll("[data-diff]").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+    $("vs-sub").textContent = "Computer holds " +
+      (difficulty === "easy" ? "early, with mistakes" :
+       difficulty === "hard" ? "smart, score-aware" : "around 20");
+  });
+});
+$("btn-roll").addEventListener("click", () => { if (!isCpuTurn()) doRoll(); });
+$("btn-hold").addEventListener("click", () => { if (!isCpuTurn()) doHold(); });
+$("btn-ready").addEventListener("click", () => {
+  handoffUp = false;
+  $("ov-handoff").classList.remove("on");
+  setStatus(names()[turn] + ", tap Roll.");
+  render();
+});
+$("btn-rematch").addEventListener("click", () => {
+  starter = (starter + 1) % scores.length;
+  startGame();
+});
+$("btn-change").addEventListener("click", toMode);
+$("btn-quit").addEventListener("click", () => {
+  if (!quitArmed) {
+    quitArmed = true;
+    $("btn-quit").textContent = "SURE?";
+    later(() => { quitArmed = false; $("btn-quit").textContent = "QUIT"; }, 2500);
+    return;
+  }
+  toMode();
+});
+function renderSound() {
+  $("btn-sound").textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+  $("btn-sound").setAttribute("aria-pressed", String(soundOn));
+}
+$("btn-sound").addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("pig-sound", soundOn ? "1" : "0"); } catch (e) {}
+  renderSound();
+  if (soundOn) sfx.good(4);
+});
+document.addEventListener("keydown", e => {
+  if (!$("scr-play").classList.contains("on") || isCpuTurn() || handoffUp || over) return;
+  const k = e.key.toLowerCase();
+  if (k === "r") { e.preventDefault(); doRoll(); }
+  else if (k === "h") { e.preventDefault(); doHold(); }
+});
+
+drawDie(6);
+renderSound();
+
+/* test hooks for QA */
+window.__pig = {
+  state: () => ({mode, playerCount, target, difficulty, scores: scores.slice(),
+    turn, turnTotal, busy, over, handoffUp, cpuThreshold}),
+  queueRolls: arr => { rollQueue = arr.slice(); },
+  setScores: arr => { scores = arr.slice(); render(); },
+  sampleThreshold,
+  setDifficulty: d => { difficulty = d; },
+  setTarget,
+  startCpu: () => { mode = "cpu"; starter = 0; startGame(); },
+  startPp: n => { mode = "pp"; playerCount = n; starter = 0; startGame(); }
+};
+</script>
+</body>
+</html>

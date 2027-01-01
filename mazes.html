@@ -218,7 +218,7 @@
                 <!-- Entropy / Timer -->
                 <div class="flex items-center gap-1 text-amber-400" data-explain="Entropy Clock: In physics, entropy measures disorder. In Monromi's mazes, this timer tracks how long Monromi takes to align the realm before chaos increases!">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span id="hud-timer" class="font-orbitron">00:00</span>
+                    <span id="hud-timer-label" class="text-[10px] font-bold uppercase tracking-wide">Time</span><span id="hud-timer" class="font-orbitron">00:00</span>
                 </div>
                 <div class="h-3.5 w-px bg-slate-800"></div>
                 <!-- Sacred Constants collected -->
@@ -294,7 +294,7 @@
             </div>
             <div class="text-left hidden sm:block pr-1">
                 <div class="text-[10px] font-orbitron font-bold text-amber-300">CODEX DECK</div>
-                <div id="deck-status-text" class="text-[9px] text-slate-400">0 Cards Collected</div>
+                <div id="deck-status-text" class="text-[9px] text-slate-300">0 Cards Collected</div>
             </div>
         </div>
     </div>
@@ -339,6 +339,8 @@
                             <button id="btn-overlay-action" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 text-slate-950 font-black font-orbitron text-xs tracking-wider hover:opacity-95 shadow-lg shadow-purple-500/20 transition-all animate-blink">
                                 ▶ PRESS START (432Hz JOURNEY)
                             </button>
+                        <button id="btn-change-settings" class="hidden w-full py-2.5 rounded-xl bg-slate-900 border border-amber-400/60 text-amber-200 font-bold font-orbitron text-xs hover:bg-slate-800 transition-all">CHANGE SETTINGS</button>
+
                             <div class="flex gap-2 w-full">
                                 <button id="btn-overlay-primer" class="flex-1 py-2 rounded-xl bg-slate-900 border border-emerald-400/50 text-emerald-300 font-bold font-orbitron text-xs hover:bg-slate-800 transition-all">
                                     🎓 PRIMER
@@ -573,7 +575,7 @@
             </div>
             <div class="flex items-center justify-between">
                 <span id="block-puzzle-moves" class="text-xs text-slate-400 font-mono">Moves: 0</span>
-                <span class="text-[10px] text-slate-500">Tap a block, then an arrow. Arrow keys work too.</span>
+                <span class="text-[10px] text-slate-300">Tap a block, then an arrow. Arrow keys work too.</span>
                 <button id="btn-puzzle-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold" style="min-height:44px;">Reset</button>
             </div>
         </div>
@@ -606,7 +608,7 @@
                 </div>
                 <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-300 leading-relaxed">
                     <li><b>Maze Tier (Grid Size):</b> Controls how big and complex the maze is (from small 9x9 up to massive 31x31).</li>
-                    <li><b>Physics Mode (Rules):</b> Standard star collection, time trial against entropy, or stealth dodging red anomalies.</li>
+                    <li><b>Physics Mode (Rules):</b> Classic at your pace. Time Trial counts down, blue crystals add 8 seconds. Quantum Phase adds red anomalies: touch one and you return to the start.</li>
                     <li><b>Audio & Aesthetics:</b> Sets the color scheme and the live synthesized musical scale (e.g. 432Hz natural harmonics vs ambient drones).</li>
                 </ul>
             </div>
@@ -615,28 +617,28 @@
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Grid Size & Complexity (Tier)</label>
-                    <span class="text-[10px] text-slate-400 font-mono">Maze Dimensions</span>
+                    <span class="text-[10px] text-slate-300 font-mono">Maze Dimensions</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <button data-tier="1" class="btn-tier-select p-3 rounded-xl border text-left transition-all bg-amber-500/20 border-amber-400 text-white" data-explain="Tier 1 (Monad): Compact 9x9 grid. Great for quick playthroughs and beginners learning controls!">
                         <div class="text-xs font-bold font-orbitron">TIER 1</div>
                         <div class="text-[11px] text-amber-200 mt-0.5">Beginner (9x9)</div>
-                        <div class="text-[9px] text-slate-400">Basic Cell Geometry</div>
+                        <div class="text-[9px] text-slate-300">Basic Cell Geometry</div>
                     </button>
                     <button data-tier="2" class="btn-tier-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/40 text-slate-300 text-left transition-all" data-explain="Tier 2 (Tetrad Grid): Medium 15x15 maze grid. Balanced pathing complexity with classic Platonic structure.">
                         <div class="text-xs font-bold font-orbitron">TIER 2</div>
                         <div class="text-[11px] text-amber-200 mt-0.5">Balanced (15x15)</div>
-                        <div class="text-[9px] text-slate-400">Platonic Structure</div>
+                        <div class="text-[9px] text-slate-300">Platonic Structure</div>
                     </button>
                     <button data-tier="3" class="btn-tier-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/40 text-slate-300 text-left transition-all" data-explain="Tier 3 (Metatron Grid): Large 21x21 maze grid. Deep pathing complexity, and a 5x5 block puzzle guards the key.">
                         <div class="text-xs font-bold font-orbitron">TIER 3</div>
                         <div class="text-[11px] text-amber-200 mt-0.5">Deep (21x21)</div>
-                        <div class="text-[9px] text-slate-400">5x5 Block Puzzle</div>
+                        <div class="text-[9px] text-slate-300">5x5 Block Puzzle</div>
                     </button>
                     <button data-tier="4" class="btn-tier-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/40 text-slate-300 text-left transition-all" data-explain="Tier 4 (Cosmic Grid): Massive 31x31 maze grid. Maximum pathing complexity, and a 5x5 block puzzle guards the key.">
                         <div class="text-xs font-bold font-orbitron">TIER 4</div>
                         <div class="text-[11px] text-amber-200 mt-0.5">Massive (31x31)</div>
-                        <div class="text-[9px] text-slate-400">5x5 Block Puzzle</div>
+                        <div class="text-[9px] text-slate-300">5x5 Block Puzzle</div>
                     </button>
                 </div>
 
@@ -649,7 +651,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono">Flower of Life</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-amber-200">What it is &amp; What you learn:</b> Two equal circles overlap to make the Vesica Piscis, the seed of the Flower of Life. Click Align Radii and watch one circle become the matrix of creation.
+                            <b class="text-amber-200">What it is &amp; What you learn:</b> Two equal circles overlap to make the Vesica Piscis, the seed of the Flower of Life. Place all 19 circles yourself, one at a time.
                         </p>
                     </div>
                     <button data-primer-game="geometry" class="btn-launch-primer-game w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
@@ -683,7 +685,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono">Sound Lab</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-cyan-200">What it is &amp; What you learn:</b> 432Hz tuning is built on natural integer proportions. Slide the frequency until your wave lines up with the 432Hz target and hear the beating disappear.
+                            <b class="text-cyan-200">What it is &amp; What you learn:</b> 432Hz tuning is built on natural integer proportions. Play the target tone, then yours. Slide until the beating stops at 432 Hz.
                         </p>
                     </div>
                     <button data-primer-game="audio" class="btn-launch-primer-game w-full py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
@@ -701,7 +703,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 text-pink-200 font-mono">Delta S</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-pink-200">What it is &amp; What you learn:</b> Entropy (ΔS) says energy spreads and order decays. Chaos cells appear on their own. Tap one to cool it back to order before disorder takes over.
+                            <b class="text-pink-200">What it is &amp; What you learn:</b> Entropy (ΔS) says energy spreads and order decays. Restore 12 cells to win. If chaos reaches 15 of 25, disorder wins, and it spreads faster over time.
                         </p>
                     </div>
                     <button data-primer-game="entropy" class="btn-launch-primer-game w-full py-2 rounded-xl border font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all" style="background:rgba(236,72,153,0.15);border-color:rgba(236,72,153,0.6);color:#fbcfe8">
@@ -718,7 +720,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 font-mono">Geodesics</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-indigo-200">What it is &amp; What you learn:</b> Heavy mass bends the fabric of space, and light follows the curve. Slide the mass and bend a photon into the target orbit.
+                            <b class="text-indigo-200">What it is &amp; What you learn:</b> Heavy mass bends the fabric of space, and light follows the curve. Set the mass, emit a photon, and bend it into the target orbit. The slider locks while it flies.
                         </p>
                     </div>
                     <button data-primer-game="gravity" class="btn-launch-primer-game w-full py-2 rounded-xl border font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.6);color:#c7d2fe">
@@ -735,7 +737,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono">Mandelbrot</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-teal-200">What it is &amp; What you learn:</b> One simple rule (z² + c) makes infinitely repeating patterns. Click the canvas to zoom deeper and find the pattern inside the pattern.
+                            <b class="text-teal-200">What it is &amp; What you learn:</b> One simple rule (z squared + c) makes repeating patterns. Zoom to depth 6 with real detail on screen. A blank screen does not count.
                         </p>
                     </div>
                     <button data-primer-game="fractal" class="btn-launch-primer-game w-full py-2 rounded-xl border font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all" style="background:rgba(20,184,166,0.15);border-color:rgba(20,184,166,0.6);color:#99f6e4">
@@ -747,23 +749,23 @@
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-bold uppercase tracking-wider text-pink-400">2. Gameplay Rules & Mode</label>
-                    <span class="text-[10px] text-slate-400 font-mono">Objective Type</span>
+                    <span class="text-[10px] text-slate-300 font-mono">Objective Type</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <button data-mode="classic" class="btn-mode-select p-3 rounded-xl border bg-pink-500/20 border-pink-400 text-white text-left transition-all" data-explain="Classic Explorer Mode: Collect physical constants (Phi, Speed of Light, Planck) at your own pace without time pressure.">
                         <div class="text-xs font-bold">Classic Explorer</div>
                         <div class="text-[11px] text-pink-200 mt-0.5">Collect Constants (Φ, c, ħ)</div>
-                        <div class="text-[9px] text-slate-400">Relaxed & Educational</div>
+                        <div class="text-[9px] text-slate-300">Relaxed & Educational</div>
                     </button>
-                    <button data-mode="timeAttack" class="btn-mode-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-pink-500/40 text-slate-300 text-left transition-all" data-explain="Time Trial Mode: Race the clock before entropy increases! Pick up blue time crystals to extend your timer.">
+                    <button data-mode="timeAttack" class="btn-mode-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-pink-500/40 text-slate-300 text-left transition-all" data-explain="Time Trial: finish before the countdown ends. Blue time crystals add 8 seconds each.">
                         <div class="text-xs font-bold">Time Trial</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Beat the Entropy Timer</div>
-                        <div class="text-[9px] text-slate-400">Fast-Paced Action</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">Countdown by tier. Blue crystals add 8 seconds.</div>
+                        <div class="text-[9px] text-slate-300">Run out of time and the run ends.</div>
                     </button>
-                    <button data-mode="stealth" class="btn-mode-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-pink-500/40 text-slate-300 text-left transition-all" data-explain="Quantum Phase (Stealth): Avoid red patrolling entropy anomalies that distort Monromi on touch.">
+                    <button data-mode="stealth" class="btn-mode-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-pink-500/40 text-slate-300 text-left transition-all" data-explain="Quantum Phase: red anomalies patrol open paths. Touch one and Monromi returns to the start. Constants, key, and gateway still win.">
                         <div class="text-xs font-bold">Quantum Phase</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Evade Red Anomalies</div>
-                        <div class="text-[9px] text-slate-400">Tactical & Stealth</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">Red anomalies patrol the maze.</div>
+                        <div class="text-[9px] text-slate-300">Touch one and you return to the start.</div>
                     </button>
                 </div>
             </div>
@@ -772,28 +774,28 @@
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Color Theme & Audio Synth Pitch</label>
-                    <span class="text-[10px] text-slate-400 font-mono">Visuals & Scales</span>
+                    <span class="text-[10px] text-slate-300 font-mono">Visuals & Scales</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <button data-theme="cyberpunk" class="btn-theme-select p-3 rounded-xl border bg-emerald-500/20 border-emerald-400 text-white text-left transition-all" data-explain="Golden Phi (Cyberpunk Neon): Neon glow visuals paired with upbeat 432Hz harmonic pentatonic synth scales.">
                         <div class="text-xs font-bold">Neon Phi</div>
                         <div class="text-[10px] text-emerald-200">Cyberpunk Colors</div>
-                        <div class="text-[9px] text-slate-400">432Hz Pentatonic Synth</div>
+                        <div class="text-[9px] text-slate-300">432Hz Pentatonic Synth</div>
                     </button>
                     <button data-theme="dungeon" class="btn-theme-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/40 text-slate-300 text-left transition-all" data-explain="Ancient Earth (Dungeon Slate): Earthy slate stone theme with deep 528Hz warm acoustic bass drones.">
                         <div class="text-xs font-bold">Ancient Earth</div>
-                        <div class="text-[10px] text-slate-400">Slate Stone Visuals</div>
-                        <div class="text-[9px] text-slate-400">528Hz Acoustic Drones</div>
+                        <div class="text-[10px] text-slate-300">Slate Stone Visuals</div>
+                        <div class="text-[9px] text-slate-300">528Hz Acoustic Drones</div>
                     </button>
                     <button data-theme="synthwave" class="btn-theme-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/40 text-slate-300 text-left transition-all" data-explain="Lotus Sunset (Synthwave): Vibrant pink-violet gradients paired with bright Lydian arpeggios.">
                         <div class="text-xs font-bold">Lotus Sunset</div>
-                        <div class="text-[10px] text-slate-400">Vibrant Sunset Gradient</div>
-                        <div class="text-[9px] text-slate-400">Lydian Arpeggios</div>
+                        <div class="text-[10px] text-slate-300">Vibrant Sunset Gradient</div>
+                        <div class="text-[9px] text-slate-300">Lydian Arpeggios</div>
                     </button>
                     <button data-theme="zen" class="btn-theme-select p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/40 text-slate-300 text-left transition-all" data-explain="Cosmic Zen (Deep Emerald): Relaxing deep green palette with smooth pure-sine acoustic resonance.">
                         <div class="text-xs font-bold">Cosmic Zen</div>
-                        <div class="text-[10px] text-slate-400">Deep Emerald Palette</div>
-                        <div class="text-[9px] text-slate-400">Pure Sine Resonance</div>
+                        <div class="text-[10px] text-slate-300">Deep Emerald Palette</div>
+                        <div class="text-[9px] text-slate-300">Pure Sine Resonance</div>
                     </button>
                 </div>
             </div>
@@ -1771,6 +1773,9 @@
 
                 this.timer = 0;
                 this.timeLimit = 0;
+                this.timeLeft = 0;
+                this.phaseHits = 0;
+                this.phaseInvulnerable = 0;
                 this.timerInterval = null;
                 this.isPlaying = false;
                 this.cellSize = 32;
@@ -1810,6 +1815,7 @@
                 };
 
                 this.loadProgress();
+                this.loadDeck();
                 this.bindEvents();
                 this.bindTouch();
                 this.resizeCanvas();
@@ -1850,184 +1856,268 @@
 
                     if (type === 'geometry') {
                         title.innerText = '1. SACRED GEOMETRY PATTERN BUILDER';
-                        subtitle.innerText = 'Click to align circle radii and create the Vesica Piscis';
-                        desc.innerText = 'Sacred Geometry begins when equal circles overlap. Click "Align Radii" to match the Monad center!';
-                        state = { progress: 0, angle: 0 };
-
-                        const btnAlign = document.createElement('button');
-                        btnAlign.className = 'px-4 py-2 bg-amber-500 text-slate-950 font-bold font-orbitron text-xs rounded-xl shadow-md';
-                        btnAlign.innerText = '🔯 Align Radii (Intersect Circles)';
-                        btnAlign.onclick = () => {
-                            state.progress = Math.min(1, state.progress + 0.34);
+                        subtitle.innerText = 'Place all 19 circles of the Flower of Life, one at a time';
+                        desc.innerText = 'Two equal circles overlap to make the Vesica Piscis. Keep placing circles on the hex grid: center, ring of 6, then the outer 12. Place all 19 to finish.';
+                        const R = 33;
+                        const centers = [{ x: 0, y: 0 }];
+                        for (let i = 0; i < 6; i++) {
+                            const a = i * Math.PI / 3;
+                            centers.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+                        }
+                        for (let i = 0; i < 6; i++) {
+                            const a = i * Math.PI / 3 + Math.PI / 6;
+                            centers.push({ x: Math.cos(a) * R * Math.sqrt(3), y: Math.sin(a) * R * Math.sqrt(3) });
+                        }
+                        for (let i = 0; i < 6; i++) {
+                            const a = i * Math.PI / 3;
+                            centers.push({ x: Math.cos(a) * R * 2, y: Math.sin(a) * R * 2 });
+                        }
+                        state = { placed: 0, total: centers.length, won: false };
+                        const btnPlace = document.createElement('button');
+                        btnPlace.className = 'px-4 py-2 bg-amber-500 text-slate-950 font-bold font-orbitron text-xs rounded-xl shadow-md';
+                        btnPlace.innerText = 'Place next circle (0 / 19)';
+                        const placeNext = () => {
+                            if (state.won) return;
+                            state.placed = Math.min(state.total, state.placed + 1);
                             this.synth.playSFX('star');
-                            if (state.progress >= 1) {
+                            btnPlace.innerText = 'Place next circle (' + state.placed + ' / 19)';
+                            canvas.dataset.placed = String(state.placed);
+                            if (state.placed >= state.total) {
+                                state.won = true;
+                                canvas.dataset.won = 'true';
+                                btnPlace.innerText = 'Flower complete: 19 / 19';
+                                btnPlace.disabled = true;
                                 this.synth.playSFX('win');
-                                desc.innerHTML = `<span class="text-amber-300 font-bold">✨ Vesica Piscis & Flower of Life Realized!</span><br/>
-                                <b class="text-amber-200">The Vesica Piscis is/symbolizes:</b> The sacred intersection of two circles (√3 ratio), representing unity emerging from duality, the eye of consciousness, and the geometric birth of light.<br/>
-                                <b class="text-emerald-300">The Flower of Life is/symbolizes:</b> The universal matrix of creation composed of 19 overlapping circles, a pattern people compare to shapes in nature. That is symbolism, not a physical model.`;
+                                desc.innerHTML = '<span class="text-amber-300 font-bold">Flower of Life complete: all 19 circles placed.</span><br/>Center, ring of 6, outer 12. People compare this pattern to shapes in nature. That is symbolism, not a physical model.';
+                            } else {
+                                desc.innerText = 'Circles placed: ' + state.placed + ' of 19. ' +
+                                    (state.placed === 1 ? 'The center is set. Now the ring of 6.' :
+                                     state.placed <= 7 ? 'First ring done at 7. Now the outer 12.' :
+                                     'Outer ring growing. Keep placing.');
                             }
                         };
-                        buttons.appendChild(btnAlign);
-
+                        btnPlace.onclick = placeNext;
+                        canvas.onclick = placeNext;
+                        canvas.dataset.placed = '0';
+                        canvas.dataset.total = '19';
+                        canvas.dataset.won = 'false';
+                        buttons.appendChild(btnPlace);
                         const runGeo = () => {
-                            state.angle += 0.02;
                             ctx.fillStyle = '#05050D';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            const cx = canvas.width / 2;
-                            const cy = canvas.height / 2;
-                            const dist = (1 - state.progress) * 70 + 25;
-
-                            ctx.strokeStyle = '#FBBF24';
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            ctx.arc(cx - dist, cy, 45, 0, Math.PI * 2);
-                            ctx.stroke();
-                            ctx.beginPath();
-                            ctx.arc(cx + dist, cy, 45, 0, Math.PI * 2);
-                            ctx.stroke();
-
-                            if (state.progress > 0.6) {
-                                ctx.strokeStyle = '#34D399';
-                                ctx.beginPath();
-                                ctx.arc(cx, cy - 35, 45, 0, Math.PI * 2);
-                                ctx.stroke();
-                                ctx.beginPath();
-                                ctx.arc(cx, cy + 35, 45, 0, Math.PI * 2);
-                                ctx.stroke();
-                            }
-
+                            const cx = canvas.width / 2, cy = canvas.height / 2;
+                            // faint guides for circles not placed yet
+                            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+                            ctx.lineWidth = 1;
+                            centers.forEach(c => {
+                                ctx.beginPath(); ctx.arc(cx + c.x, cy + c.y, R, 0, Math.PI * 2); ctx.stroke();
+                            });
+                            const colors = ['#FBBF24', '#34D399', '#38BDF8', '#C084FC'];
+                            centers.slice(0, state.placed).forEach((c, i) => {
+                                ctx.strokeStyle = colors[i === 0 ? 0 : i <= 6 ? 1 : i <= 12 ? 2 : 3];
+                                ctx.lineWidth = 2;
+                                ctx.beginPath(); ctx.arc(cx + c.x, cy + c.y, R, 0, Math.PI * 2); ctx.stroke();
+                            });
+                            ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 11px monospace';
+                            ctx.fillText('Circles placed: ' + state.placed + ' / 19', 8, 16);
                             gameLoopId = requestAnimationFrame(runGeo);
                         };
                         runGeo();
                     } else if (type === 'quantum') {
                         title.innerText = '2. QUANTUM WAVE-PARTICLE EXPERIMENTAL LAB';
-                        subtitle.innerText = 'Observe Quantum Wave Interference vs. Detector Wavefunction Collapse';
-                        desc.innerHTML = '<span class="text-purple-300 font-bold">What You Learn:</span> Unobserved light spreads out as a wave through BOTH slits, overlapping into alternating bright & dark interference stripes. When an observer detector is switched ON to measure which slit a photon enters, the wave function collapses instantly into 2 sharp particle bands!';
-                        state = { observed: false, photons: [], countsSlitA: 0, countsSlitB: 0 };
-
+                        subtitle.innerText = 'Photons hit a wall with two slits. Only slit photons get through.';
+                        desc.innerHTML = '<span class="text-purple-300 font-bold">What you learn:</span> Emit photons. The wall blocks every photon that misses both slits. With the detector off, hits build bright and dark interference stripes. With the detector on, hits pile into two bands, one behind each slit.';
+                        const wallX = 130, screenX = canvas.width - 28;
+                        const slits = [{ y0: 80, y1: 105, cy: 92 }, { y0: 135, y1: 160, cy: 147 }];
+                        state = { observed: false, photons: [], hits: [], blocked: 0, passed: 0, lastT: performance.now() };
+                        const syncData = () => {
+                            canvas.dataset.blocked = String(state.blocked);
+                            canvas.dataset.passed = String(state.passed);
+                            canvas.dataset.hits = String(state.hits.length);
+                            canvas.dataset.observed = String(state.observed);
+                        };
+                        syncData();
                         const btnObs = document.createElement('button');
                         btnObs.className = 'px-3 py-2 bg-purple-900 border border-purple-400 text-purple-200 font-bold text-xs rounded-xl transition-all';
-                        btnObs.innerText = '👁️ Observer Detector: OFF (Wave Interference)';
+                        btnObs.innerText = 'Detector: OFF (stripes form)';
                         btnObs.onclick = () => {
                             state.observed = !state.observed;
+                            state.hits = []; state.blocked = 0; state.passed = 0; state.photons = [];
+                            syncData();
                             this.synth.playSFX('key');
-                            if (state.observed) {
-                                btnObs.innerText = '👁️ Observer Detector: ON (Wavefunction Collapse)';
-                                btnObs.className = 'px-3 py-2 bg-amber-900 border border-amber-400 text-amber-200 font-bold text-xs rounded-xl transition-all';
-                                desc.innerHTML = '<span class="text-amber-300 font-bold">🔬 DETECTOR ACTIVATED:</span> Measurement destroys quantum phase superposition! Photons lose wave interference and form 2 distinct physical particle lines behind Slit A & B.';
-                            } else {
-                                btnObs.innerText = '👁️ Observer Detector: OFF (Wave Interference)';
-                                btnObs.className = 'px-3 py-2 bg-purple-900 border border-purple-400 text-purple-200 font-bold text-xs rounded-xl transition-all';
-                                desc.innerHTML = '<span class="text-purple-300 font-bold">🌊 UNDETECTED WAVE:</span> Single photons pass through BOTH slits simultaneously as probability waves, interfering with themselves to form multi-stripe wave patterns.';
-                            }
+                            btnObs.innerText = state.observed ? 'Detector: ON (two bands)' : 'Detector: OFF (stripes form)';
+                            desc.innerText = state.observed
+                                ? 'Detector on: each photon is measured at a slit, so hits form two bands. Emit a beam and watch.'
+                                : 'Detector off: no which-slit measurement, so hits build interference stripes. Emit a beam and watch.';
                         };
-
                         const btnFire = document.createElement('button');
                         btnFire.className = 'px-3 py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl shadow-md';
-                        btnFire.innerText = '⚡ Emit Quantum Beam';
+                        btnFire.innerText = 'Emit photons';
                         btnFire.onclick = () => {
                             this.synth.playSFX('move');
-                            for (let i = 0; i < 12; i++) {
-                                state.photons.push({ x: 25, y: canvas.height / 2 + (Math.random() - 0.5) * 30, vx: 2.8 + Math.random() * 0.8, slit: Math.random() > 0.5 ? 'A' : 'B' });
+                            for (let i = 0; i < 120; i++) {
+                                state.photons.push({
+                                    x: 18 - Math.random() * 60,
+                                    y: 24 + Math.random() * (canvas.height - 48),
+                                    vx: 240 + Math.random() * 90,
+                                    stage: 'in', landY: null
+                                });
                             }
                         };
-
                         buttons.appendChild(btnObs);
                         buttons.appendChild(btnFire);
-
+                        const sampleLanding = (slit) => {
+                            if (state.observed) {
+                                // two bands: gaussian-ish around the slit center
+                                return slit.cy + (Math.random() + Math.random() + Math.random() - 1.5) * 16;
+                            }
+                            // interference stripes: rejection sample cos^2 fringes
+                            for (let tries = 0; tries < 40; tries++) {
+                                const y = 14 + Math.random() * (canvas.height - 28);
+                                const fringe = Math.pow(Math.cos((y - canvas.height / 2) * 0.11), 2);
+                                const envelope = Math.exp(-Math.pow(y - canvas.height / 2, 2) / (2 * 78 * 78));
+                                if (Math.random() < fringe * envelope) return y;
+                            }
+                            return canvas.height / 2;
+                        };
                         const runQuantum = () => {
+                            const nowT = performance.now();
+                            const dtSec = Math.min(0.1, Math.max(0, (nowT - state.lastT) / 1000));
+                            state.lastT = nowT;
                             ctx.fillStyle = '#05050D';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                            // Draw Slit Wall Barrier
-                            ctx.fillStyle = '#4C1D95';
-                            ctx.fillRect(130, 10, 10, 70);
-                            ctx.fillRect(130, 105, 10, 30);
-                            ctx.fillRect(130, 160, 10, 70);
-
-                            // Slit labels & Detector Glow
-                            ctx.fillStyle = state.observed ? '#F59E0B' : '#A855F7';
-                            ctx.font = '10px monospace';
-                            ctx.fillText(state.observed ? 'Slit A [DETECTOR ON]' : 'Slit A [WAVE]', 135, 98);
-                            ctx.fillText(state.observed ? 'Slit B [DETECTOR ON]' : 'Slit B [WAVE]', 135, 155);
-
-                            if (!state.observed) {
-                                // Wave propagation visualization
-                                ctx.strokeStyle = 'rgba(167, 139, 250, 0.4)';
-                                ctx.lineWidth = 1.5;
-                                const timeOffset = (Date.now() * 0.04) % 25;
-                                for (let r = 5; r < 190; r += 18) {
-                                    ctx.beginPath();
-                                    ctx.arc(135, 87, r + timeOffset, -Math.PI / 2, Math.PI / 2);
-                                    ctx.stroke();
-                                    ctx.beginPath();
-                                    ctx.arc(135, 145, r + timeOffset, -Math.PI / 2, Math.PI / 2);
-                                    ctx.stroke();
-                                }
-
-                                // Render wave interference intensity screen
-                                for (let y = 0; y < canvas.height; y += 2) {
-                                    const normY = (y - canvas.height / 2) * 0.065;
-                                    const intensity = Math.pow(Math.cos(normY), 2) * Math.pow(Math.sin(normY * 2.2) / (normY * 2.2 || 1), 2);
-                                    ctx.fillStyle = `rgba(167, 139, 250, ${Math.max(0.04, intensity)})`;
-                                    ctx.fillRect(canvas.width - 25, y, 20, 2);
-                                }
-                            } else {
-                                // Observed particle detector beams & target screen
-                                ctx.fillStyle = 'rgba(245, 158, 11, 0.9)';
-                                ctx.fillRect(canvas.width - 25, 55, 20, 35);
-                                ctx.fillRect(canvas.width - 25, 135, 20, 35);
-                                ctx.fillStyle = '#FDE68A';
-                                ctx.font = '9px monospace';
-                                ctx.fillText('Particle Band A', canvas.width - 95, 75);
-                                ctx.fillText('Particle Band B', canvas.width - 95, 155);
+                            ctx.fillStyle = '#FDE68A'; ctx.font = '10px monospace';
+                            ctx.fillText('source', 8, 16);
+                            ctx.fillText('Blocked: ' + state.blocked, 8, canvas.height - 22);
+                            ctx.fillText('Through: ' + state.passed, 8, canvas.height - 8);
+                            // wall with two real gaps
+                            ctx.fillStyle = '#6D28D9';
+                            ctx.fillRect(wallX, 0, 10, slits[0].y0);
+                            ctx.fillRect(wallX, slits[0].y1, 10, slits[1].y0 - slits[0].y1);
+                            ctx.fillRect(wallX, slits[1].y1, 10, canvas.height - slits[1].y1);
+                            ctx.fillStyle = '#E9D5FF'; ctx.font = '10px monospace';
+                            ctx.fillText('slit A', wallX + 14, slits[0].cy + 3);
+                            ctx.fillText('slit B', wallX + 14, slits[1].cy + 3);
+                            if (state.observed) {
+                                ctx.fillStyle = '#F59E0B';
+                                ctx.fillRect(wallX - 4, slits[0].y0, 3, slits[0].y1 - slits[0].y0);
+                                ctx.fillRect(wallX - 4, slits[1].y0, 3, slits[1].y1 - slits[1].y0);
                             }
-
-                            state.photons.forEach((p, idx) => {
-                                p.x += p.vx;
+                            // screen and accumulated hits
+                            ctx.fillStyle = '#1E293B';
+                            ctx.fillRect(screenX, 0, 20, canvas.height);
+                            const bins = {};
+                            state.hits.forEach(y => { const b = Math.floor(y / 4) * 4; bins[b] = (bins[b] || 0) + 1; });
+                            Object.keys(bins).forEach(b => {
+                                const w = Math.min(17, 3 + bins[b] * 2.2);
+                                ctx.fillStyle = state.observed ? 'rgba(251,191,36,0.85)' : 'rgba(192,132,252,0.85)';
+                                ctx.fillRect(screenX + 2, Number(b), w, 3);
+                            });
+                            ctx.fillStyle = '#E2E8F0'; ctx.font = '10px monospace';
+                            ctx.fillText(state.observed ? 'two bands' : 'stripes', screenX - 52, 16);
+                            state.photons = state.photons.filter(p => {
+                                p.x += p.vx * dtSec;
+                                if (p.stage === 'in' && p.x >= wallX) {
+                                    const slit = slits.find(sl => p.y >= sl.y0 && p.y <= sl.y1);
+                                    if (!slit) {
+                                        state.blocked++;
+                                        syncData();
+                                        ctx.fillStyle = '#F87171';
+                                        ctx.fillRect(wallX - 3, p.y, 4, 4);
+                                        return false;
+                                    }
+                                    state.passed++;
+                                    p.stage = 'out';
+                                    p.x = wallX + 12;
+                                    p.y = slit.cy;
+                                    p.landY = sampleLanding(slit);
+                                    syncData();
+                                }
+                                if (p.stage === 'out') {
+                                    const span = screenX - (wallX + 12);
+                                    const done = (p.x - (wallX + 12)) / span;
+                                    p.y = p.y + (p.landY - p.y) * Math.min(1, (p.vx * dtSec) / Math.max(1, screenX - p.x));
+                                    if (p.x >= screenX) {
+                                        state.hits.push(p.landY);
+                                        if (state.hits.length > 900) state.hits.shift();
+                                        syncData();
+                                        return false;
+                                    }
+                                }
                                 ctx.fillStyle = state.observed ? '#FBBF24' : '#C084FC';
                                 ctx.fillRect(p.x, p.y, 4, 4);
-                                if (p.x > canvas.width - 30) state.photons.splice(idx, 1);
+                                return p.x < canvas.width;
                             });
-
                             gameLoopId = requestAnimationFrame(runQuantum);
                         };
                         runQuantum();
                     } else if (type === 'audio') {
                         title.innerText = '3. 432Hz HARMONIC TUNING MATCHER';
-                        subtitle.innerText = 'Adjust frequency slider to match target 432Hz harmonic wave';
-                        desc.innerText = 'Pythagorean 432Hz tuning is based on natural integer proportions (Φ). Tune the slider until your wave aligns with the target pitch!';
-                        state = { userFreq: 350 };
-
+                        subtitle.innerText = 'Hear the target tone, then match it by ear and by wave';
+                        desc.innerText = 'Play the target tone. Then slide your tone and play it. Close pitches beat against each other. At 432 Hz the beating stops and the waves line up. 432 Hz is a tuning preference, not a proven health effect.';
+                        state = { userFreq: 350, targetPlays: 0, userPlays: 0, matched: false };
+                        canvas.dataset.targetPlays = '0';
+                        canvas.dataset.userPlays = '0';
+                        canvas.dataset.matched = 'false';
                         const slider = document.createElement('input');
                         slider.type = 'range';
                         slider.min = '300';
                         slider.max = '500';
                         slider.value = '350';
-                        slider.className = 'w-48 accent-cyan-400 cursor-pointer';
-
+                        slider.className = 'w-40 accent-cyan-400 cursor-pointer';
+                        slider.setAttribute('aria-label', 'Your tone frequency in hertz');
                         const freqLabel = document.createElement('span');
                         freqLabel.className = 'text-xs font-mono font-bold text-cyan-300';
-                        freqLabel.innerText = '350 Hz';
-
-                        slider.oninput = (e) => {
-                            state.userFreq = parseInt(e.target.value);
-                            freqLabel.innerText = `${state.userFreq} Hz`;
-                            if (Math.abs(state.userFreq - 432) < 4) {
-                                this.synth.playSFX('win');
-                                desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Perfect 432Hz Alignment Reached!</span><br/>Notice how the standing wave smooths into perfect harmonic resonance with zero acoustic beating!';
+                        freqLabel.innerText = 'Your tone: 350 Hz';
+                        const playTone = (freq, which) => {
+                            if (!this.synth.isEnabled) {
+                                desc.innerText = 'Sound is off. Turn sound on with the speaker button up top, then play the tones. The waves still show the match.';
+                                return;
+                            }
+                            this.synth.playTone(freq, 1.4, 'sine', 0.18);
+                            if (which === 'target') state.targetPlays++; else state.userPlays++;
+                            canvas.dataset.targetPlays = String(state.targetPlays);
+                            canvas.dataset.userPlays = String(state.userPlays);
+                        };
+                        const btnTarget = document.createElement('button');
+                        btnTarget.className = 'px-3 py-2 font-bold text-xs rounded-xl shadow-md';
+                        btnTarget.style.background = '#10b981';
+                        btnTarget.style.color = '#020617';
+                        btnTarget.style.minHeight = '44px';
+                        btnTarget.innerText = 'Play target tone';
+                        btnTarget.onclick = () => playTone(432, 'target');
+                        const btnUser = document.createElement('button');
+                        btnUser.className = 'px-3 py-2 font-bold text-xs rounded-xl shadow-md';
+                        btnUser.style.background = '#06b6d4';
+                        btnUser.style.color = '#020617';
+                        btnUser.style.minHeight = '44px';
+                        btnUser.innerText = 'Play your tone';
+                        btnUser.onclick = () => playTone(state.userFreq, 'user');
+                        const checkMatch = () => {
+                            const diff = Math.abs(state.userFreq - 432);
+                            state.matched = diff <= 3;
+                            canvas.dataset.matched = String(state.matched);
+                            if (state.matched) {
+                                desc.innerHTML = '<span class="text-emerald-300 font-bold">Matched at ' + state.userFreq + ' Hz.</span><br/>Play target, then yours: same pitch, no beating, waves aligned.';
+                            } else {
+                                desc.innerText = 'Your tone is ' + state.userFreq + ' Hz, ' + diff + ' Hz ' +
+                                    (state.userFreq < 432 ? 'below' : 'above') + ' the target. Play both tones and listen for the beating to slow down.';
                             }
                         };
-
+                        slider.oninput = (e) => {
+                            state.userFreq = parseInt(e.target.value);
+                            freqLabel.innerText = 'Your tone: ' + state.userFreq + ' Hz';
+                            checkMatch();
+                        };
+                        slider.onchange = () => playTone(state.userFreq, 'user');
+                        buttons.appendChild(btnTarget);
+                        buttons.appendChild(btnUser);
                         buttons.appendChild(slider);
                         buttons.appendChild(freqLabel);
-
                         const runAudio = () => {
                             ctx.fillStyle = '#05050D';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
                             const t = Date.now() * 0.005;
-
-                            // Draw Target 432Hz Wave (Emerald)
                             ctx.strokeStyle = '#34D399';
                             ctx.lineWidth = 2;
                             ctx.beginPath();
@@ -2036,8 +2126,6 @@
                                 if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                             }
                             ctx.stroke();
-
-                            // Draw User Wave (Cyan)
                             ctx.strokeStyle = '#38BDF8';
                             ctx.lineWidth = 1.5;
                             ctx.beginPath();
@@ -2047,18 +2135,38 @@
                                 if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                             }
                             ctx.stroke();
-
+                            ctx.fillStyle = '#6EE7B7'; ctx.font = 'bold 11px monospace';
+                            ctx.fillText('Target 432 Hz', 8, 16);
+                            ctx.fillStyle = '#7DD3FC';
+                            ctx.fillText('Yours ' + state.userFreq + ' Hz', 8, 32);
                             gameLoopId = requestAnimationFrame(runAudio);
                         };
                         runAudio();
                     } else if (type === 'entropy') {
                         title.innerText = '4. THERMAL ENTROPY REVERSER';
-                        subtitle.innerText = 'Entropy spreads disorder: tap chaos cells to restore order';
-                        desc.innerText = 'Entropy (ΔS) says energy spreads and order decays. Chaos cells appear on their own: tap one to cool it back to order. Restore 12 to win!';
-                        state = { cells: [], restored: 0, won: false, lastFlip: Date.now() };
-                        for (let i = 0; i < 25; i++) state.cells.push(0);
+                        subtitle.innerText = 'Tap chaos cells to cool them. Chaos spreads faster and faster.';
+                        const WIN_AT = 12, LOSE_AT = 15;
+                        const startEntropy = () => {
+                            state = { cells: Array(25).fill(0), restored: 0, won: false, lost: false,
+                                lastFlip: Date.now(), startedAt: Date.now() };
+                            canvas.dataset.restored = '0';
+                            canvas.dataset.chaos = '0';
+                            canvas.dataset.won = 'false';
+                            canvas.dataset.lost = 'false';
+                            desc.innerText = 'Restore ' + WIN_AT + ' cells to win. If chaos reaches ' + LOSE_AT +
+                                ' of 25 cells, disorder wins. Chaos spawns faster the longer you play.';
+                        };
+                        startEntropy();
+                        const btnRetry = document.createElement('button');
+                        btnRetry.className = 'px-3 py-2 font-bold text-xs rounded-xl shadow-md';
+                        btnRetry.style.background = '#ec4899';
+                        btnRetry.style.color = '#020617';
+                        btnRetry.style.minHeight = '44px';
+                        btnRetry.innerText = 'Restart';
+                        btnRetry.onclick = () => { this.synth.playSFX('key'); startEntropy(); };
+                        buttons.appendChild(btnRetry);
                         const eSize = 38, eGap = 4;
-                        const eOx = (canvas.width - (5 * eSize + 4 * eGap)) / 2, eOy = 26;
+                        const eOx = (canvas.width - (5 * eSize + 4 * eGap)) / 2, eOy = 30;
                         const cellAt = (mx, my) => {
                             const c = Math.floor((mx - eOx) / (eSize + eGap));
                             const r = Math.floor((my - eOy) / (eSize + eGap));
@@ -2067,39 +2175,62 @@
                             return r * 5 + c;
                         };
                         canvas.onclick = (e) => {
+                            if (state.won || state.lost) return;
                             const rect = canvas.getBoundingClientRect();
                             const mx = (e.clientX - rect.left) * canvas.width / rect.width;
                             const my = (e.clientY - rect.top) * canvas.height / rect.height;
                             const idx = cellAt(mx, my);
-                            if (idx >= 0 && state.cells[idx] === 1 && !state.won) {
+                            if (idx >= 0 && state.cells[idx] === 1) {
                                 state.cells[idx] = 0;
                                 state.restored++;
+                                canvas.dataset.restored = String(state.restored);
+                                canvas.dataset.chaos = String(state.cells.filter(v => v === 1).length);
                                 this.synth.playSFX('star');
-                                if (state.restored >= 12) {
+                                if (state.restored >= WIN_AT) {
                                     state.won = true;
+                                    canvas.dataset.won = 'true';
                                     state.cells.fill(0);
+                                    canvas.dataset.chaos = '0';
                                     this.synth.playSFX('win');
-                                    desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Thermal Equilibrium Restored!</span><br/>You fought entropy and won: 12 cells cooled back to order. In the real universe, order always costs energy: and that is why stars shine.';
+                                    desc.innerHTML = '<span class="text-emerald-300 font-bold">Thermal equilibrium restored.</span><br/>You cooled ' + WIN_AT + ' cells before chaos took the board. Keeping order costs energy: that is the lesson.';
                                 } else {
-                                    desc.innerText = 'Restored ' + state.restored + ' / 12: keep cooling the chaos cells!';
+                                    desc.innerText = 'Restored ' + state.restored + ' of ' + WIN_AT + '. Chaos cells: ' +
+                                        state.cells.filter(v => v === 1).length + ' of ' + LOSE_AT + ' allowed. Keep cooling.';
                                 }
                             }
                         };
                         const runEntropy = () => {
                             const now = Date.now();
-                            if (!state.won && now - state.lastFlip > 500) {
-                                state.lastFlip = now;
-                                const ordered = [];
-                                state.cells.forEach((v, i) => { if (v === 0) ordered.push(i); });
-                                if (ordered.length) state.cells[ordered[Math.floor(Math.random() * ordered.length)]] = 1;
+                            if (!state.won && !state.lost) {
+                                const elapsed = (now - state.startedAt) / 1000;
+                                const interval = Math.max(190, 680 - elapsed * 55 - state.restored * 12);
+                                if (now - state.lastFlip > interval) {
+                                    state.lastFlip = now;
+                                    const ordered = [];
+                                    state.cells.forEach((v, i) => { if (v === 0) ordered.push(i); });
+                                    if (ordered.length) {
+                                        state.cells[ordered[Math.floor(Math.random() * ordered.length)]] = 1;
+                                        const chaos = state.cells.filter(v => v === 1).length;
+                                        canvas.dataset.chaos = String(chaos);
+                                        if (chaos >= LOSE_AT) {
+                                            state.lost = true;
+                                            canvas.dataset.lost = 'true';
+                                            this.synth.playSFX('bump');
+                                            desc.innerHTML = '<span class="text-red-300 font-bold">Disorder wins.</span><br/>Chaos reached ' + LOSE_AT +
+                                                ' of 25 cells. You restored ' + state.restored + ' of ' + WIN_AT + '. Tap Restart and cool faster.';
+                                        }
+                                    }
+                                }
                             }
                             ctx.fillStyle = '#05050D';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            const orderedCount = state.cells.filter(v => v === 0).length;
-                            ctx.fillStyle = '#134e4a';
-                            ctx.fillRect(eOx, 6, 5 * eSize + 4 * eGap, 8);
-                            ctx.fillStyle = '#34D399';
-                            ctx.fillRect(eOx, 6, (5 * eSize + 4 * eGap) * orderedCount / 25, 8);
+                            const chaos = state.cells.filter(v => v === 1).length;
+                            ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 11px monospace';
+                            ctx.fillText('Restored ' + state.restored + '/' + WIN_AT + '   Chaos ' + chaos + '/' + LOSE_AT, eOx, 16);
+                            ctx.fillStyle = '#450a0a';
+                            ctx.fillRect(eOx, 20, 5 * eSize + 4 * eGap, 6);
+                            ctx.fillStyle = '#F87171';
+                            ctx.fillRect(eOx, 20, (5 * eSize + 4 * eGap) * Math.min(1, chaos / LOSE_AT), 6);
                             for (let r = 0; r < 5; r++) {
                                 for (let c = 0; c < 5; c++) {
                                     const x = eOx + c * (eSize + eGap), y = eOy + r * (eSize + eGap);
@@ -2127,7 +2258,7 @@
                     } else if (type === 'gravity') {
                         title.innerText = '5. GRAVITY WELL LENS';
                         subtitle.innerText = 'Mass bends space: bend a photon into the target orbit';
-                        desc.innerText = 'General relativity: heavy mass bends the fabric of space, and light follows the curve. Slide the mass, then emit a photon and bend it into the green target ring!';
+                        desc.innerText = 'General relativity: heavy mass bends the fabric of space, and light follows the curve. Set the mass first: the slider locks while the photon flies. Bend it into the green target ring.';
                         state = { mass: 50, photon: null, trail: [], done: false };
                         const gStar = { x: 200, y: 85 };
                         const gTarget = { x: 332, y: 55, r: 22 };
@@ -2144,16 +2275,35 @@
                         const btnEmit = document.createElement('button');
                         btnEmit.className = 'px-3 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-md';
                         btnEmit.innerText = '💫 Emit Photon';
+                        const setMassLocked = (locked) => {
+                            massSlider.disabled = locked;
+                            massSlider.style.opacity = locked ? '0.45' : '1';
+                            massLabel.innerText = 'Mass ' + state.mass + (locked ? ' (locked)' : '');
+                            canvas.dataset.massLocked = String(locked);
+                        };
+                        canvas.dataset.massLocked = 'false';
                         btnEmit.onclick = () => {
                             if (state.photon || state.done) return;
                             state.photon = { x: 12, y: 205, vx: 2.4, vy: 0 };
                             state.trail = [];
+                            setMassLocked(true);
+                            btnEmit.disabled = true;
                             this.synth.playSFX('move');
-                            desc.innerText = 'Photon away: watch it bend around the well!';
+                            desc.innerText = 'Photon away. Mass is locked until it lands, is swallowed, or leaves. Watch it bend.';
+                        };
+                        const btnResetGravity = document.createElement('button');
+                        btnResetGravity.className = 'px-3 py-2 bg-slate-800 border border-indigo-400/60 text-indigo-200 font-bold text-xs rounded-xl';
+                        btnResetGravity.innerText = 'Reset';
+                        btnResetGravity.onclick = () => {
+                            state.photon = null; state.trail = []; state.done = false;
+                            setMassLocked(false);
+                            btnEmit.disabled = false;
+                            desc.innerText = 'Reset. Set the mass, then emit a photon.';
                         };
                         buttons.appendChild(massSlider);
                         buttons.appendChild(massLabel);
                         buttons.appendChild(btnEmit);
+                        buttons.appendChild(btnResetGravity);
                         const runGravity = () => {
                             ctx.fillStyle = '#05050D';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2183,14 +2333,20 @@
                                 if (dT < gTarget.r) {
                                     state.done = true;
                                     state.photon = null;
+                                    setMassLocked(false);
+                                    btnEmit.disabled = true;
                                     this.synth.playSFX('win');
                                     desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Photon Bent Into Focus!</span><br/>At mass ' + state.mass + ', the well curved light exactly into the target orbit. That is gravitational lensing: galaxies do this to light from objects behind them.';
                                 } else if (d < starR + 5) {
                                     state.photon = null;
+                                    setMassLocked(false);
+                                    btnEmit.disabled = state.done;
                                     this.synth.playSFX('bump');
                                     desc.innerText = 'Swallowed by the well: try less mass, then emit again.';
                                 } else if (p.x > canvas.width + 10 || p.y < -10 || p.y > canvas.height + 10) {
                                     state.photon = null;
+                                    setMassLocked(false);
+                                    btnEmit.disabled = state.done;
                                     this.synth.playSFX('bump');
                                     desc.innerText = p.y < gTarget.y ? 'Bent too far: try less mass, then emit again.' : 'Not enough bend: try more mass, then emit again.';
                                 }
@@ -2209,13 +2365,13 @@
                         runGravity();
                     } else if (type === 'fractal') {
                         title.innerText = '6. INFINITE FRACTAL ZOOMER';
-                        subtitle.innerText = 'Simple equations, infinite patterns: click to zoom deeper';
-                        desc.innerText = 'The Mandelbrot set comes from one simple rule: z = z² + c, repeated. Click the canvas to zoom into that point. Reach depth 6 to find infinity inside!';
-                        state = { cx: -0.5, cy: 0, scale: 2.6, depth: 0, won: false };
+                        subtitle.innerText = 'Zoom to depth 6 with real detail on screen';
+                        desc.innerText = 'The Mandelbrot set comes from one rule: z = z squared + c, repeated. Click near a glowing edge to zoom. Reach depth 6 with pattern visible to win. A blank screen does not count.';
+                        state = { cx: -0.5, cy: 0, scale: 2.6, depth: 0, won: false, detail: 1, interior: 0 };
                         const renderFractal = () => {
                             const img = ctx.createImageData(canvas.width, canvas.height);
-                            const maxIter = 64;
-                            let interior = 0;
+                            const maxIter = 80 + state.depth * 35;
+                            let interior = 0, colored = 0;
                             for (let py = 0; py < canvas.height; py++) {
                                 for (let px = 0; px < canvas.width; px++) {
                                     const re = state.cx + (px - canvas.width / 2) * (state.scale / canvas.width);
@@ -2224,17 +2380,37 @@
                                     while (zr * zr + zi * zi <= 4 && it < maxIter) { const t = zr * zr - zi * zi + re; zi = 2 * zr * zi + im; zr = t; it++; }
                                     const idx = (py * canvas.width + px) * 4;
                                     if (it === maxIter) { interior++; img.data[idx] = 5; img.data[idx + 1] = 5; img.data[idx + 2] = 13; }
-                                    else { const tt = it / maxIter; img.data[idx] = Math.floor(251 * tt); img.data[idx + 1] = Math.floor(191 * tt * tt); img.data[idx + 2] = Math.floor(36 + 200 * tt); }
+                                    else {
+                                        if (it > 2) colored++;
+                                        const tt = it / maxIter;
+                                        img.data[idx] = Math.floor(251 * tt);
+                                        img.data[idx + 1] = Math.floor(191 * tt * tt);
+                                        img.data[idx + 2] = Math.floor(36 + 200 * tt);
+                                    }
                                     img.data[idx + 3] = 255;
                                 }
                             }
                             ctx.putImageData(img, 0, 0);
+                            const total = canvas.width * canvas.height;
+                            state.interior = interior / total;
+                            state.detail = colored / total;
+                            canvas.dataset.depth = String(state.depth);
+                            canvas.dataset.detail = state.detail.toFixed(3);
+                            canvas.dataset.interior = state.interior.toFixed(3);
+                            canvas.dataset.won = String(state.won);
+                            ctx.fillStyle = 'rgba(2,6,23,0.72)';
+                            ctx.fillRect(0, 0, canvas.width, 34);
                             ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 11px monospace';
-                            ctx.fillText('Depth ' + state.depth + ' / 6: click to zoom in', 8, 16);
-                            if (interior / (canvas.width * canvas.height) > 0.85) {
+                            ctx.fillText('Depth ' + state.depth + ' / 6   Center ' + state.cx.toFixed(4) + ', ' + state.cy.toFixed(4), 8, 14);
+                            ctx.fillStyle = '#A7F3D0';
+                            ctx.fillText('Detail on screen: ' + Math.round(state.detail * 100) + '%', 8, 28);
+                            if (state.interior > 0.95 || state.detail < 0.02) {
+                                ctx.fillStyle = 'rgba(2,6,23,0.8)';
+                                ctx.fillRect(0, canvas.height - 24, canvas.width, 24);
                                 ctx.fillStyle = '#FBBF24'; ctx.font = 'bold 11px monospace';
-                                ctx.fillText('Deep inside the set: click near the glowing edge!', 8, canvas.height - 8);
+                                ctx.fillText('Nearly blank: zoom out or click a glowing edge.', 8, canvas.height - 8);
                             }
+                            return state.detail >= 0.02 && state.interior <= 0.95;
                         };
                         renderFractal();
                         canvas.onclick = (e) => {
@@ -2247,24 +2423,41 @@
                             state.scale /= 2.5;
                             state.depth++;
                             this.synth.playSFX('move');
-                            renderFractal();
-                            if (state.depth >= 6) {
+                            const hasDetail = renderFractal();
+                            if (state.depth >= 6 && hasDetail) {
                                 state.won = true;
+                                canvas.dataset.won = 'true';
                                 this.synth.playSFX('win');
-                                desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Infinite Recursion Reached!</span><br/>Six zooms in and the pattern never ends: the same spirals repeat at every scale. That is self-similarity: one equation, endless worlds.';
+                                desc.innerHTML = '<span class="text-emerald-300 font-bold">Depth 6 reached with detail on screen.</span><br/>Center ' +
+                                    state.cx.toFixed(4) + ', ' + state.cy.toFixed(4) + '. The same spirals repeat at every scale: self-similarity from one equation.';
+                            } else if (state.depth >= 6 && !hasDetail) {
+                                desc.innerText = 'Depth ' + state.depth + ', but the screen is nearly blank. That does not count as a win. Zoom out, then click a glowing edge.';
                             } else {
-                                desc.innerText = 'Depth ' + state.depth + ' / 6: the pattern repeats at every scale. Keep zooming!';
+                                desc.innerText = 'Depth ' + state.depth + ' of 6. Center ' + state.cx.toFixed(4) + ', ' + state.cy.toFixed(4) +
+                                    '. Detail on screen: ' + Math.round(state.detail * 100) + '%. Keep zooming near edges.';
                             }
+                        };
+                        const btnZoomOut = document.createElement('button');
+                        btnZoomOut.className = 'px-3 py-2 bg-slate-800 border border-teal-400/60 text-teal-200 font-bold text-xs rounded-xl';
+                        btnZoomOut.innerText = 'Zoom out';
+                        btnZoomOut.onclick = () => {
+                            if (state.depth <= 0) return;
+                            state.scale *= 2.5;
+                            state.depth--;
+                            state.won = false;
+                            renderFractal();
+                            desc.innerText = 'Zoomed out to depth ' + state.depth + ' of 6. Click a glowing edge to go deeper.';
                         };
                         const btnReset = document.createElement('button');
                         btnReset.className = 'px-3 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-md';
-                        btnReset.innerText = '↺ Reset View';
+                        btnReset.innerText = 'Reset view';
                         btnReset.onclick = () => {
                             state.cx = -0.5; state.cy = 0; state.scale = 2.6; state.depth = 0; state.won = false;
                             this.synth.playSFX('key');
                             renderFractal();
-                            desc.innerText = 'The Mandelbrot set comes from one simple rule: z = z² + c, repeated. Click the canvas to zoom into that point. Reach depth 6 to find infinity inside!';
+                            desc.innerText = 'The Mandelbrot set comes from one rule: z = z squared + c, repeated. Click near a glowing edge to zoom. Reach depth 6 with pattern visible to win.';
                         };
+                        buttons.appendChild(btnZoomOut);
                         buttons.appendChild(btnReset);
                     }
                 };
@@ -2308,20 +2501,209 @@
                 }
             }
 
+
+            // ---- Collected card deck persistence ----
+            // Stored as card symbols only. Loading merges valid known
+            // symbols and ignores corrupt or wrong-type data. Saving
+            // merges what is already stored, so an empty deck in memory
+            // can never wipe a valid saved deck.
+            deckSymbolsFrom(raw) {
+                let parsed = raw;
+                if (typeof raw === 'string') {
+                    try { parsed = JSON.parse(raw); } catch (e) { return []; }
+                }
+                if (!Array.isArray(parsed)) return [];
+                const known = new Set(SACRED_LORE.map(c => c.symbol));
+                const out = [];
+                parsed.forEach(item => {
+                    const sym = typeof item === 'string' ? item
+                        : (item && typeof item === 'object' && typeof item.symbol === 'string' ? item.symbol : null);
+                    if (sym && known.has(sym) && !out.includes(sym)) out.push(sym);
+                });
+                return out;
+            }
+
+            loadDeck() {
+                let symbols = [];
+                try { symbols = this.deckSymbolsFrom(localStorage.getItem('monromi_mazes_deck_v1')); } catch (e) {}
+                const have = new Set(this.collectedDeck.map(c => c.symbol));
+                symbols.forEach(sym => {
+                    if (!have.has(sym)) {
+                        const card = SACRED_LORE.find(c => c.symbol === sym);
+                        if (card) this.collectedDeck.push(card);
+                    }
+                });
+            }
+
+            saveDeck() {
+                try {
+                    const stored = this.deckSymbolsFrom(localStorage.getItem('monromi_mazes_deck_v1'));
+                    const merged = [...stored];
+                    this.collectedDeck.forEach(c => { if (!merged.includes(c.symbol)) merged.push(c.symbol); });
+                    if (merged.length) localStorage.setItem('monromi_mazes_deck_v1', JSON.stringify(merged));
+                } catch (e) {}
+            }
+
+            // ---- Menus pause the clock ----
+            anyMenuOpen() {
+                if (this.puzzleOpen) return true;
+                const ids = ['modal-dashboard', 'modal-primer', 'modal-primer-game',
+                    'modal-codex', 'modal-deck', 'modal-binaural', 'modal-block-puzzle'];
+                return ids.some(id => {
+                    const el = document.getElementById(id);
+                    return el && !el.classList.contains('opacity-0') &&
+                        !el.classList.contains('pointer-events-none');
+                });
+            }
+
+            showNotice(text) {
+                const el = document.getElementById('exit-notice');
+                if (!el) return;
+                el.textContent = text;
+                el.style.visibility = 'visible';
+            }
+
+            formatClock(totalSeconds) {
+                const v = Math.max(0, Math.ceil(totalSeconds));
+                return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+            }
+
+            renderTimerHud() {
+                const el = document.getElementById('hud-timer');
+                const label = document.getElementById('hud-timer-label');
+                if (!el) return;
+                if (this.mode === 'timeAttack' && this.isPlaying) {
+                    el.innerText = this.formatClock(this.timeLeft);
+                    el.style.color = this.timeLeft <= 10 ? '#f87171' : '';
+                    if (label) label.textContent = 'Left';
+                } else {
+                    el.innerText = this.formatClock(this.timer);
+                    el.style.color = '';
+                    if (label) label.textContent = 'Time';
+                }
+            }
+
+            openCells() {
+                const cells = [];
+                for (let y = 1; y < this.gridSize - 1; y++) {
+                    for (let x = 1; x < this.gridSize - 1; x++) {
+                        if (this.maze[y] && this.maze[y][x] === 0) cells.push({ x, y });
+                    }
+                }
+                return cells;
+            }
+
+            spawnModePieces() {
+                const taken = new Set(['1,1', this.exit.x + ',' + this.exit.y,
+                    this.keyItem.x + ',' + this.keyItem.y]);
+                this.stars.forEach(st => taken.add(st.x + ',' + st.y));
+                const free = this.openCells().filter(c =>
+                    !taken.has(c.x + ',' + c.y) && Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 4);
+                for (let i = free.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [free[i], free[j]] = [free[j], free[i]];
+                }
+                if (this.mode === 'timeAttack') {
+                    const count = [4, 6, 8, 10][this.tier - 1] || 4;
+                    this.timeCrystals = free.slice(0, count).map(c => ({ x: c.x, y: c.y, collected: false }));
+                }
+                if (this.mode === 'stealth') {
+                    const count = this.tier + 1;
+                    const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+                    this.patrols = free.slice(0, count).map((c, i) => {
+                        const open = dirs.filter(d => this.isOpen(c.x + d.x, c.y + d.y));
+                        return { x: c.x, y: c.y, dir: open.length ? open[i % open.length] : dirs[0],
+                            speed: 1.5 + this.tier * 0.3, target: null };
+                    });
+                }
+            }
+
+            updatePatrols(dt) {
+                if (this.mode !== 'stealth' || !this.isPlaying || this.anyMenuOpen()) return;
+                if (this.phaseInvulnerable > 0) this.phaseInvulnerable -= dt;
+                const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+                this.patrols.forEach(a => {
+                    let remaining = a.speed * dt;
+                    let guard = 0;
+                    while (remaining > 0 && guard++ < 8) {
+                        if (!a.target) {
+                            const cx = Math.round(a.x), cy = Math.round(a.y);
+                            a.x = cx; a.y = cy;
+                            const open = dirs.filter(d => this.isOpen(cx + d.x, cy + d.y));
+                            const forward = open.filter(d => !(d.x === -a.dir.x && d.y === -a.dir.y));
+                            const pool = forward.length ? forward : open;
+                            if (!pool.length) break;
+                            if (!pool.some(d => d.x === a.dir.x && d.y === a.dir.y) || Math.random() < 0.35) {
+                                a.dir = pool[Math.floor(Math.random() * pool.length)];
+                            }
+                            a.target = { x: cx + a.dir.x, y: cy + a.dir.y };
+                        }
+                        const dist = Math.abs(a.target.x - a.x) + Math.abs(a.target.y - a.y);
+                        const step = Math.min(remaining, dist);
+                        a.x += a.dir.x * step;
+                        a.y += a.dir.y * step;
+                        remaining -= step;
+                        if (step >= dist - 1e-9) { a.x = a.target.x; a.y = a.target.y; a.target = null; }
+                        else break;
+                    }
+                    const d = Math.hypot(a.x - this.player.x, a.y - this.player.y);
+                    if (d < 0.55 && this.phaseInvulnerable <= 0) this.anomalyTouch();
+                });
+            }
+
+            anomalyTouch() {
+                this.phaseHits++;
+                this.phaseInvulnerable = 1.5;
+                this.stopGlide();
+                this.player = { x: 1, y: 1, trail: [] };
+                this.lastCell = { x: 1, y: 1 };
+                this.synth.playSFX('bump');
+                this.showNotice('An anomaly touched Monromi. Back to the start. Constants and key stay collected.');
+            }
+
+            showEndOverlay() {
+                document.getElementById('btn-change-settings')?.classList.remove('hidden');
+                document.getElementById('overlay-screen')?.classList.remove('opacity-0', 'pointer-events-none');
+            }
+
+            handleTimeUp() {
+                this.stopGlide();
+                this.isPlaying = false;
+                this.timeLeft = 0;
+                this.renderTimerHud();
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.synth.playSFX('bump');
+                document.getElementById('overlay-badge').innerText = 'TIME TRIAL';
+                document.getElementById('overlay-title').innerText = 'TIME UP';
+                document.getElementById('overlay-subtitle').innerText = 'The countdown reached zero.';
+                document.getElementById('overlay-desc').innerText =
+                    'You collected ' + this.collectedStarsCount + ' of 3 constants' +
+                    (this.isKeyCollected ? ' and the key.' : ', and the key was still sealed.') +
+                    ' Blue crystals add 8 seconds each. Try again.';
+                document.getElementById('endgame-synthesis-card').classList.add('hidden');
+                document.getElementById('btn-overlay-action').innerText = 'TRY AGAIN';
+                this.showEndOverlay();
+            }
+
             updateBadgesUI() {
                 const container = document.getElementById('badges-container');
                 if (!container) return;
                 container.innerHTML = '';
                 Object.values(this.badges).forEach(b => {
                     const div = document.createElement('div');
-                    div.className = `p-2.5 rounded-xl border ${b.unlocked ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900/60 border-slate-800 text-slate-500'} flex items-center gap-2 text-xs`;
-                    div.innerHTML = `
-                        <span class="text-base">${b.icon}</span>
-                        <div>
-                            <div class="font-bold font-orbitron text-[11px]">${b.name}</div>
-                            <div class="text-[9px] opacity-75">${b.desc}</div>
-                        </div>
-                    `;
+                    div.className = `p-2.5 rounded-xl border ${b.unlocked ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900/60 border-slate-800 text-slate-300'} flex items-center gap-2 text-xs`;
+                    const icon = document.createElement('span');
+                    icon.className = 'text-base';
+                    icon.textContent = b.icon;
+                    const text = document.createElement('div');
+                    const name = document.createElement('div');
+                    name.className = 'font-bold font-orbitron text-[11px]';
+                    name.textContent = b.name;
+                    const desc = document.createElement('div');
+                    desc.className = 'text-[9px] opacity-90';
+                    desc.textContent = b.desc;
+                    text.append(name, desc);
+                    div.append(icon, text);
                     container.appendChild(div);
                 });
             }
@@ -2330,7 +2712,7 @@
                 const badge = document.getElementById('deck-count-badge');
                 const statusText = document.getElementById('deck-status-text');
                 if (badge) badge.innerText = `${this.collectedDeck.length}`;
-                if (statusText) statusText.innerText = `${this.collectedDeck.length} Cards Collected`;
+                if (statusText) statusText.innerText = this.collectedDeck.length + (this.collectedDeck.length === 1 ? ' Card Collected' : ' Cards Collected');
             }
 
             bindEvents() {
@@ -2348,7 +2730,7 @@
                         if (dx !== 0 || dy !== 0) this.slidePuzzleBlock(dx, dy);
                         return;
                     }
-                    if (!this.isPlaying) return;
+                    if (!this.isPlaying || this.anyMenuOpen()) return;
                     const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space'];
                     if (keys.includes(e.code)) {
                         e.preventDefault();
@@ -2386,7 +2768,11 @@
                 // Overlay actions
                 safeClick('btn-overlay-action', () => {
                     document.getElementById('overlay-screen')?.classList.add('opacity-0', 'pointer-events-none');
+                    document.getElementById('modal-dashboard')?.classList.add('opacity-0', 'pointer-events-none');
                     this.startNewMaze();
+                });
+                safeClick('btn-change-settings', () => {
+                    document.getElementById('modal-dashboard')?.classList.remove('opacity-0', 'pointer-events-none');
                 });
 
                 safeClick('btn-overlay-random', () => {
@@ -2396,6 +2782,7 @@
                     const themes = ['cyberpunk', 'dungeon', 'synthwave', 'zen'];
                     this.themeKey = themes[Math.floor(Math.random() * themes.length)];
                     document.getElementById('overlay-screen')?.classList.add('opacity-0', 'pointer-events-none');
+                    document.getElementById('modal-dashboard')?.classList.add('opacity-0', 'pointer-events-none');
                     this.startNewMaze();
                 });
 
@@ -2538,6 +2925,7 @@
 
                 safeClick('btn-apply-settings', () => {
                     document.getElementById('modal-dashboard')?.classList.add('opacity-0', 'pointer-events-none');
+                    document.getElementById('overlay-screen')?.classList.add('opacity-0', 'pointer-events-none');
                     this.startNewMaze();
                 });
 
@@ -2606,7 +2994,7 @@
 
                 if (this.collectedDeck.length === 0) {
                     container.innerHTML = `
-                        <div class="col-span-full p-8 text-center text-slate-500 text-xs">
+                        <div class="col-span-full p-8 text-center text-slate-300 text-xs">
                             <span class="text-2xl block mb-2">🎴</span>
                             Your deck is empty! Collect Sacred Constants (Φ, c, ħ) inside the maze to fill your deck.
                         </div>
@@ -2616,18 +3004,23 @@
                         const cardDiv = document.createElement('div');
                         cardDiv.className = `p-4 rounded-2xl glass-panel border border-amber-400/50 flex flex-col justify-between space-y-2 animate-card-deal`;
                         cardDiv.style.animationDelay = `${idx * 0.08}s`;
-                        cardDiv.innerHTML = `
-                            <div>
-                                <div class="flex items-center justify-between border-b border-amber-500/30 pb-1.5 mb-2">
-                                    <span class="font-bold font-orbitron text-amber-300 text-xs">${card.symbol}</span>
-                                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 font-mono">Sacred Lore</span>
-                                </div>
-                                <p class="text-xs text-slate-200 leading-relaxed font-medium">${card.lore}</p>
-                            </div>
-                            <div class="pt-2 text-[10px] text-amber-300/80 font-mono">
-                                Quiz: ${card.quiz.q} (Ans: ${card.quiz.correct.toUpperCase()})
-                            </div>
-                        `;
+                        const head = document.createElement('div');
+                        head.className = 'flex items-center justify-between border-b border-amber-500/30 pb-1.5 mb-2';
+                        const sym = document.createElement('span');
+                        sym.className = 'font-bold font-orbitron text-amber-300 text-xs';
+                        sym.textContent = card.symbol;
+                        const tag = document.createElement('span');
+                        tag.className = 'text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 font-mono';
+                        tag.textContent = 'Sacred Lore';
+                        head.append(sym, tag);
+                        const lore = document.createElement('p');
+                        lore.className = 'text-xs text-slate-200 leading-relaxed font-medium';
+                        lore.textContent = card.lore;
+                        const quiz = document.createElement('div');
+                        quiz.className = 'pt-2 text-[10px] text-amber-200 font-mono';
+                        const answer = card.quiz ? (card.quiz.correct === 'a' ? card.quiz.a : card.quiz.b) : '';
+                        quiz.textContent = card.quiz ? 'Quiz: ' + card.quiz.q + ' Answer: ' + answer : '';
+                        cardDiv.append(head, lore, quiz);
                         container.appendChild(cardDiv);
                     });
                 }
@@ -2636,8 +3029,10 @@
             }
 
             addCardToDeck(card) {
+                this.loadDeck();
                 if (!this.collectedDeck.some(c => c.symbol === card.symbol)) {
                     this.collectedDeck.push(card);
+                    this.saveDeck();
                     this.updateDeckUI();
                     this.synth.playSFX('star');
 
@@ -2663,6 +3058,15 @@
                 this.timeCrystals = [];
                 this.patrols = [];
                 this.timer = 0;
+                this.phaseHits = 0;
+                this.phaseInvulnerable = 0;
+                this.timeLimit = [60, 90, 120, 150][this.tier - 1] || 60;
+                this.timeLeft = this.mode === 'timeAttack' ? this.timeLimit : 0;
+                document.getElementById('btn-change-settings')?.classList.add('hidden');
+                document.getElementById('hud-stars').innerText = '0/3';
+                const hudKey = document.getElementById('hud-key');
+                hudKey.innerText = 'Dormant';
+                hudKey.className = 'font-orbitron';
 
                 // Spawn Key: nearest open cell to the maze center. The center
                 // itself is a wall on Tier 1/3 (even center coords are always
@@ -2703,8 +3107,15 @@
                     }
                 }
 
+                this.spawnModePieces();
                 this.resizeCanvas();
                 this.isPlaying = true;
+                this.renderTimerHud();
+                if (this.mode === 'timeAttack') {
+                    this.showNotice('Time Trial: ' + this.timeLimit + ' seconds. Blue crystals add 8 seconds each.');
+                } else if (this.mode === 'stealth') {
+                    this.showNotice('Quantum Phase: red anomalies patrol. Touch one and you return to the start.');
+                }
                 this.synth.startMusic(this.themeKey);
                 this.startTimer();
                 this.startLoop();
@@ -2713,11 +3124,15 @@
             startTimer() {
                 if (this.timerInterval) clearInterval(this.timerInterval);
                 this.timerInterval = setInterval(() => {
-                    if (!this.isPlaying || this.puzzleOpen) return;
+                    if (!this.isPlaying || this.anyMenuOpen()) return;
                     this.timer++;
-                    const m = String(Math.floor(this.timer / 60)).padStart(2, '0');
-                    const s = String(this.timer % 60).padStart(2, '0');
-                    document.getElementById('hud-timer').innerText = `${m}:${s}`;
+                    if (this.mode === 'timeAttack') {
+                        this.timeLeft--;
+                        this.renderTimerHud();
+                        if (this.timeLeft <= 0) this.handleTimeUp();
+                        return;
+                    }
+                    this.renderTimerHud();
                 }, 1000);
             }
 
@@ -2735,7 +3150,7 @@
             // Monromi glides continuously, turns at cell centers when the
             // desired direction opens, reverses at once, stops at walls.
             steer(dx, dy) {
-                if (!this.isPlaying || this.puzzleOpen) return;
+                if (!this.isPlaying || this.anyMenuOpen()) return;
                 this.glideDesired = { x: dx, y: dy };
                 if (!this.glideDir) {
                     this.glideDir = { x: dx, y: dy };
@@ -2755,7 +3170,7 @@
             }
 
             updateGlide(dt) {
-                if (this.moveMode !== 'glide' || !this.glideDir || this.puzzleOpen || !this.isPlaying) return;
+                if (this.moveMode !== 'glide' || !this.glideDir || this.anyMenuOpen() || !this.isPlaying) return;
                 const speed = Math.min(10, Math.max(5.5, this.gridSize * 0.42));
                 let remaining = speed * dt;
                 let guard = 0;
@@ -2825,6 +3240,7 @@
             }
 
             movePlayer(dx, dy) {
+                if (!this.isPlaying || this.anyMenuOpen()) return;
                 if (this.moveMode === 'glide') { this.steer(dx, dy); return; }
                 const nx = this.player.x + dx;
                 const ny = this.player.y + dy;
@@ -2862,6 +3278,21 @@
             }
 
             enterCell(nx, ny) {
+                // Time crystals add seconds in Time Trial
+                this.timeCrystals.forEach(c => {
+                    if (!c.collected && c.x === nx && c.y === ny) {
+                        c.collected = true;
+                        this.timeLeft += 8;
+                        this.renderTimerHud();
+                        this.synth.playSFX('star');
+                        this.showNotice('Time crystal: plus 8 seconds. ' + Math.ceil(this.timeLeft) + ' seconds left.');
+                    }
+                });
+                if (this.mode === 'stealth' && this.phaseInvulnerable <= 0 &&
+                    this.patrols.some(a => Math.hypot(a.x - nx, a.y - ny) < 0.55)) {
+                    this.anomalyTouch();
+                    return;
+                }
                 // Check Key: sealed behind the block puzzle until solved
                 if (!this.isKeyCollected && nx === this.keyItem.x && ny === this.keyItem.y) {
                     if (this.keyLocked) {
@@ -3118,16 +3549,21 @@
                 document.getElementById('overlay-title').innerText = 'REALM HARMONIZED!';
                 const winSub = document.getElementById('overlay-subtitle');
                 if (winSub) winSub.innerText = '★ SACRED GEOMETRY HARMONIZED ★';
-                document.getElementById('overlay-desc').innerText = `Monromi successfully restored cosmic order in ${this.timer} seconds!`;
+                document.getElementById('overlay-desc').innerText =
+                    'Monromi restored cosmic order in ' + this.timer + (this.timer === 1 ? ' second' : ' seconds') +
+                    (this.mode === 'timeAttack' ? ', with ' + Math.ceil(this.timeLeft) + ' seconds to spare.' : '.') +
+                    (this.mode === 'stealth' ? ' Anomaly touches: ' + this.phaseHits + '.' : '');
                 document.getElementById('endgame-synthesis-card').classList.remove('hidden');
 
                 if (this.timer < 15) this.badges.speedy.unlocked = true;
                 if (this.tier >= 3) this.badges.cartographer.unlocked = true;
+                if (this.mode === 'stealth') this.badges.stealth.unlocked = true;
                 this.badges.keymaster.unlocked = true;
                 this.saveProgress();
                 this.updateBadgesUI();
 
-                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('btn-overlay-action').innerText = 'NEXT MAZE';
+                this.showEndOverlay();
             }
 
             resizeCanvas() {
@@ -3151,7 +3587,10 @@
                 const dt = Math.min(0.1, Math.max(0, (ts - this.lastFrame) / 1000 || 0));
                 this.lastFrame = ts;
                 try {
-                    this.updateGlide(dt);
+                    if (!this.anyMenuOpen()) {
+                        this.updateGlide(dt);
+                        this.updatePatrols(dt);
+                    }
                     this.draw();
                 } catch (e) {
                     // One bad frame must not freeze the maze while the
@@ -3218,6 +3657,42 @@
                         this.ctx.textBaseline = 'middle';
                         this.ctx.fillText(symbol, (s.x + 0.5) * this.cellSize, (s.y + 0.5) * this.cellSize);
                     }
+                });
+
+                // Time crystals: blue diamonds with a plus
+                this.timeCrystals.forEach(c => {
+                    if (c.collected) return;
+                    const cx = (c.x + 0.5) * this.cellSize, cy = (c.y + 0.5) * this.cellSize;
+                    const r = this.cellSize * 0.3;
+                    this.ctx.fillStyle = '#38bdf8';
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(cx, cy - r); this.ctx.lineTo(cx + r, cy);
+                    this.ctx.lineTo(cx, cy + r); this.ctx.lineTo(cx - r, cy);
+                    this.ctx.closePath(); this.ctx.fill();
+                    this.ctx.strokeStyle = '#e0f2fe'; this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(cx - r * 0.45, cy); this.ctx.lineTo(cx + r * 0.45, cy);
+                    this.ctx.moveTo(cx, cy - r * 0.45); this.ctx.lineTo(cx, cy + r * 0.45);
+                    this.ctx.stroke();
+                });
+
+                // Quantum anomalies: red spiky orbs with one eye
+                this.patrols.forEach(a => {
+                    const cx = (a.x + 0.5) * this.cellSize, cy = (a.y + 0.5) * this.cellSize;
+                    const r = this.cellSize * 0.36;
+                    this.ctx.fillStyle = '#dc2626';
+                    this.ctx.beginPath();
+                    for (let i = 0; i < 16; i++) {
+                        const ang = i * Math.PI / 8;
+                        const rr = i % 2 === 0 ? r : r * 0.62;
+                        const px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr;
+                        if (i === 0) this.ctx.moveTo(px, py); else this.ctx.lineTo(px, py);
+                    }
+                    this.ctx.closePath(); this.ctx.fill();
+                    this.ctx.fillStyle = '#fff7ed';
+                    this.ctx.beginPath(); this.ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2); this.ctx.fill();
+                    this.ctx.fillStyle = '#7f1d1d';
+                    this.ctx.beginPath(); this.ctx.arc(cx, cy, r * 0.16, 0, Math.PI * 2); this.ctx.fill();
                 });
 
                 // Render Monromi: golden hair, face, teal eyes, pink bow

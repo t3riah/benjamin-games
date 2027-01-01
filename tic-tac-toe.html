@@ -415,7 +415,7 @@ body.cpu-mode .cell.filled-o{background:linear-gradient(180deg,#4a3a07,#1f1603 7
   repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),rgba(2,8,14,.96)}
 .o-sub{color:#d6eef8}
 
-/* ===== 3 and 4 players: 5x5 board, four in a row ===== */
+/* ===== 3 and 4 players: 5x5 board, three in a row ===== */
 :root{--p3:#37e05a;--p3b:#8dffb0;--p3d:#14532d;--p4:#ffc81f;--p4b:#ffe98a;--p4d:#9a6a00}
 .pp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0}
 .mode-card.pp{padding:14px 12px}
@@ -576,18 +576,18 @@ a:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="mode-card pp" id="mode3p" type="button">
         <span class="m-kicker">★ Pass &amp; Play</span>
         <span class="m-name">3 PLAYERS</span>
-        <span class="m-sub">5x5 board. Four in a row wins the round.</span>
+        <span class="m-sub">5x5 board. Three in a row wins the round.</span>
         <span class="m-versus small" aria-hidden="true"><span class="v1">X</span> <span class="v2">O</span> <span class="v3">△</span></span>
       </button>
       <button class="mode-card pp" id="mode4p" type="button">
         <span class="m-kicker">★ Pass &amp; Play</span>
         <span class="m-name">4 PLAYERS</span>
-        <span class="m-sub">5x5 board. Four in a row wins the round.</span>
+        <span class="m-sub">5x5 board. Three in a row wins the round.</span>
         <span class="m-versus small" aria-hidden="true"><span class="v1">X</span> <span class="v2">O</span> <span class="v3">△</span> <span class="v4">□</span></span>
       </button>
     </div>
     <div class="rules" aria-label="Rules">
-      <span><b>3 to 4 players</b> play 5x5, four in a row</span>
+      <span><b>3 to 4 players</b> play 5x5, three in a row</span>
       <span><b>First move</b> rotates each round</span>
       <span><b>First to 5</b> takes it</span>
       <span><b>11 rounds max.</b> Leader at the cap wins. Tied top is a match draw.</span>
@@ -986,7 +986,7 @@ function startGame(mode,count){
   state.mode=mode;
   state.playerCount=mode==="cpu"?2:(count||2);
   state.boardSize=state.playerCount>2?5:3;
-  state.winLen=state.playerCount>2?4:3;
+  state.winLen=3;
   applyLabels();buildBoard();resetGame();showScreen("game");}
 function resetGame(){state.gen++;
   state.scores=[0,0,0,0];state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
@@ -996,7 +996,7 @@ function resetGame(){state.gen++;
   historyRow.innerHTML='<span class="h-empty">No rounds yet</span>';
   startRound();}
 function roundRuleText(){
-  return state.winLen===4?"Four in a row wins the round.":"Three in a row wins the round.";}
+  return "Three in a row wins the round.";}
 function startRound(){
   state.board=new Array(state.boardSize*state.boardSize).fill(null);
   state.turn=state.starter;state.roundOver=false;state.busy=false;
@@ -1093,7 +1093,7 @@ async function endRound(w){var gen=state.gen;
     var colors=(state.mode==="cpu"&&side===2)?
       ["#ffc81f","#fff","#ff2d92"]:PLAYERS[side-1].colors.concat(["#ffc81f"]);
     burst(cells[mid],colors,22);
-    var lineText=(state.winLen===4?"Four ":"Three ")+PLAYERS[side-1].symbol+" in a row";
+    var lineText="Three "+PLAYERS[side-1].symbol+" in a row";
     if(state.mode==="pp"){
       setBanner("PLAYER "+side,"WINS THE ROUND!",lineText,"p"+side,
         "PLAYER "+side+" WINS THE ROUND",true);
