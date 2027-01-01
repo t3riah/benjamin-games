@@ -447,6 +447,7 @@ body{background:#0e0a1a}
 }
 @media (max-height:700px){#scr-mode .howto{display:none}}
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <main id="cab" aria-label="Memory arcade game">
@@ -726,6 +727,7 @@ const sfx={
 function buzz(p){ if(navigator.vibrate) try{navigator.vibrate(p)}catch(e){} }
 
 let mode="cpu", playerCount=2;
+let arcadeRecorded=false;
 const blankScores=()=>({1:0,2:0,3:0,4:0});
 let deck=[], up=[], matchedBy=[], pairs=blankScores();
 let turn=1, starter=1, busy=true, peeking=false, roundOver=false;
@@ -806,6 +808,7 @@ function buildHud(){
   });
 }
 function startMatch(m,count){
+  arcadeRecorded=false;
   mode=m; playerCount=m==="cpu"?2:m==="solo"?1:(count||2);
   score=blankScores(); round=1; starter=1; streak={who:0,n:0}; history=[];
   buildHud();
@@ -1000,6 +1003,7 @@ function resolvePair(){
   }
 }
 function endSolo(){
+  if(!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('memory',{result:'solo',difficulty:null,score:soloMoves,detail:difficultyId});}
   roundOver=true; busy=true;
   soloElapsedMs=soloMs(); soloStartAt=0; stopSoloTimer();
   renderAll();
@@ -1035,6 +1039,7 @@ function endRound(winner,viaTiebreak){
   setTimeout(()=>{
     if(ep!==epoch)return;
     if(score[winner]>=WIN){
+      if(mode==="cpu"&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('memory',{result:winner===1?'win':'loss',difficulty:cpuDifficultyId,score:null,detail:mode});}
       $("match-banner").className="banner "+bClsOf(winner);
       $("match-banner").innerHTML=nameOf(winner)+"<small>"+
         (viaTiebreak?"WINS THE TIEBREAK · ":"")+"TAKES THE MATCH</small>";

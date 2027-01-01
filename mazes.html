@@ -844,7 +844,8 @@
     </div>
 
     <!-- MAIN GAME LOGIC SCRIPTS -->
-    <script>
+    <script src="arcade-core.js"></script>
+<script>
         // --- MONROMI SVG AVATAR RENDERER ---
         class MonromiAvatar {
             static render(expression = 'curious') {
@@ -2666,7 +2667,13 @@
                 document.getElementById('overlay-screen')?.classList.remove('opacity-0', 'pointer-events-none');
             }
 
+            recordArcade(wonRun) {
+                if (this.arcadeRecorded) return;
+                this.arcadeRecorded = true;
+                if (window.Arcade) Arcade.record('mazes',{result:'solo',score:this.collectedStarsCount*100+(this.isKeyCollected?50:0)+(wonRun?500:0),detail:'Tier '+this.tier+', '+this.mode+', '+(wonRun?'win':'time up')});
+            }
             handleTimeUp() {
+                this.recordArcade(false);
                 this.stopGlide();
                 this.isPlaying = false;
                 this.timeLeft = 0;
@@ -3045,6 +3052,7 @@
             }
 
             startNewMaze() {
+                this.arcadeRecorded = false;
                 this.hideExitNotice();
                 this.maze = MazeGenerator.generate(this.gridSize);
                 this.player = { x: 1, y: 1, trail: [] };
@@ -3539,6 +3547,7 @@
             }
 
             handleWin() {
+                this.recordArcade(true);
                 this.stopGlide();
                 this.isPlaying = false;
                 this.synth.playSFX('win');

@@ -392,6 +392,7 @@ body{background:#101a13}
 .vbtn:disabled{opacity:.38;cursor:default}
 @media (max-height:560px){:root{--board:min(94vw,540px,calc(100dvh - 198px))}.home-row{padding-top:3px}.home-link{min-height:30px;padding:4px 12px}}
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <div id="cab">
@@ -674,6 +675,7 @@ var DIFFS={
   hard:{label:"Hard",depth:{standard:6,flying:6},blunder:0}
 };
 var difficulty="normal";
+var arcadeRecorded=false;
 try{
   var savedDiff=localStorage.getItem("checkers-difficulty");
   if(savedDiff&&DIFFS[savedDiff]) difficulty=savedDiff;
@@ -908,6 +910,7 @@ function newGame(starter){
   maybeCpu();
 }
 function newMatch(mode){
+  arcadeRecorded=false;
   S.mode=mode; S.score=[0,0,0]; S.streak=0; S.streakWho=0; S.gameNo=1;
   show("scr-game");
   newGame(1);
@@ -955,6 +958,7 @@ function gameOver(winner,why){
   $("v-main").textContent=matchDone?"PLAY AGAIN":"NEXT GAME";
   timers.push(setTimeout(function(){$("verdict").classList.add("on");$("v-main").focus();},reduced?60:750));
   S.matchDone=matchDone;
+  if(matchDone&&S.mode==="cpu"&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('checkers',{result:winner===1?'win':'loss',difficulty:difficulty,score:null,detail:S.mode});}
 }
 
 /* Execute one step (a move or one jump of a chain) with animation.
@@ -1155,7 +1159,7 @@ $("btn-vs").addEventListener("click",function(){sfx("coin");buzz(25);newMatch("c
 $("btn-pp").addEventListener("click",function(){sfx("coin");buzz(25);newMatch("pp");});
 $("v-main").addEventListener("click",function(){
   $("verdict").classList.remove("on");
-  if(S.matchDone){S.score=[0,0,0];S.streak=0;S.streakWho=0;S.gameNo=1;newGame(1);}
+  if(S.matchDone){arcadeRecorded=false;S.score=[0,0,0];S.streak=0;S.streakWho=0;S.gameNo=1;newGame(1);}
   else{S.gameNo++;newGame(3-S.starter);} /* alternate who starts */
 });
 $("v-menu").addEventListener("click",function(){

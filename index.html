@@ -226,14 +226,106 @@
     font-size: 13px;
     line-height: 1.5;
   }
+  /* Arcade front door */
+  body { background: radial-gradient(120% 60% at 50% 0%, #1b1035 0%, var(--void) 60%); }
+  .hero { position: relative; text-align: center; padding: calc(22px + env(safe-area-inset-top)) 10px 6px; }
+  .marquee { display: flex; justify-content: space-between; padding: 0 2px; }
+  .marquee i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: bulb 1.1s ease-in-out infinite alternate; }
+  .marquee i:nth-child(even) { background: var(--pink); box-shadow: 0 0 10px var(--pink); animation-delay: .55s; }
+  @keyframes bulb { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+  .hero .kicker { margin: 16px 0 0; color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: .34em; text-transform: uppercase; }
+  .hero h1 { margin: 6px 0 0; font-size: clamp(38px, 11vw, 58px); line-height: 1.02; font-weight: 900; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(217,70,239,.75), 0 0 46px rgba(56,189,248,.5); animation: neon 2.6s ease-in-out infinite alternate; }
+  .hero h1 .no13 { color: var(--gold); text-shadow: 0 0 18px rgba(245,158,11,.9), 0 0 44px rgba(245,158,11,.55); }
+  @keyframes neon { from { opacity: .88; } to { opacity: 1; } }
+  .hero .sub { margin: 10px auto 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.5; max-width: 38ch; }
+  .insert { margin: 18px auto 0; max-width: 380px; background: rgba(10,10,22,.82); border: 1px solid rgba(245,158,11,.5); border-radius: 18px; padding: 16px; box-shadow: 0 0 34px rgba(245,158,11,.14) inset; }
+  .insert .label { margin: 0; color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; animation: blink 1.4s steps(2, start) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .slots { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+  .slot { width: 64px; height: 78px; border-radius: 12px; border: 2px solid var(--line); background: #05050d; color: #fff; font: inherit; font-size: 42px; font-weight: 900; cursor: pointer; text-shadow: 0 0 14px rgba(56,189,248,.9); -webkit-tap-highlight-color: transparent; }
+  .slot.active { border-color: var(--gold); box-shadow: 0 0 16px rgba(245,158,11,.55); }
+  .slot:focus-visible, .tab:focus-visible, .chip-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .insert .hint { margin: 10px 0 0; color: var(--ink-faint); font-size: 12.5px; }
+  .start-btn { margin-top: 14px; width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #fbbf24, var(--gold)); color: #1a1002; font: inherit; font-size: 17px; font-weight: 900; letter-spacing: .14em; cursor: pointer; box-shadow: 0 6px 0 #92400e, 0 10px 22px rgba(0,0,0,.5); transition: transform .08s ease; }
+  .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #92400e; }
+  .player-chip { display: none; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .player-chip.on { display: flex; }
+  .player-chip .who { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(45,212,191,.6); color: var(--teal); font-weight: 900; letter-spacing: .22em; box-shadow: 0 0 16px rgba(45,212,191,.25); }
+  .chip-btn { padding: 8px 14px; min-height: 38px; border-radius: 999px; border: 1px solid var(--line); background: var(--obsidian); color: var(--ink-soft); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .tabs { display: flex; gap: 8px; margin-top: 22px; }
+  .tab { flex: 1; min-height: 48px; border-radius: 12px 12px 0 0; border: 1px solid var(--line); border-bottom: 0; background: rgba(10,10,22,.6); color: var(--ink-soft); font: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: .04em; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--obsidian); color: var(--gold); box-shadow: 0 -4px 18px rgba(245,158,11,.18); }
+  .panel { border-top: 1px solid rgba(245,158,11,.4); }
+  .panel[hidden] { display: none; }
+  .scores-head { text-align: center; padding: 22px 0 4px; }
+  .scores-head h2 { margin: 0; font-size: clamp(26px, 8vw, 38px); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 16px rgba(245,158,11,.8), 0 0 42px rgba(217,70,239,.45); }
+  .scores-head p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+  .board { margin-top: 16px; background: #05050d; border: 1px solid rgba(245,158,11,.45); border-radius: 16px; padding: 10px 14px; box-shadow: 0 0 30px rgba(245,158,11,.12) inset; }
+  .board .row { display: flex; align-items: baseline; gap: 12px; padding: 11px 2px; border-bottom: 1px dashed rgba(255,255,255,.1); font-variant-numeric: tabular-nums; }
+  .board .row:last-child { border-bottom: 0; }
+  .board .rank { width: 34px; color: var(--ink-faint); font-weight: 800; }
+  .board .ini { font-size: 24px; font-weight: 900; letter-spacing: .3em; color: #fff; text-shadow: 0 0 12px rgba(56,189,248,.85); }
+  .board .row.first .ini { color: var(--gold); text-shadow: 0 0 16px rgba(245,158,11,.95); }
+  .board .meta { margin-left: auto; text-align: right; color: var(--ink-soft); font-size: 13px; }
+  .board .pts { display: block; font-size: 20px; font-weight: 900; color: var(--teal); text-shadow: 0 0 10px rgba(45,212,191,.6); }
+  .empty { text-align: center; padding: 26px 16px; color: var(--ink-soft); line-height: 1.6; }
+  .empty .big { display: block; font-size: 20px; font-weight: 900; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .champ { background: var(--obsidian); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .champ .g { margin: 0; color: var(--ink-soft); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .champ .w { margin: 5px 0 0; font-size: 19px; font-weight: 900; letter-spacing: .22em; color: #fff; text-shadow: 0 0 10px rgba(217,70,239,.7); }
+  .champ .d { margin: 3px 0 0; color: var(--ink-faint); font-size: 12.5px; }
+  .section-title { margin: 24px 2px 0; font-size: 15px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); }
+  .records { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .records th { text-align: left; color: var(--ink-faint); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  .records td { padding: 10px 6px; border-bottom: 1px dashed rgba(255,255,255,.08); color: var(--ink-soft); }
+  .records td:first-child { color: var(--ink); font-weight: 700; }
+  .records .num { text-align: right; }
+  .records th.num { text-align: right; }
+  .code-box { margin-top: 14px; background: var(--obsidian); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .code-box p { margin: 0 0 10px; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+  .code-box textarea { width: 100%; min-height: 64px; border-radius: 10px; border: 1px solid var(--line); background: #05050d; color: var(--teal); font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 10px; resize: vertical; word-break: break-all; }
+  .code-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .code-row .chip-btn { flex: 1; min-height: 44px; }
+  .code-msg { margin-top: 10px; font-size: 13.5px; color: var(--gold); min-height: 18px; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee i, .hero h1, .insert .label { animation: none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Seventeen small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
+  <header class="hero">
+    <div class="marquee" aria-hidden="true"></div>
+    <p class="kicker">No 13th Floor presents</p>
+    <h1>The <span class="no13">13</span>th Floor<br>Arcade</h1>
+    <p class="sub">Seventeen cabinets. One leaderboard. Put your initials in lights.</p>
+
+    <div class="insert" id="insert-box">
+      <p class="label">Insert initials</p>
+      <div class="slots" role="group" aria-label="Your three initials">
+        <button class="slot active" type="button" data-slot="0" aria-label="First initial">A</button>
+        <button class="slot" type="button" data-slot="1" aria-label="Second initial">A</button>
+        <button class="slot" type="button" data-slot="2" aria-label="Third initial">A</button>
+      </div>
+      <p class="hint">Tap a letter to cycle it, or type. Records save under your initials.</p>
+      <button class="start-btn" id="start-btn" type="button">START</button>
+    </div>
+
+    <div class="player-chip" id="player-chip">
+      <span class="who" id="player-who"></span>
+      <button class="chip-btn" id="switch-btn" type="button">Switch player</button>
+      <button class="chip-btn" id="music-btn" type="button" aria-pressed="false">Music on</button>
+    </div>
+    <div class="marquee" aria-hidden="true" style="margin-top:18px"></div>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="Arcade sections">
+    <button class="tab" type="button" role="tab" id="tab-play" aria-selected="true" aria-controls="panel-play">Play</button>
+    <button class="tab" type="button" role="tab" id="tab-scores" aria-selected="false" aria-controls="panel-scores">High Scores</button>
+    <button class="tab" type="button" role="tab" id="tab-records" aria-selected="false" aria-controls="panel-records">My Records</button>
+  </nav>
+  <section class="panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
 
   <section class="daily" aria-labelledby="daily-title">
     <p class="kicker">Daily challenge &middot; <span id="daily-date"></span></p>
@@ -390,8 +482,41 @@
       <a class="play" href="marbles.html">Play Marbles &rarr;</a>
     </section>
   </main>
+  </section>
 
-  <footer>Saved on your device only. No accounts, no ads.</footer>
+  <section class="panel" id="panel-scores" role="tabpanel" aria-labelledby="tab-scores" hidden>
+    <div class="scores-head">
+      <h2>All-Time High Scores</h2>
+      <p>Every cabinet feeds this board. Hard wins pay 300, Normal 200, Easy 100.</p>
+    </div>
+    <div class="board" id="leaderboard"></div>
+    <h3 class="section-title">Cabinet champions</h3>
+    <div class="champs" id="champions"></div>
+  </section>
+
+  <section class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" hidden>
+    <div class="scores-head">
+      <h2>My Records</h2>
+      <p id="records-sub">Your run across every cabinet.</p>
+    </div>
+    <div id="records-wrap"></div>
+    <h3 class="section-title">Carry your records</h3>
+    <div class="code-box">
+      <p>Records live on this device, saved twice so a browser clear cannot take them quietly. Copy this code to move them to another phone or keep a spare.</p>
+      <textarea id="export-code" readonly aria-label="Your records code"></textarea>
+      <div class="code-row">
+        <button class="chip-btn" id="copy-code" type="button">Copy my code</button>
+      </div>
+      <p style="margin-top:16px">Bringing records from another device? Paste the code here. Best of both copies wins, nothing is lost.</p>
+      <textarea id="import-code" aria-label="Paste a records code"></textarea>
+      <div class="code-row">
+        <button class="chip-btn" id="do-import" type="button">Import records</button>
+      </div>
+      <p class="code-msg" id="code-msg" role="status"></p>
+    </div>
+  </section>
+
+  <footer>Records save on this device, twice over, and travel by code. No accounts, no ads.</footer>
 </div>
 
 <script>
@@ -452,6 +577,252 @@ applyFilter("all");
 
 // Small handle for automated QA.
 window.__hub = { dailyIndex, daily: DAILY, applyFilter };
+</script>
+<script src="arcade-core.js"></script>
+<script>
+"use strict";
+(function () {
+  var GAME_NAMES = {
+    "mazes": "Monromi's Mazes", "gumdrops": "Gabriella's Gumdrops",
+    "buttons": "Benjamin's Buttons", "echo": "Echo",
+    "light-bender": "Light Bender", "rock-paper-scissors": "Rock, Paper, Scissors",
+    "tic-tac-toe": "Tic Tac Toe", "dots-and-boxes": "Dots and Boxes",
+    "nim": "Nim", "maze-muncher": "Maze Muncher", "memory": "Memory",
+    "checkers": "Checkers", "pig": "Pig", "four-in-a-row": "Four in a Row",
+    "mancala": "Mancala", "reversi": "Reversi", "marbles": "Marbles"
+  };
+
+  /* Marquee bulbs */
+  document.querySelectorAll(".marquee").forEach(function (m) {
+    for (var i = 0; i < 14; i++) m.appendChild(document.createElement("i"));
+  });
+
+  /* Chiptune: generated, starts only after a tap, mute persists */
+  var muted = false;
+  try { muted = localStorage.getItem("arcade.muted") === "1"; } catch (e) {}
+  var audio = null, musicTimer = null, step = 0;
+  var LEAD = [523, 0, 659, 0, 784, 0, 659, 0, 880, 0, 784, 659, 587, 0, 523, 0,
+              440, 0, 523, 0, 659, 0, 523, 0, 587, 0, 494, 0, 523, 0, 0, 0];
+  var BASS = [131, 0, 131, 0, 196, 0, 131, 0, 175, 0, 175, 0, 196, 0, 147, 0,
+              110, 0, 110, 0, 165, 0, 110, 0, 147, 0, 147, 0, 131, 0, 0, 0];
+  function tone(freq, dur, type, vol) {
+    if (!audio || !freq) return;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  }
+  function startMusic() {
+    if (muted || musicTimer) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+    } catch (e) { return; }
+    musicTimer = setInterval(function () {
+      tone(LEAD[step % 32], 0.16, "square", 0.035);
+      tone(BASS[step % 32], 0.16, "triangle", 0.06);
+      step++;
+    }, 170);
+  }
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+  function blip(freq) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      tone(freq || 880, 0.09, "square", 0.04);
+    } catch (e) {}
+  }
+  var musicBtn = document.getElementById("music-btn");
+  function paintMusic() {
+    musicBtn.textContent = muted ? "Music off" : "Music on";
+    musicBtn.setAttribute("aria-pressed", String(!muted));
+  }
+  musicBtn.addEventListener("click", function () {
+    muted = !muted;
+    try { localStorage.setItem("arcade.muted", muted ? "1" : "0"); } catch (e) {}
+    if (muted) stopMusic(); else startMusic();
+    paintMusic();
+  });
+  paintMusic();
+  document.addEventListener("pointerdown", function once() {
+    document.removeEventListener("pointerdown", once);
+    startMusic();
+  });
+
+  /* Initials entry */
+  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  var slots = [...document.querySelectorAll(".slot")];
+  var active = 0;
+  function setActive(i) {
+    active = i;
+    slots.forEach(function (s, j) { s.classList.toggle("active", j === i); });
+  }
+  slots.forEach(function (slot, i) {
+    slot.addEventListener("click", function () {
+      if (active !== i) { setActive(i); slot.focus(); return; }
+      var cur = CHARS.indexOf(slot.textContent);
+      slot.textContent = CHARS[(cur + 1) % CHARS.length];
+      blip(660 + i * 110);
+    });
+    slot.addEventListener("keydown", function (e) {
+      if (/^[a-zA-Z0-9]$/.test(e.key)) {
+        slot.textContent = e.key.toUpperCase();
+        blip(760);
+        if (i < 2) { setActive(i + 1); slots[i + 1].focus(); }
+        e.preventDefault();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        var cur = CHARS.indexOf(slot.textContent);
+        var d = e.key === "ArrowUp" ? 1 : -1;
+        slot.textContent = CHARS[(cur + d + CHARS.length) % CHARS.length];
+        e.preventDefault();
+      } else if (e.key === "Backspace" && i > 0) {
+        setActive(i - 1); slots[i - 1].focus(); e.preventDefault();
+      } else if (e.key === "Enter") {
+        document.getElementById("start-btn").click();
+      }
+    });
+  });
+  function initialsFromSlots() {
+    return slots.map(function (s) { return s.textContent; }).join("");
+  }
+  document.getElementById("start-btn").addEventListener("click", function () {
+    if (window.Arcade && Arcade.setPlayer(initialsFromSlots())) {
+      blip(523); setTimeout(function () { blip(784); }, 90);
+      setTimeout(function () { blip(1047); }, 180);
+      startMusic();
+      renderAll();
+      document.getElementById("panel-play").scrollIntoView({ behavior: "smooth" });
+    }
+  });
+  document.getElementById("switch-btn").addEventListener("click", function () {
+    document.getElementById("insert-box").hidden = false;
+    document.getElementById("player-chip").classList.remove("on");
+    var cur = window.Arcade && Arcade.player();
+    if (cur) cur.split("").forEach(function (c, i) { slots[i].textContent = c; });
+    setActive(0); slots[0].focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* Tabs */
+  var tabs = [...document.querySelectorAll(".tab")];
+  function showTab(name) {
+    tabs.forEach(function (t) {
+      var on = t.id === "tab-" + name;
+      t.setAttribute("aria-selected", String(on));
+      document.getElementById("panel-" + t.id.slice(4)).hidden = !on;
+    });
+    if (name !== "play") renderAll();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { blip(700); showTab(t.id.slice(4)); });
+  });
+
+  /* Rendering */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function renderPlayer() {
+    var who = window.Arcade ? Arcade.player() : null;
+    var chip = document.getElementById("player-chip");
+    document.getElementById("insert-box").hidden = !!who;
+    chip.classList.toggle("on", !!who);
+    if (who) {
+      var me = Arcade.leaderboard().filter(function (r) { return r.initials === who; })[0];
+      document.getElementById("player-who").textContent =
+        who + " · " + (me ? me.points : 0) + " PTS";
+    }
+  }
+  function renderScores() {
+    var board = document.getElementById("leaderboard");
+    var rows = window.Arcade ? Arcade.leaderboard().slice(0, 10) : [];
+    if (!rows.length || rows.every(function (r) { return r.plays === 0; })) {
+      board.innerHTML = '<div class="empty"><span class="big">No scores yet</span>' +
+        "The board is dark and waiting. Insert your initials, win a cabinet, " +
+        "and be the first name in lights.</div>";
+    } else {
+      board.innerHTML = rows.map(function (r, i) {
+        return '<div class="row' + (i === 0 ? " first" : "") + '">' +
+          '<span class="rank">' + (i + 1) + '.</span>' +
+          '<span class="ini">' + esc(r.initials) + "</span>" +
+          '<span class="meta"><span class="pts">' + r.points + "</span>" +
+          r.wins + " wins · " + r.plays + " plays · " + r.gamesPlayed + " cabinets</span></div>";
+      }).join("");
+    }
+    var champs = window.Arcade ? Arcade.gameChampions() : {};
+    document.getElementById("champions").innerHTML =
+      Object.keys(GAME_NAMES).map(function (gid) {
+        var c = champs[gid];
+        return '<div class="champ"><p class="g">' + esc(GAME_NAMES[gid]) + "</p>" +
+          (c
+            ? '<p class="w">' + esc(c.initials) + '</p><p class="d">' + c.points +
+              " pts · " + c.wins + " wins" +
+              (c.best !== null && c.best !== undefined ? " · best " + c.best : "") + "</p>"
+            : '<p class="w" style="opacity:.35">---</p><p class="d">No champion yet</p>') +
+          "</div>";
+      }).join("");
+  }
+  function renderRecords() {
+    var wrap = document.getElementById("records-wrap");
+    var who = window.Arcade ? Arcade.player() : null;
+    document.getElementById("records-sub").textContent = who
+      ? "Playing as " + who + ". Every cabinet, every result."
+      : "Insert your initials up top and your records start here.";
+    if (!who) {
+      wrap.innerHTML = '<div class="empty"><span class="big">No player yet</span>' +
+        "Three initials is all it takes. No account, no password.</div>";
+    } else {
+      var me = Arcade.data().players[who] || { games: {} };
+      var body = Object.keys(GAME_NAMES).map(function (gid) {
+        var g = me.games[gid];
+        if (!g || !g.plays) {
+          return "<tr><td>" + esc(GAME_NAMES[gid]) + '</td><td class="num">0</td>' +
+            '<td class="num">0</td><td class="num">0</td><td class="num">-</td></tr>';
+        }
+        return "<tr><td>" + esc(GAME_NAMES[gid]) + '</td><td class="num">' + g.plays +
+          '</td><td class="num">' + g.wins + '</td><td class="num">' + g.points +
+          '</td><td class="num">' + (g.bestHigh !== null ? g.bestHigh : "-") + "</td></tr>";
+      }).join("");
+      wrap.innerHTML = '<table class="records"><thead><tr><th>Cabinet</th>' +
+        '<th class="num">Plays</th><th class="num">Wins</th><th class="num">Points</th>' +
+        '<th class="num">Best</th></tr></thead><tbody>' + body + "</tbody></table>";
+    }
+    document.getElementById("export-code").value =
+      window.Arcade ? Arcade.exportCode() : "";
+  }
+  function renderAll() { renderPlayer(); renderScores(); renderRecords(); }
+
+  document.getElementById("copy-code").addEventListener("click", function () {
+    var ta = document.getElementById("export-code");
+    ta.select();
+    var done = function () {
+      document.getElementById("code-msg").textContent = "Code copied. Keep it somewhere safe.";
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(done, function () {
+        document.execCommand("copy"); done();
+      });
+    } else { document.execCommand("copy"); done(); }
+  });
+  document.getElementById("do-import").addEventListener("click", function () {
+    var code = document.getElementById("import-code").value;
+    var ok = window.Arcade && Arcade.importCode(code);
+    document.getElementById("code-msg").textContent = ok
+      ? "Records imported. Best of both copies kept."
+      : "That code did not read. Check it and try again.";
+    if (ok) { blip(1047); renderAll(); }
+  });
+
+  renderAll();
+  if (window.Arcade && Arcade.ready) Arcade.ready.then(renderAll);
+  window.__arcadeHub = { showTab: showTab, renderAll: renderAll };
+})();
 </script>
 </body>
 </html>

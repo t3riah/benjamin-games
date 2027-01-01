@@ -357,6 +357,7 @@ a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #scr-mode .howto{display:none}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <main id="cab" aria-label="Nim arcade game">
@@ -492,6 +493,7 @@ const DIFFS={
   hard:{label:"Hard",blunder:0,note:"Computer plays perfectly. No free wins."}
 };
 let difficulty="normal";
+let arcadeRecorded=false;
 try{
   const savedDiff=localStorage.getItem("nim-difficulty");
   if(DIFFS[savedDiff])difficulty=savedDiff;
@@ -546,6 +548,7 @@ function buildHud(){
   });
 }
 function startMatch(m,count){
+  arcadeRecorded=false;
   mode=m; playerCount=m==="cpu"?2:(count||2);
   score=blankScores(); round=1; starter=1; streak={who:0,n:0}; history=[];
   buildHud();
@@ -681,6 +684,7 @@ function endRound(lastTaker){
   renderAll();
   const humanWon = mode==="pp" || winner===1;
   if(score[winner]>=WIN){
+    if(mode==="cpu"&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('nim',{result:winner===1?'win':'loss',difficulty:difficulty,score:null,detail:mode});}
     $("match-banner").className="banner "+bClsOf(winner);
     $("match-banner").innerHTML=nameOf(winner)+"<small>TAKES THE MATCH</small>";
     $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" · ")+"</span>";

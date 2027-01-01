@@ -207,6 +207,7 @@ h1{
   </div>
 </div>
 
+<script src="arcade-core.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -305,7 +306,9 @@ function nextRound() {
   if (mode === "solo") best = Math.max(best, seq.length);
   playback();
 }
+let arcadeRecorded = false;
 function startGame(m) {
+  arcadeRecorded = false;
   ensureAudio();
   mode = m;
   seq = [];
@@ -322,6 +325,7 @@ function startGame(m) {
   nextRound();
 }
 function gameOver() {
+  if (!arcadeRecorded) { arcadeRecorded = true; if (window.Arcade) Arcade.record('echo',{result:'solo',score:cleared[0],detail:(mode==='solo'?'Solo':'2 players')+', reached round '+seq.length}); }
   state = "over";
   playToken++;
   pads.forEach((p) => p.classList.remove("dim"));

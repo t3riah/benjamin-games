@@ -294,6 +294,7 @@
 <div class="scan" aria-hidden="true"></div>
 <div class="vig" aria-hidden="true"></div>
 
+<script src="arcade-core.js"></script>
 <script>
 "use strict";
 /* ================= Maze Muncher: Midnight Orchard =================
@@ -372,7 +373,7 @@ function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var canvas=document.getElementById("maze"),ctx=canvas.getContext("2d");
 var tile=18,wallCanvas=null,wallFlashCanvas=null;
 var state="attract"; /* attract ready playing paused dying levelclear switch over */
-var mode=1,players=[],current=0,hiScore=0,newHiFlag=false;
+var mode=1,players=[],current=0,hiScore=0,newHiFlag=false,arcadeRecorded=false;
 var PLAYER_COLORS=["#ff2e9a","#19e3ff","#ff8fab","#37e05a"];
 var PLAYER_BANNERS=["magenta","cyan","pink","green"];
 var hero=null,ghosts=[],popups=[];
@@ -643,6 +644,7 @@ function nextLevel(){
  resetPositions();updateHUD();beginReady();
 }
 function gameOver(){
+ if(!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('maze-muncher',{result:'solo',score:players[0].score,detail:(mode===1?'Solo':mode+' players')+', level '+players[0].level});}
  state="over";hideBanner();
  document.getElementById("newHi").style.display=newHiFlag?"block":"none";
  var best=Math.max.apply(null,players.map(function(pl){return pl.score;}));
@@ -667,7 +669,7 @@ function beginReady(){
 }
 function startGame(m){
  AudioSys.ensure();AudioSys.start();
- mode=m;players=[];
+ mode=m;players=[];arcadeRecorded=false;
  for(var i=0;i<m;i++)players.push(newPlayer());
  current=0;newHiFlag=false;
  document.getElementById("winnerLine").textContent="";

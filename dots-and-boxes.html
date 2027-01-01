@@ -486,6 +486,7 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
   #screen-mode .rules{display:none}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <div class="cabinet">
@@ -657,6 +658,7 @@ var matchWins={1:0,2:0,3:0,4:0}, matchDraws=0;
 var H,V,boxes;           /* edge owners and box owners, 0 = open */
 var cpuTimer=null;
 var difficulty="normal";
+var arcadeRecorded=false;
 try{
   var savedDiff=localStorage.getItem("dots-difficulty");
   if(savedDiff==="easy"||savedDiff==="normal"||savedDiff==="hard")difficulty=savedDiff;
@@ -993,6 +995,7 @@ function turnBanner(pop){
 
 /* ---------- game flow ---------- */
 function startGame(newMode,count){
+  arcadeRecorded=false;
   disarmQuit();
   if(newMode)mode=newMode;
   playerCount=mode==="cpu"?2:(count||playerCount||2);
@@ -1090,6 +1093,7 @@ function finishGame(){
   var best=Math.max.apply(null,players().map(function(p){return s.by[p];}));
   var leaders=players().filter(function(p){return s.by[p]===best;});
   var winner=leaders.length===1?leaders[0]:0;
+  if(mode==="cpu"&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('dots-and-boxes',{result:winner===0?'draw':(winner===1?'win':'loss'),difficulty:difficulty,score:null,detail:mode});}
   if(winner)matchWins[winner]++;else matchDraws++;
   var whoEl=$("verdictWho");
   if(winner===0){

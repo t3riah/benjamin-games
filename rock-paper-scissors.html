@@ -651,6 +651,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   .score.mp .s-num{font-size:22px}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body class="cpu-mode">
 <div class="cabinet" id="cabinet">
@@ -886,6 +887,7 @@ var DIFF_NOTES={easy:"Easy falls into a pattern you can learn.",
   normal:"Normal throws at random.",
   hard:"Hard learns your habits and counters them."};
 var difficulty="normal";
+var arcadeRecorded=false;
 try{var savedDiff=localStorage.getItem("rps-difficulty");
   if(DIFF_NOTES[savedDiff])difficulty=savedDiff;}catch(e){}
 var cpuHistory=[];   /* player's throws earlier this match */
@@ -1109,6 +1111,7 @@ function startGame(mode,count){
   state.playerCount=mode==="cpu"?2:(count||2);
   applyLabels();resetGame();showScreen("game");}
 function resetGame(){
+  arcadeRecorded=false;
   state.you=0;state.cpu=0;state.scores=[0,0,0,0];state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
   state.bestStreak=0;state.bestSide=1;state.matchOver=false;state.busy=false;
   state.turn=1;state.p1Pick=null;state.picks=[];state.handoffOpen=false;
@@ -1237,6 +1240,7 @@ async function runRound(youPick,cpuPick){
   paintScore();
   await wait(reduced?250:1150);
   if(state.you>=TARGET||state.cpu>=TARGET){
+    if(!isPP()&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('rock-paper-scissors',{result:state.you>=TARGET?'win':'loss',difficulty:difficulty,score:null,detail:state.mode});}
     state.matchOver=true;
     var champ=state.you>=TARGET;
     var title=$("matchTitle");

@@ -159,6 +159,7 @@ h1{
   </main>
 </div>
 
+<script src="arcade-core.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -298,10 +299,14 @@ function render() {
     el.classList.toggle("done", doneLevels.has(i));
   });
 }
+let arcadeRecorded = false;
 function checkWin() {
   const { hit } = trace(LEVELS[levelIdx], orient);
   won = hit;
-  if (won) doneLevels.add(levelIdx);
+  if (won) {
+    doneLevels.add(levelIdx);
+    if (!arcadeRecorded && moves > 0) { arcadeRecorded = true; if (window.Arcade) Arcade.record('light-bender',{result:'solo',score:doneLevels.size*100+Math.max(0,50-moves),detail:'Level '+(levelIdx+1)+' '+LEVELS[levelIdx].name+', '+moves+' moves'}); }
+  }
 }
 function rotate(i) {
   if (won) return;
@@ -315,6 +320,7 @@ function loadLevel(idx) {
   orient = LEVELS[idx].mirrors.map((m) => m.init);
   moves = 0;
   won = false;
+  arcadeRecorded = false;
   checkWin();
   render();
 }

@@ -590,7 +590,8 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script>
+    <script src="arcade-core.js"></script>
+<script>
       (function () {
         "use strict";
 
@@ -605,6 +606,7 @@
         var moves = 0;
         var history = [];
         var won = false;
+        var arcadeRecorded = false;
         var startedAt = null;
         var elapsedBase = 0;
         var timerId = null;
@@ -888,7 +890,7 @@
           startFresh(); render();
         }
         function startFresh() {
-          moves = 0; history = []; won = false; startedAt = null; elapsedBase = 0;
+          moves = 0; history = []; won = false; arcadeRecorded = false; startedAt = null; elapsedBase = 0;
           attempted = false; gameCounted = false;
           hintIndex = -1; clearPreview(true); hideHint(); stopTimer();
           winBox.classList.remove("show");
@@ -1015,6 +1017,7 @@
           winText.innerHTML = text;
           document.getElementById("againBtn").textContent = "Next puzzle · " + size + " × " + size + " →";
           winBox.classList.add("show"); winChime(); confetti();
+          if (!arcadeRecorded) { arcadeRecorded = true; var over = par === null ? 99 : moves - par; var stars = over <= 0 ? 3 : (over <= 2 ? 2 : 1); if (window.Arcade) Arcade.record('buttons',{result:'solo',score:size*10+stars,detail:size+'x'+size+' board, '+stars+' stars, '+moves+' moves'}); }
           var freshBadges = recordEnd(true, par === null ? 99 : moves - par);
           if (freshBadges.length) showToasts(freshBadges);
           setTimeout(function () { if (won) openStats(); }, freshBadges.length ? 1700 : 900);

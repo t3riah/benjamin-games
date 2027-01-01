@@ -525,6 +525,7 @@ a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .diff-note{font-size:11.5px;min-height:14px}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body class="cpu-mode">
 <div class="cabinet" id="cabinet">
@@ -702,6 +703,7 @@ var DIFFS={
   hard:{label:"Hard",bestRate:1,note:"Hard: the computer cannot lose. Best result is a draw."}
 };
 var difficulty="normal";
+var arcadeRecorded=false;
 try{var savedDiff=localStorage.getItem("ttt-difficulty");
   if(savedDiff&&DIFFS[savedDiff])difficulty=savedDiff;}catch(e){}
 function renderDifficulty(){
@@ -988,7 +990,7 @@ function startGame(mode,count){
   state.boardSize=state.playerCount>2?5:3;
   state.winLen=3;
   applyLabels();buildBoard();resetGame();showScreen("game");}
-function resetGame(){state.gen++;
+function resetGame(){arcadeRecorded=false;state.gen++;
   state.scores=[0,0,0,0];state.draws=0;state.round=0;state.streak=0;state.streakSide=0;
   state.bestStreak=0;state.bestSide=1;state.matchOver=false;state.busy=false;
   state.starter=1;
@@ -1121,6 +1123,7 @@ async function endRound(w){var gen=state.gen;
   var outcome=matchOutcome(state.scores,state.playerCount,state.round);
   champ=outcome.champ;
   if(champ||outcome.draw){
+    if(state.mode==="cpu"&&!arcadeRecorded){arcadeRecorded=true;if(window.Arcade)Arcade.record('tic-tac-toe',{result:outcome.draw?'draw':(champ===1?'win':'loss'),difficulty:difficulty,score:null,detail:state.mode});}
     state.matchOver=true;
     var title=$("matchTitle");
     var scoreText=state.mode==="pp"?

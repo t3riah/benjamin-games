@@ -63,6 +63,8 @@ h2{font-size:40px;letter-spacing:.01em}
 #bag button:disabled{cursor:default}
 #bag button:disabled img{filter:brightness(.25) saturate(.2)}
 #bag em{position:absolute;inset:0;display:grid;place-items:center;font:800 14px Inter,sans-serif}
+.surf .pill{flex:1;min-height:52px;padding:6px 2px;line-height:1.15}
+.surf small{display:block;font-size:11px;font-weight:700;opacity:.75}
 #bagn{font-size:14px;color:var(--soft);min-height:21px}
 #haul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:16px 0}
 #haul img{width:34px;height:34px;filter:drop-shadow(0 3px 3px #0008)}
@@ -96,6 +98,8 @@ h2{font-size:40px;letter-spacing:.01em}
       <div><div class="lab" id="l2">Aim guide</div><div class="row" role="group" aria-labelledby="l2" data-set="guide"><button class="pill opt" data-v="full">Full</button><button class="pill opt" data-v="short">Short</button></div></div>
       <div><div class="lab" id="l3">Match</div><div class="row" role="group" aria-labelledby="l3" data-set="len"><button class="pill opt" data-v="1">1 ring</button><button class="pill opt" data-v="3">First to 3</button></div></div>
     </div>
+    <div class="lab" id="l5">Surface</div>
+    <div class="row surf" role="group" aria-labelledby="l5" data-set="surface"><button class="pill opt" data-v="clay">Clay<small>standard</small></button><button class="pill opt" data-v="concrete">Concrete<small>fast, lively</small></button><button class="pill opt" data-v="sand">Packed sand<small>slow, gentle</small></button></div>
     <div class="lab" id="l4">Computer strength</div>
     <div class="row" role="group" aria-labelledby="l4" data-set="lvl"><button class="pill opt" data-v="easy">Easy</button><button class="pill opt" data-v="normal">Normal</button><button class="pill opt" data-v="hard">Hard</button></div>
     <button class="go" data-go="cpu">Play vs computer<small>First to 7 marbles takes the ring</small></button>
@@ -120,6 +124,7 @@ h2{font-size:40px;letter-spacing:.01em}
   </div>
 </section>
 
+<script src="arcade-core.js"></script>
 <script>
 'use strict';
 /* ---------- setup ---------- */
@@ -130,10 +135,24 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('marbles.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('marbles.' + k, JSON.stringify(v)); } catch {} }
 };
-const opt = { guide: store.get('guide', 'full'), len: store.get('len', '1'), lvl: store.get('lvl', 'normal'), me: store.get('me', 0), sound: store.get('sound', true) };
+const opt = { guide: store.get('guide', 'full'), len: store.get('len', '1'), lvl: store.get('lvl', 'normal'), me: store.get('me', 0), sound: store.get('sound', true), surface: store.get('surface', 'clay') };
 
 /* ---------- physics. The ring has radius 1. ---------- */
-const RT = .062, RS = .078, MS = 1.35, VMAX = 2.65, DRAG = 1.5, AIR = .25, BOUNCE = .93, DT = 1 / 200;
+const RT = .062, RS = .078, MS = 1.35, AIR = .25, DT = 1 / 200;
+/* Surfaces change the physics, not just the paint. Clay is the original tune.
+   Concrete: low drag, lively bounce, softer power curve so a medium pull still flies.
+   Packed sand: heavy drag and a dead bounce would make knock-outs from the chalk
+   impossible at clay shot speed, so max power is much higher with a steep curve:
+   a medium pull stops short, a full pull can still clear a marble out.
+   Computer power ranges are per surface so its knock-out rate stays near clay. */
+const SURF = {
+  clay:     { drag: 1.5,  bounce: .93, vmax: 2.65, curve: 1,    cpuP: [.4, 1],   bg: '#8a4d2e' },
+  concrete: { drag: .55,  bounce: .97, vmax: 2.35, curve: .85,  cpuP: [.25, .65], bg: '#6f7478' },
+  sand:     { drag: 3.2,  bounce: .82, vmax: 4.2,  curve: 1.5,  cpuP: [.55, 1],  bg: '#c49a5e' }
+};
+if (!SURF[opt.surface]) opt.surface = 'clay';
+let DRAG = SURF[opt.surface].drag, BOUNCE = SURF[opt.surface].bounce;
+const shotSpeed = p => SURF[opt.surface].vmax * Math.pow(p, SURF[opt.surface].curve);
 function step(bs, hit) {
   let moving = false;
   for (const b of bs) {
@@ -229,6 +248,9 @@ if (!['easy','normal','hard'].includes(opt.lvl)) opt.lvl = 'normal';
 if (!Number.isInteger(opt.me) || opt.me < 0 || opt.me >= SHOOTERS.length) opt.me = 0;
 opt.sound = opt.sound !== false;
 const numStore = k => { const v = store.get(k, 0); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
+/* solo best per surface; the old single key was clay, keep it as the clay best */
+const soloBest = () => numStore('solo.' + opt.surface) || (opt.surface === 'clay' ? numStore('solo') : 0);
+const setSoloBest = n => { store.set('solo.' + opt.surface, n); if (opt.surface === 'clay') store.set('solo', n); };
 function bake(d) {
   if (d.tex || !d.f) return;
   const t = d.tex = new Uint8ClampedArray(TN * TN * 4);
@@ -329,24 +351,50 @@ function paintYard() {
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const c = bg.getContext('2d'); c.scale(DPR, DPR);
   let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const surf = opt.surface, P = {
+    clay:     { g: ['#cf8a58', '#b56f42', '#7c4327'], blotch: ['#e6a87010', '#5a2c1612'], speck: ['#5a2c1640', '#f2c08c38', '#3d1c0e55'], peb: ['#d9b08c', '#b98e72', '#8f6a58', '#e8cba6'], in: '#e8ab7420', ringShadow: '#4a22123a', grass: 1500 },
+    concrete: { g: ['#a8adb0', '#8b9094', '#5f6468'], blotch: ['#ffffff12', '#3c404312'], speck: ['#3c404340', '#e8ecec38', '#26292b55'], peb: ['#c9ced1', '#9aa0a3', '#7d8387', '#dde1e3'], in: '#ffffff18', ringShadow: '#26292b3a', grass: 260 },
+    sand:     { g: ['#eed09a', '#dcb878', '#b98f52'], blotch: ['#fff3d010', '#8a642812'], speck: ['#8a642840', '#fff0c838', '#6e4e1e55'], peb: ['#f4e2b8', '#d9bc84', '#c2a068', '#fff2d2'], in: '#fff0c820', ringShadow: '#6e4e1e3a', grass: 520 }
+  }[surf];
   const gr = c.createRadialGradient(CX - R * .3, CY - R * .5, R * .1, CX, CY, Math.max(WD, HT) * .75);
-  gr.addColorStop(0, '#cf8a58'); gr.addColorStop(.45, '#b56f42'); gr.addColorStop(1, '#7c4327');
+  gr.addColorStop(0, P.g[0]); gr.addColorStop(.45, P.g[1]); gr.addColorStop(1, P.g[2]);
   c.fillStyle = gr; c.fillRect(0, 0, WD, HT);
   const area = WD * HT;
-  for (let i = 0; i < 46; i++) { c.fillStyle = rn() > .5 ? '#e6a87010' : '#5a2c1612'; c.beginPath(); c.ellipse(rn() * WD, rn() * HT, 30 + rn() * 110, 14 + rn() * 46, rn() * 3, 0, TAU); c.fill(); }
-  for (let i = 0; i < area / 75; i++) { const a = rn(); c.fillStyle = a < .5 ? '#5a2c1640' : a < .85 ? '#f2c08c38' : '#3d1c0e55'; const z = .5 + rn() * 1.3; c.fillRect(rn() * WD, rn() * HT, z, z); }
+  for (let i = 0; i < 46; i++) { c.fillStyle = rn() > .5 ? P.blotch[0] : P.blotch[1]; c.beginPath(); c.ellipse(rn() * WD, rn() * HT, 30 + rn() * 110, 14 + rn() * 46, rn() * 3, 0, TAU); c.fill(); }
+  for (let i = 0; i < area / 75; i++) { const a = rn(); c.fillStyle = a < .5 ? P.speck[0] : a < .85 ? P.speck[1] : P.speck[2]; const z = .5 + rn() * 1.3; c.fillRect(rn() * WD, rn() * HT, z, z); }
   for (let i = 0; i < area / 9000; i++) {
     const x = rn() * WD, y = rn() * HT, q = 1.5 + rn() * 2.6; if (Math.abs(Math.hypot(x - CX, y - CY) - R) < 12) continue;
     c.fillStyle = '#3d1c0e66'; c.beginPath(); c.ellipse(x + 1.2, y + 1.4, q, q * .75, 0, 0, TAU); c.fill();
-    c.fillStyle = ['#d9b08c', '#b98e72', '#8f6a58', '#e8cba6'][rn() * 4 | 0]; c.beginPath(); c.ellipse(x, y, q, q * .72, rn() * 3, 0, TAU); c.fill();
+    c.fillStyle = P.peb[rn() * 4 | 0]; c.beginPath(); c.ellipse(x, y, q, q * .72, rn() * 3, 0, TAU); c.fill();
   }
-  /* smoothed earth inside the ring, then layered chalk */
-  c.fillStyle = '#e8ab7420'; c.beginPath(); c.arc(CX, CY, R, 0, TAU); c.fill();
-  c.strokeStyle = '#4a22123a'; c.lineWidth = 9; c.beginPath(); c.arc(CX, CY + 1.5, R, 0, TAU); c.stroke();
+  if (surf === 'concrete') {
+    /* expansion joints and wandering cracks */
+    c.strokeStyle = '#4a4e5166'; c.lineWidth = 3;
+    for (const fx of [.18, .82]) { c.beginPath(); c.moveTo(WD * fx, 0); c.lineTo(WD * fx + 14, HT); c.stroke(); }
+    c.beginPath(); c.moveTo(0, HT * .16); c.lineTo(WD, HT * .16 + 10); c.stroke();
+    c.strokeStyle = '#33373a88';
+    for (let i = 0; i < 9; i++) {
+      let x = rn() * WD, y = rn() * HT; if (Math.hypot(x - CX, y - CY) < R * .55) continue;
+      c.lineWidth = .8 + rn(); c.beginPath(); c.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += (rn() - .5) * 90; y += (rn() - .5) * 60; c.lineTo(x, y); }
+      c.stroke();
+    }
+  }
+  if (surf === 'sand') {
+    /* wind ripples: soft arcs across the yard */
+    for (let i = 0; i < 34; i++) {
+      const y = rn() * HT, x = rn() * WD, w = 60 + rn() * 150;
+      c.strokeStyle = rn() > .5 ? '#fff0c82e' : '#8a64282e'; c.lineWidth = 2 + rn() * 2.5;
+      c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(x, y - 6 - rn() * 9, x + w / 2, y); c.stroke();
+    }
+  }
+  /* smoothed ground inside the ring, then layered chalk */
+  c.fillStyle = P.in; c.beginPath(); c.arc(CX, CY, R, 0, TAU); c.fill();
+  c.strokeStyle = P.ringShadow; c.lineWidth = 9; c.beginPath(); c.arc(CX, CY + 1.5, R, 0, TAU); c.stroke();
   c.strokeStyle = '#fff6e65c'; c.lineWidth = 6; c.beginPath(); c.arc(CX, CY, R, 0, TAU); c.stroke();
   for (let i = 0; i < R * 22; i++) { const a = rn() * TAU, q = R + (rn() + rn() + rn() - 1.5) * 5.5, z = .6 + rn() * 1.5; c.fillStyle = `rgba(255,250,238,${.35 + rn() * .6})`; c.fillRect(CX + Math.cos(a) * q, CY + Math.sin(a) * q, z, z); }
   /* grass creeping in from the corners */
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < P.grass; i++) {
     const cx = rn() > .5 ? WD : 0, cy = rn() > .5 ? HT : 0, q = Math.pow(rn(), 1.6) * Math.min(230, WD * .42), a = rn() * 1.571;
     const x = Math.abs(cx - Math.cos(a) * q * .9), y = Math.abs(cy - Math.sin(a) * q * 1.15); if (Math.hypot(x - CX, y - CY) < R + 24) continue;
     const h = 7 + rn() * 14, l = (rn() - .5) * 11;
@@ -362,7 +410,7 @@ function paintYard() {
 
 /* ---------- game state ---------- */
 let mode = 'demo', players = [], turn = 0, first = 0, balls = [], shooter = null, phase = 'wait', edge = Math.PI / 2;
-let aim = { a: -Math.PI / 2, p: 0, on: false }, got = 0, run = 0, bonus = false, shots = 0, tie = null, fly = [], puffs = [], pops = [], think = null, later = [], solo = { spare: 0 };
+let aim = { a: -Math.PI / 2, p: 0, on: false }, got = 0, run = 0, bonus = false, shots = 0, tie = null, fly = [], puffs = [], pops = [], think = null, later = [], solo = { spare: 0 }, recorded = false;
 const isCpu = () => players[turn] && players[turn].cpu, human = () => mode !== 'demo' && !isCpu() && phase === 'aim';
 const after = (s, fn) => later.push({ t: s, fn });
 const say = s => { $('live').textContent = s; };
@@ -377,7 +425,7 @@ function rack(one) {
   if (tg) { tg.save(); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, tracks.width, tracks.height); tg.restore(); }
 }
 function start(m) { if (typeof disarmQuit === 'function' && quitArm) disarmQuit();
-  mode = m; later = []; fly = []; pops = []; puffs = []; think = null; tie = null; first = 0; shots = 0; store.set('tried', true);
+  mode = m; later = []; fly = []; pops = []; puffs = []; think = null; tie = null; first = 0; shots = 0; recorded = false; store.set('tried', true);
   const names = m === 'cpu' ? ['You', 'Computer'] : m === 'solo' ? ['You'] : m === 'demo' ? ['a', 'b'] : Array.from({ length: +m }, (_, i) => 'Player ' + (i + 1));
   const rest = SHOOTERS.filter((_, i) => i !== opt.me);
   players = names.map((n, i) => ({ n, d: i ? (m === 'cpu' ? (opt.me === 5 ? SHOOTERS[0] : SHOOTERS[5]) : rest[i - 1]) : SHOOTERS[opt.me], cpu: m === 'demo' || (m === 'cpu' && i === 1), s: [], w: 0, edge: Math.PI / 2 }));
@@ -403,7 +451,7 @@ function begin(fresh) {
 }
 const dist = b => Math.hypot(b.x - shooter.x, b.y - shooter.y);
 function shoot(a, p) {
-  shooter.vx = Math.cos(a) * VMAX * p; shooter.vy = Math.sin(a) * VMAX * p; aim.on = false; aim.p = 0; phase = 'roll'; shots++; hint('');
+  const sv = shotSpeed(p); shooter.vx = Math.cos(a) * sv; shooter.vy = Math.sin(a) * sv; aim.on = false; aim.p = 0; phase = 'roll'; shots++; hint('');
   tone(190, .09, .25, 'triangle'); buzz(8);
   for (let i = 0; i < 12; i++) puffs.push({ x: shooter.x, y: shooter.y, vx: -Math.cos(a) * rnd(0, .5) + rnd(-.15, .15), vy: -Math.sin(a) * rnd(0, .5) + rnd(-.15, .15), t: 0, l: rnd(.3, .7), r: rnd(.02, .05) });
   hud();
@@ -447,10 +495,19 @@ function ringWon(w) {
 function bagAdd(n) { const a = numStore('bag'), b = a + n; store.set('bag', b); return SHOOTERS.filter(s => s.at > a && s.at <= b).map(s => s.n); }
 function end(w) {
   phase = 'over'; hint('');
+  if (!recorded) {
+    recorded = true;
+    try {
+      if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.record === 'function') {
+        if (mode === 'cpu') Arcade.record('marbles', { result: w === 0 ? 'win' : 'loss', difficulty: opt.lvl, detail: opt.surface });
+        else if (mode === 'solo') Arcade.record('marbles', { result: 'solo', score: shots, detail: opt.surface });
+      }
+    } catch {}
+  }
   const mine = mode === 'solo' ? 13 : mode === 'cpu' ? players[0].total || 0 : 0, fresh = mine ? bagAdd(mine) : [];
   let t, s, note = '', haul = players[w || 0].s, tab = '';
   if (mode === 'solo') {
-    const b = numStore('solo'), rec = !b || shots < b; if (rec) store.set('solo', shots);
+    const b = soloBest(), rec = !b || shots < b; if (rec) setSoloBest(shots);
     t = 'Ring cleared'; s = `${shots} shots` + (rec && b ? `, beating your best of ${b}` : rec ? '. That’s the score to beat' : `. Your best is ${b}`);
     note = shots <= 13 ? 'One marble a shot or better. That is superb shooting.' : shots <= 20 ? 'Strong shooting. Get under 14 for a perfect ring.' : 'Full-face hits stop your shooter and send the marble on. That’s how you stay in.';
   } else {
@@ -465,7 +522,7 @@ function end(w) {
 function hud() {
   if (mode === 'demo') return;
   if (mode === 'solo') {
-    const b = numStore('solo');
+    const b = soloBest();
     $('hud').innerHTML = [['Shots', shots], ['Left in ring', balls.filter(b => b.on && !b.out).length], ['Best', b || 'none']].map(q => `<div class="chip"><b><span>${q[0]}</span></b><div class="big">${q[1]}</div></div>`).join(''); return;
   }
   const two = players.length === 2;
@@ -476,7 +533,7 @@ function hud() {
 const LV = { easy: { n: 6, a: .08, p: .14 }, normal: { n: 14, a: .038, p: .08 }, hard: { n: 45, a: .018, p: .04 } };
 function trial(x, y, a, p, inside) {
   const bs = balls.filter(b => b.on).map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0, r: RT, m: 1, on: true }));
-  const s = { x, y, vx: Math.cos(a) * VMAX * p, vy: Math.sin(a) * VMAX * p, r: RS, m: MS, on: true, shooter: true, inside }; bs.push(s);
+  const sv = shotSpeed(p), s = { x, y, vx: Math.cos(a) * sv, vy: Math.sin(a) * sv, r: RS, m: MS, on: true, shooter: true, inside }; bs.push(s);
   let n = 0;
   for (let i = 0; i < 900; i++) { if (!step(bs)) break; lines(bs, b => { b.shooter || n++; if (Math.hypot(b.x, b.y) > 1.02) b.on = false; }); if (s.out) s.on = false; }
   return { n, stay: s.inside && !s.out, near: Math.max(...bs.map(b => b.shooter ? 0 : Math.hypot(b.x, b.y))) };
@@ -486,7 +543,7 @@ function pick() {
   const ts = balls.filter(b => b.on), t = ts[Math.random() * ts.length | 0];
   let e = 0, x = shooter.x, y = shooter.y;
   if (think.fresh) { e = gap(rnd(0, TAU)); x = Math.cos(e); y = Math.sin(e); }
-  const d = Math.hypot(t.x - x, t.y - y), a = Math.atan2(t.y - y, t.x - x) + Math.asin(clamp(rnd(-.65, .65) * (RS + RT) / d, -1, 1)), p = rnd(.4, 1), q = trial(x, y, a, p, !think.fresh);
+  const d = Math.hypot(t.x - x, t.y - y), a = Math.atan2(t.y - y, t.x - x) + Math.asin(clamp(rnd(-.65, .65) * (RS + RT) / d, -1, 1)), pr = SURF[opt.surface].cpuP, p = rnd(pr[0], pr[1]), q = trial(x, y, a, p, !think.fresh);
   const sc = q.n * 10 + (q.n && q.stay ? 9 : 0) + q.near;
   if (!think.best || sc > think.best.sc) think.best = { sc, a, p, e };
 }
@@ -498,7 +555,7 @@ function cpu(dt) {
   } else if (T.st === 1) {
     const q = T.d ? clamp(T.t / (.25 + Math.abs(T.d) * .22), 0, 1) : 1, e = q * q * (3 - 2 * q);
     if (T.fresh) { const a = T.from + T.d * e; spin(shooter.rot, Math.cos(a) - shooter.x, Math.sin(a) - shooter.y, RS); shooter.x = shooter.px = Math.cos(a); shooter.y = shooter.py = Math.sin(a); shooter.dirty = true; }
-    if (q === 1) { if (T.fresh) edge = players[turn].edge = T.best.e; T.st = 2; T.t = 0; const n = () => rnd(-1, 1) + rnd(-1, 1); T.fa = T.best.a + n() * T.L.a; T.fp = clamp(T.best.p + n() * T.L.p, .25, 1); aim.on = true; }
+    if (q === 1) { if (T.fresh) edge = players[turn].edge = T.best.e; T.st = 2; T.t = 0; const n = () => rnd(-1, 1) + rnd(-1, 1); T.fa = T.best.a + n() * T.L.a; T.fp = clamp(T.best.p + n() * T.L.p, SURF[opt.surface].cpuP[0] * .8, 1); aim.on = true; }
   } else { const q = clamp(T.t / .55, 0, 1); aim.a = T.fa; aim.p = T.fp * q; if (T.t > .75) { think = null; shoot(T.fa, T.fp); } }
 }
 
@@ -558,7 +615,7 @@ function drawAim() {
     const q = calm ? .5 : .5 + .5 * Math.sin(clock * 4); g.strokeStyle = `rgba(255,243,220,${.9 - q * .6})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, rp * (1.35 + q * .35), 0, TAU); g.stroke();
   }
   if (!aim.on || !aim.p) return;
-  const v = VMAX * aim.p, range = (v - DRAG / AIR * Math.log(1 + AIR * v / DRAG)) / AIR, short = opt.guide === 'short' || isCpu();
+  const v = shotSpeed(aim.p), range = (v - DRAG / AIR * Math.log(1 + AIR * v / DRAG)) / AIR, short = opt.guide === 'short' || isCpu();
   let best = Infinity, tb = null;
   for (const b of balls) { if (!b.on) continue; const dx = b.x - shooter.x, dy = b.y - shooter.y, t = dx * ca + dy * sa, o = Math.abs(dy * ca - dx * sa), rr = RS + RT; if (t > 0 && o < rr) { const d = t - Math.sqrt(rr * rr - o * o); if (d < best) { best = d; tb = b; } } }
   const L = Math.min(range, best, short ? .42 : 3);
@@ -587,7 +644,7 @@ function frame(ts) {
       if (!b.on) continue; const dx = b.x - b.px, dy = b.y - b.py;
       if (dx || dy) {
         spin(b.rot, dx, dy, b.r); b.dirty = true; sp += Math.hypot(b.vx, b.vy);
-        tg.strokeStyle = 'rgba(74,32,16,.055)'; tg.lineWidth = b.r * R * .8; tg.beginPath(); tg.moveTo(X(b.px), Y(b.py)); tg.lineTo(X(b.x), Y(b.y)); tg.stroke();
+        tg.strokeStyle = opt.surface === 'concrete' ? 'rgba(38,41,43,.07)' : opt.surface === 'sand' ? 'rgba(110,78,30,.06)' : 'rgba(74,32,16,.055)'; tg.lineWidth = b.r * R * .8; tg.beginPath(); tg.moveTo(X(b.px), Y(b.py)); tg.lineTo(X(b.x), Y(b.y)); tg.stroke();
         b.px = b.x; b.py = b.y;
       }
       if (b.out && !b.shooter && (Math.hypot(b.x, b.y) > 1.16 || !go)) collect(b);
@@ -616,17 +673,23 @@ function frame(ts) {
 
 /* ---------- menu ---------- */
 function menu() {
-  const bag = numStore('bag'), b = numStore('solo');
+  const bag = numStore('bag'), b = soloBest();
   if (SHOOTERS[opt.me].at > bag) opt.me = 0;
   $('bag').innerHTML = SHOOTERS.map((s, i) => `<button data-i="${i}" aria-pressed="${i === opt.me}" ${s.at > bag ? 'disabled' : ''} aria-label="${s.n}${s.at > bag ? `, unlocks at ${s.at} marbles` : ''}"><img alt="" src="${pic(s)}">${s.at > bag ? `<em>${s.at}</em>` : ''}</button>`).join('');
   const nx = SHOOTERS.find(s => s.at > bag);
   $('bagn').textContent = SHOOTERS[opt.me].n + (nx ? `. ${nx.at - bag} more marbles to unlock the next.` : '. Every shooter unlocked.');
-  $('best').textContent = b ? `best: ${b} shots` : 'clear the ring';
+  $('best').textContent = b ? `best on ${opt.surface}: ${b} shots` : 'clear the ring';
   document.querySelectorAll('[data-set]').forEach(r => r.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', opt[r.dataset.set] === q.dataset.v)));
 }
 function home() { start('demo'); menu(); $('menu').scrollTop = 0; }
 $('bag').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const sl = $('bag').scrollLeft; opt.me = +b.dataset.i; store.set('me', opt.me); menu(); $('bag').scrollLeft = sl; $('bag').children[opt.me].focus({ preventScroll: true }); };
-document.querySelectorAll('[data-set]').forEach(r => r.onclick = e => { const b = e.target.closest('button'); if (!b) return; opt[r.dataset.set] = b.dataset.v; store.set(r.dataset.set, b.dataset.v); menu(); });
+function applySurface() {
+  if (!SURF[opt.surface]) opt.surface = 'clay';
+  DRAG = SURF[opt.surface].drag; BOUNCE = SURF[opt.surface].bounce;
+  document.body.style.background = SURF[opt.surface].bg;
+  if (typeof WD !== 'undefined' && WD) paintYard();
+}
+document.querySelectorAll('[data-set]').forEach(r => r.onclick = e => { const b = e.target.closest('button'); if (!b) return; opt[r.dataset.set] = b.dataset.v; store.set(r.dataset.set, b.dataset.v); if (r.dataset.set === 'surface') applySurface(); menu(); });
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { audio(); start(b.dataset.go); });
 let quitArm = 0;
 function disarmQuit() { quitArm = 0; $('quit').textContent = 'Quit'; }
@@ -642,7 +705,7 @@ $('snd').onclick = () => { opt.sound = !opt.sound; store.set('sound', opt.sound)
 addEventListener('resize', layout);
 document.addEventListener('visibilitychange', () => { if (document.hidden && rollG) rollG.gain.value = 0; });
 
-layout(); sndBtn(); home(); requestAnimationFrame(frame);
+applySurface(); layout(); sndBtn(); home(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

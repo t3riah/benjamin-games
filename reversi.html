@@ -126,6 +126,7 @@ h1{font-size:44px;letter-spacing:.14em;margin-top:18px;text-shadow:0 3px 0 rgba(
   .disc.placed,.disc.flipping{animation:none}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <div id="cab">
@@ -364,6 +365,7 @@ function startBoard() {
   b[27] = WHITE; b[36] = WHITE; b[28] = BLACK; b[35] = BLACK;
   return b;
 }
+let arcadeRecorded = false;
 const isCpuTurn = () => S.mode === 'cpu' && S.turn !== S.humanColor && !S.over;
 const nameOf = color => S.mode === 'cpu'
   ? (color === S.humanColor ? 'You' : 'Computer')
@@ -502,6 +504,7 @@ function endGame() {
   S.over = true;
   render();
   const c = counts(S.board);
+  if (S.mode === 'cpu' && !arcadeRecorded) { arcadeRecorded = true; const human = S.humanColor === BLACK ? c.b : c.w, cpu = S.humanColor === BLACK ? c.w : c.b; if (window.Arcade) Arcade.record('reversi', {result: human === cpu ? 'draw' : (human > cpu ? 'win' : 'loss'), difficulty: S.diff, score: null, detail: S.mode}); }
   let title, body;
   if (c.b === c.w) {
     S.tally.draws++;
@@ -523,6 +526,7 @@ function endGame() {
   setTimeout(() => $('verdict').classList.remove('hidden'), 500);
 }
 function newGame() {
+  arcadeRecorded = false;
   clearTimeout(S.cpuTimer); S.cpuTimer = null;
   S.board = startBoard();
   S.turn = BLACK;

@@ -162,6 +162,7 @@ button.pit.legal:active{transform:scale(.96)}
   .chip,.seg button{transition:none}
 }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <div id="cab">
@@ -320,6 +321,7 @@ function bestMove(b, p, diff){
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let board, turn, mode = 'cpu', diff = 'normal', busy = false, over = false;
+let arcadeRecorded = false;
 let wins = [0, 0], lastPit = -1, fast = false;
 const names = () => mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
 
@@ -459,6 +461,7 @@ async function playMove(p, pit){
 async function afterMove(p, result){
   if (result.over){
     const a = board[6], b = board[13];
+    if (mode === 'cpu' && !arcadeRecorded) { arcadeRecorded = true; if (window.Arcade) Arcade.record('mancala', {result: a === b ? 'draw' : (a > b ? 'win' : 'loss'), difficulty: diff, score: null, detail: mode}); }
     let head, sub;
     if (a === b){ head = 'A tie, ' + a + ' to ' + b; sub = 'Nobody takes this one'; }
     else{
@@ -521,6 +524,7 @@ async function computerTurn(){
 }
 
 function startGame(){
+  arcadeRecorded = false;
   board = [4,4,4,4,4,4,0,4,4,4,4,4,4,0];
   turn = 0; over = false; busy = false; lastPit = -1;
   $('who0').textContent = names()[0];

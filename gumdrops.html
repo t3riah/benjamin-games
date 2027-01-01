@@ -369,6 +369,7 @@
   <footer>Saved on your device only. No accounts, no ads.</footer>
 </div>
 
+<script src="arcade-core.js"></script>
 <script>
 "use strict";
 /* Gabriella's Gumdrops v2, a disciplined catcher.
@@ -640,7 +641,9 @@
   }
 
   /* ---------- Flow ---------- */
+  var arcadeRecorded = false;
   function reset() {
+    arcadeRecorded = false;
     game.score = 0; game.lives = MAX_LIVES; game.level = 1;
     game.comboCount = 0; game.lastColor = null; game.bestCombo = 1;
     game.catches = 0; game.misses = 0; game.sourHits = 0;
@@ -661,6 +664,7 @@
     $("overlay-pause").classList.remove("show");
   }
   function endGame() {
+    if (!arcadeRecorded) { arcadeRecorded = true; if (window.Arcade) Arcade.record('gumdrops',{result:'solo',score:game.score,detail:'Level '+game.level}); }
     game.state = "over";
     game.drops = [];
     sfxOver();

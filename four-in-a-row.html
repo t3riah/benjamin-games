@@ -108,6 +108,7 @@
   #ovBtn { margin-top: 16px; }
   footer { padding: 8px 0 12px; font-size: 12px; color: #7fb8ae; }
 </style>
+<script src="arcade-core.js"></script>
 </head>
 <body>
 <header>
@@ -169,6 +170,7 @@ const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let mode = 'cpu', diff = 'normal';
+let arcadeRecorded = false;
 let board, turn, scores, round, starter, history, over, busy, selCol, quitArmed = false, soundOn = true;
 let audio = null;
 
@@ -368,6 +370,7 @@ function turnBanner() {
   else banner(nameOf(turn) + ' to drop');
 }
 function startMatch() {
+  arcadeRecorded = false;
   scores = { 1: 0, 2: 0 }; round = 1; starter = 1;
   $('setup').classList.remove('on'); $('game').classList.add('on');
   startRound();
@@ -431,6 +434,7 @@ function endRound(win) {
   const matchWinner = scores[1] >= TARGET ? 1 : scores[2] >= TARGET ? 2 : 0;
   const scoreLine = 'Match score: ' + nameOf(1) + ' ' + scores[1] + ', ' + nameOf(2) + ' ' + scores[2] + '.';
   if (matchWinner) {
+    if (mode === 'cpu' && !arcadeRecorded) { arcadeRecorded = true; if (window.Arcade) Arcade.record('four-in-a-row', {result: matchWinner === 1 ? 'win' : 'loss', difficulty: diff, score: null, detail: mode}); }
     banner(nameOf(matchWinner) + (mode === 'cpu' && matchWinner === 1 ? ' win' : ' wins') + ' the match');
     $('ovTitle').textContent = mode === 'cpu'
       ? (matchWinner === 1 ? 'You win the match' : 'Computer wins the match')
