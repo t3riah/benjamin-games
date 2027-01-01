@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>No 13th Floor Games</title>
-<meta name="description" content="Thirteen small games. Pick one and play.">
+<meta name="description" content="Sixteen small games. Pick one and play.">
 <style>
   :root {
     --void: #020205;
@@ -213,6 +213,11 @@
   .card.checkers .play { color: #fff; }
   .card.pig { --accent: #F472B6; }
   .card.pig .play { color: #fff; }
+  .card.four { --accent: #EF4444; }
+  .card.four .play { color: #fff; }
+  .card.mancala { --accent: #D97706; }
+  .card.mancala .play { color: #fff; }
+  .card.reversi { --accent: #22C55E; }
   footer {
     text-align: center;
     margin-top: 28px;
@@ -226,7 +231,7 @@
 <div class="wrap">
   <header>
     <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Thirteen small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
+    <p>Sixteen small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
   </header>
 
   <section class="daily" aria-labelledby="daily-title">
@@ -351,6 +356,30 @@
       <p class="how"><strong>How to play:</strong> Roll or hold on your turn. Play solo against the computer, or pass the phone with 2 to 4 players.</p>
       <a class="play" href="pig.html">Play Pig &rarr;</a>
     </section>
+
+    <section class="card four" data-tags="p2 computer quick" aria-labelledby="four-title">
+      <h2 id="four-title">Four in a Row <span class="dot">&bull;</span></h2>
+      <p class="tags">2 players &middot; Vs computer &middot; Quick</p>
+      <p class="desc">Drop discs into the grid. First to line up four, across, down, or diagonal, wins.</p>
+      <p class="how"><strong>How to play:</strong> Tap a column to drop your disc. Play the computer on Easy, Normal, or Hard, or pass the phone back and forth.</p>
+      <a class="play" href="four-in-a-row.html">Play Four in a Row &rarr;</a>
+    </section>
+
+    <section class="card mancala" data-tags="p2 computer" aria-labelledby="mancala-title">
+      <h2 id="mancala-title">Mancala <span class="dot">&bull;</span></h2>
+      <p class="tags">2 players &middot; Vs computer</p>
+      <p class="desc">Sow stones around the board and gather the most in your store. Land in your store to go again.</p>
+      <p class="how"><strong>How to play:</strong> Tap one of your pits to sow its stones. Play the computer on Easy, Normal, or Hard, or pass the phone back and forth.</p>
+      <a class="play" href="mancala.html">Play Mancala &rarr;</a>
+    </section>
+
+    <section class="card reversi" data-tags="p2 computer" aria-labelledby="reversi-title">
+      <h2 id="reversi-title">Reversi <span class="dot">&bull;</span></h2>
+      <p class="tags">2 players &middot; Vs computer</p>
+      <p class="desc">Trap your opponent's discs between yours to flip them. Most discs when the board fills wins.</p>
+      <p class="how"><strong>How to play:</strong> Tap a glowing square to place a disc. Play the computer on Easy, Normal, or Hard, or pass the phone back and forth.</p>
+      <a class="play" href="reversi.html">Play Reversi &rarr;</a>
+    </section>
   </main>
 
   <footer>Saved on your device only. No accounts, no ads.</footer>
@@ -359,7 +388,7 @@
 <script>
 "use strict";
 // One challenge per day, picked by the local date so everyone on the
-// same day sees the same game. Rotates through all thirteen.
+// same day sees the same game. Rotates through all sixteen.
 const DAILY = [
   { name: "Monromi's Mazes", href: "mazes.html", goal: "Finish a maze with all three constants and the key." },
   { name: "Gabriella's Gumdrops", href: "gumdrops.html", goal: "Chain five same-color catches in a row." },
@@ -374,6 +403,9 @@ const DAILY = [
   { name: "Memory", href: "memory.html", goal: "Clear the Medium board solo with no wasted flips at the end." },
   { name: "Checkers", href: "checkers.html", goal: "Win a game with a multi-jump chain." },
   { name: "Pig", href: "pig.html", goal: "Bank 100 before the computer. Know when to hold." },
+  { name: "Four in a Row", href: "four-in-a-row.html", goal: "Beat the Normal computer without letting it set a double threat." },
+  { name: "Mancala", href: "mancala.html", goal: "Win a game and finish with more stones in your store than on the board." },
+  { name: "Reversi", href: "reversi.html", goal: "Take a corner and keep it to the end." },
 ];
 function dailyIndex(date) {
   const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);

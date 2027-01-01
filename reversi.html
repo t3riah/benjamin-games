@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Reversi - No 13th Floor Games</title>
+<meta name="theme-color" content="#0b2e24">
+<meta name="description" content="Flip discs, take the corners, finish with the most discs. Play the computer or a friend.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#f4efe2; --dim:#b9d6c6; --gold:#e8c15a; --felt:#0e5c40; --felt2:#0a4630;
+  --panel:rgba(6,32,24,.88); --line:#2e7d5f;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink);background:#07231a;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+#cab{
+  position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 12px) calc(var(--sal) + 14px);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(46,160,110,.35), transparent 55%),
+    linear-gradient(180deg,#0a3325 0%,#07231a 60%,#051a12 100%);
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.topbar{width:100%;max-width:520px;display:flex;align-items:center;gap:8px}
+.back{color:var(--dim);text-decoration:none;font-weight:700;font-size:14px;padding:8px 4px}
+.spacer{flex:1}
+.pill{
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:.06em;
+}
+.pill.armed{background:#7a2a1e;border-color:#c96a4a;color:#ffe2d6}
+.screen{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;flex:1;min-height:0}
+.hidden{display:none!important}
+/* mode screen */
+h1{font-size:44px;letter-spacing:.14em;margin-top:18px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tag{color:var(--dim);font-size:15px;margin:6px 0 14px;text-align:center}
+.duo{display:flex;gap:10px;margin-bottom:16px}
+.mini{width:44px;height:44px;border-radius:50%}
+.mini.b{background:radial-gradient(circle at 35% 30%,#4a4a52,#101014 70%);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.mini.w{background:radial-gradient(circle at 35% 30%,#ffffff,#d9d2bd 75%);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.seg{display:flex;gap:8px;width:100%;margin-bottom:10px}
+.seg button{
+  flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;
+  padding:13px 6px;font-size:15px;font-weight:800;color:var(--dim);
+}
+.seg button.sel{border-color:var(--gold);color:var(--ink);background:rgba(232,193,90,.14)}
+.lbl{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim);margin:8px 0 6px}
+#btn-play{
+  width:100%;margin-top:14px;padding:17px;border:none;border-radius:16px;
+  background:linear-gradient(180deg,#f2d07c,#d9a93c);color:#2a1e05;
+  font-size:19px;font-weight:900;letter-spacing:.08em;box-shadow:0 5px 0 #8a6a1e;
+}
+#btn-play:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6a1e}
+.rules{margin-top:16px;color:var(--dim);font-size:14px;line-height:1.55;text-align:center;max-width:400px}
+.tally{margin-top:12px;font-size:13px;color:var(--gold);font-weight:700;min-height:18px}
+/* game screen */
+.chips{display:flex;gap:10px;width:100%;margin-top:10px}
+.chip{
+  flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:2px solid var(--line);border-radius:16px;padding:9px 14px;opacity:.75;
+}
+.chip.active{border-color:var(--gold);opacity:1}
+.chip .mini{width:30px;height:30px;flex:none}
+.chip .nm{font-size:13px;font-weight:800;letter-spacing:.05em;color:var(--dim)}
+.chip .ct{font-size:26px;font-weight:900;line-height:1}
+#status{min-height:24px;margin:10px 0 8px;font-size:16px;font-weight:800;text-align:center}
+#status .note{color:var(--gold)}
+#board{
+  --bs:min(94vw, calc(100dvh - 315px), 470px);
+  width:var(--bs);height:var(--bs);flex:none;
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  background:linear-gradient(145deg,var(--felt),var(--felt2));
+  border:6px solid #5a3d22;border-radius:12px;overflow:hidden;
+  box-shadow:0 14px 30px rgba(0,0,0,.55), inset 0 0 40px rgba(0,0,0,.35);
+}
+.cell{
+  position:relative;border:1px solid rgba(4,26,18,.65);background:transparent;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.cell.legal{cursor:pointer}
+.cell.legal::after{
+  content:"";width:26%;height:26%;border-radius:50%;
+  background:rgba(244,239,226,.4);box-shadow:inset 0 0 0 2px rgba(244,239,226,.25);
+}
+.cell.last{box-shadow:inset 0 0 0 3px rgba(232,193,90,.85)}
+.disc{width:82%;height:82%;border-radius:50%;pointer-events:none;position:relative}
+.disc.b{background:radial-gradient(circle at 35% 30%,#55555f,#0c0c10 72%);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.disc.w{background:radial-gradient(circle at 35% 30%,#ffffff,#d5cdb4 78%);box-shadow:0 3px 6px rgba(0,0,0,.45)}
+.disc.placed{animation:pop .22s ease-out}
+.disc.flipping{animation:flipx .34s ease-in-out}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes flipx{0%{transform:scaleX(1)}50%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
+.controls{display:flex;gap:10px;width:100%;margin-top:14px}
+.controls button{
+  flex:1;padding:14px 6px;border-radius:14px;font-size:15px;font-weight:900;letter-spacing:.05em;
+  background:var(--panel);border:2px solid var(--line);color:var(--ink);
+}
+.controls button:disabled{opacity:.35;cursor:default}
+.controls button.gold{background:linear-gradient(180deg,#f2d07c,#d9a93c);color:#2a1e05;border-color:#8a6a1e}
+#verdict{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(3,16,11,.72);padding:20px;z-index:5;
+}
+#verdict .card{
+  background:var(--panel);border:2px solid var(--gold);border-radius:20px;
+  padding:26px 24px;text-align:center;max-width:360px;width:100%;
+}
+#verdict h2{font-size:30px;letter-spacing:.06em;margin-bottom:8px}
+#verdict p{color:var(--dim);font-size:16px;line-height:1.5;margin-bottom:18px}
+#verdict button{
+  display:block;width:100%;padding:15px;margin-top:10px;border-radius:14px;
+  font-size:16px;font-weight:900;letter-spacing:.05em;
+  background:var(--panel);border:2px solid var(--line);color:var(--ink);
+}
+#verdict button.gold{background:linear-gradient(180deg,#f2d07c,#d9a93c);color:#2a1e05;border-color:#8a6a1e}
+@media (prefers-reduced-motion: reduce){
+  .disc.placed,.disc.flipping{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="cab">
+  <div class="topbar">
+    <a class="back" href="index.html">&larr; Back to all games</a>
+    <div class="spacer"></div>
+    <button class="pill" id="btn-sound" aria-label="Toggle sound">SOUND ON</button>
+    <button class="pill hidden" id="btn-quit">QUIT</button>
+  </div>
+
+  <section class="screen" id="screen-mode">
+    <h1>REVERSI</h1>
+    <p class="tag">Trap a line of discs to flip it. Corners are gold.</p>
+    <div class="duo"><div class="mini b"></div><div class="mini w"></div></div>
+
+    <div class="lbl">WHO PLAYS</div>
+    <div class="seg" id="seg-mode">
+      <button data-mode="cpu" class="sel">VS Computer</button>
+      <button data-mode="2p">2 players</button>
+    </div>
+
+    <div class="lbl" id="lbl-diff">COMPUTER STRENGTH</div>
+    <div class="seg" id="seg-diff">
+      <button data-diff="easy">Easy</button>
+      <button data-diff="normal" class="sel">Normal</button>
+      <button data-diff="hard">Hard</button>
+    </div>
+
+    <div class="lbl" id="lbl-color">YOU PLAY</div>
+    <div class="seg" id="seg-color">
+      <button data-color="1" class="sel">Black, first</button>
+      <button data-color="2">White, second</button>
+    </div>
+
+    <button id="btn-play">PLAY</button>
+    <p class="rules">Place a disc so it traps enemy discs in a straight line. Trapped discs flip to your color. No legal move means you pass. Most discs when the board fills or both sides pass wins.</p>
+    <p class="tally" id="tally-mode"></p>
+  </section>
+
+  <section class="screen hidden" id="screen-game">
+    <div class="chips">
+      <div class="chip" id="chip-b"><div class="mini b"></div><div><div class="nm" id="nm-b">BLACK</div><div class="ct" id="ct-b">2</div></div></div>
+      <div class="chip" id="chip-w"><div class="mini w"></div><div><div class="nm" id="nm-w">WHITE</div><div class="ct" id="ct-w">2</div></div></div>
+    </div>
+    <div id="status" aria-live="polite"></div>
+    <div id="board" role="grid" aria-label="Reversi board"></div>
+    <div class="controls">
+      <button id="btn-undo">UNDO</button>
+      <button id="btn-again" class="gold">NEW GAME</button>
+    </div>
+    <div id="verdict" class="hidden">
+      <div class="card">
+        <h2 id="verdict-title"></h2>
+        <p id="verdict-body"></p>
+        <button id="btn-rematch" class="gold">PLAY AGAIN</button>
+        <button id="btn-setup">CHANGE SETUP</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const EMPTY = 0, BLACK = 1, WHITE = 2;
+const DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const $ = id => document.getElementById(id);
+const other = c => c === BLACK ? WHITE : BLACK;
+const coord = i => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
+
+/* ---------- engine ---------- */
+function flipsFor(board, idx, color) {
+  if (board[idx] !== EMPTY) return [];
+  const r0 = Math.floor(idx / 8), c0 = idx % 8, opp = other(color), out = [];
+  for (const [dr, dc] of DIRS) {
+    const line = [];
+    let r = r0 + dr, c = c0 + dc;
+    while (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r * 8 + c] === opp) {
+      line.push(r * 8 + c); r += dr; c += dc;
+    }
+    if (line.length && r >= 0 && r < 8 && c >= 0 && c < 8 && board[r * 8 + c] === color) {
+      out.push(...line);
+    }
+  }
+  return out;
+}
+const NEIGHBORS = [];
+for (let i = 0; i < 64; i++) {
+  const r = Math.floor(i / 8), c = i % 8, list = [];
+  for (const [dr, dc] of DIRS) {
+    const rr = r + dr, cc = c + dc;
+    if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) list.push(rr * 8 + cc);
+  }
+  NEIGHBORS.push(list);
+}
+function legalMoves(board, color) {
+  const opp = other(color), seen = new Set(), moves = [];
+  for (let i = 0; i < 64; i++) {
+    if (board[i] !== opp) continue;
+    for (const n of NEIGHBORS[i]) {
+      if (board[n] !== EMPTY || seen.has(n)) continue;
+      seen.add(n);
+      const f = flipsFor(board, n, color);
+      if (f.length) moves.push({ idx: n, flips: f });
+    }
+  }
+  return moves;
+}
+function hasFlip(board, idx, color) {
+  const r0 = Math.floor(idx / 8), c0 = idx % 8, opp = other(color);
+  for (const [dr, dc] of DIRS) {
+    let r = r0 + dr, c = c0 + dc, seen = 0;
+    while (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r * 8 + c] === opp) { seen++; r += dr; c += dc; }
+    if (seen && r >= 0 && r < 8 && c >= 0 && c < 8 && board[r * 8 + c] === color) return true;
+  }
+  return false;
+}
+function countLegal(board, color) {
+  const opp = other(color), seen = new Set();
+  let n = 0;
+  for (let i = 0; i < 64; i++) {
+    if (board[i] !== opp) continue;
+    for (const nb of NEIGHBORS[i]) {
+      if (board[nb] !== EMPTY || seen.has(nb)) continue;
+      seen.add(nb);
+      if (hasFlip(board, nb, color)) n++;
+    }
+  }
+  return n;
+}
+function applyMove(board, move, color) {
+  const next = board.slice();
+  next[move.idx] = color;
+  for (const f of move.flips) next[f] = color;
+  return next;
+}
+function counts(board) {
+  let b = 0, w = 0;
+  for (const v of board) { if (v === BLACK) b++; else if (v === WHITE) w++; }
+  return { b, w, empty: 64 - b - w };
+}
+
+/* positional weights; X and C squares only hurt while their corner is open */
+const BASE_W = [
+  120,-20, 20,  5,  5, 20,-20,120,
+  -20,-40, -5, -5, -5, -5,-40,-20,
+   20, -5, 15,  3,  3, 15, -5, 20,
+    5, -5,  3,  3,  3,  3, -5,  5,
+    5, -5,  3,  3,  3,  3, -5,  5,
+   20, -5, 15,  3,  3, 15, -5, 20,
+  -20,-40, -5, -5, -5, -5,-40,-20,
+  120,-20, 20,  5,  5, 20,-20,120
+];
+const CORNER_OF = { 1:0, 8:0, 9:0, 6:7, 14:7, 15:7, 48:56, 49:56, 57:56, 54:63, 55:63, 62:63 };
+function weightAt(board, i) {
+  const corner = CORNER_OF[i];
+  if (corner !== undefined && board[corner] !== EMPTY) return (i === 9 || i === 14 || i === 49 || i === 54) ? 12 : 8;
+  return BASE_W[i];
+}
+function evaluate(board, color) {
+  const opp = other(color);
+  let score = 0;
+  for (let i = 0; i < 64; i++) {
+    if (board[i] === color) score += weightAt(board, i);
+    else if (board[i] === opp) score -= weightAt(board, i);
+  }
+  score += 10 * (countLegal(board, color) - countLegal(board, opp));
+  /* frontier discs (touching an empty square) are liabilities */
+  let myFront = 0, opFront = 0;
+  for (let i = 0; i < 64; i++) {
+    if (board[i] === EMPTY) continue;
+    let frontier = false;
+    for (const nb of NEIGHBORS[i]) if (board[nb] === EMPTY) { frontier = true; break; }
+    if (frontier) { if (board[i] === color) myFront++; else opFront++; }
+  }
+  score -= 5 * (myFront - opFront);
+  /* disc count only starts to matter late */
+  const c = counts(board);
+  if (c.empty < 24) {
+    score += (color === BLACK ? c.b - c.w : c.w - c.b) * (24 - c.empty) / 6;
+  }
+  return score;
+}
+/* negamax with alpha-beta; value is for the side to move */
+function search(board, color, depth, alpha, beta) {
+  const moves = legalMoves(board, color);
+  if (!moves.length) {
+    if (!legalMoves(board, other(color)).length) {
+      const c = counts(board);
+      const diff = color === BLACK ? c.b - c.w : c.w - c.b;
+      return diff * 1000;
+    }
+    if (depth <= 0) return evaluate(board, color);
+    return -search(board, other(color), depth - 1, -beta, -alpha);
+  }
+  if (depth <= 0) return evaluate(board, color);
+  moves.sort((a, b2) => weightAt(board, b2.idx) - weightAt(board, a.idx));
+  let best = -Infinity;
+  for (const m of moves) {
+    const v = -search(applyMove(board, m, color), other(color), depth - 1, -beta, -alpha);
+    if (v > best) best = v;
+    if (best > alpha) alpha = best;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+function bestMove(board, color, diff) {
+  const moves = legalMoves(board, color);
+  if (!moves.length) return null;
+  if (diff === 'easy') {
+    if (Math.random() < 0.35) return moves[Math.floor(Math.random() * moves.length)];
+    return moves.slice().sort((a, b) => b.flips.length - a.flips.length)[0];
+  }
+  const empties = counts(board).empty;
+  let depth;
+  if (diff === 'hard') depth = empties <= 10 ? empties * 2 + 4 : 6;
+  else depth = empties <= 8 ? empties * 2 + 4 : 3;
+  moves.sort((a, b) => weightAt(board, b.idx) - weightAt(board, a.idx));
+  let best = null, bestVal = -Infinity, alpha = -Infinity;
+  for (const m of moves) {
+    const v = -search(applyMove(board, m, color), other(color), depth - 1, -Infinity, -alpha);
+    if (v > bestVal) { bestVal = v; best = m; }
+    if (v > alpha) alpha = v;
+  }
+  return best;
+}
+
+/* ---------- state ---------- */
+const S = {
+  mode: 'cpu', diff: 'normal', humanColor: BLACK,
+  board: new Array(64).fill(EMPTY), turn: BLACK, lastMove: -1,
+  history: [], over: false, busy: false, cpuTimer: null,
+  tally: { black: 0, white: 0, draws: 0 }, sound: true, quitArmed: false
+};
+function startBoard() {
+  const b = new Array(64).fill(EMPTY);
+  b[27] = WHITE; b[36] = WHITE; b[28] = BLACK; b[35] = BLACK;
+  return b;
+}
+const isCpuTurn = () => S.mode === 'cpu' && S.turn !== S.humanColor && !S.over;
+const nameOf = color => S.mode === 'cpu'
+  ? (color === S.humanColor ? 'You' : 'Computer')
+  : (color === BLACK ? 'Black' : 'White');
+
+/* ---------- sound ---------- */
+let actx = null;
+function beep(freq, dur, type, gain) {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+const sndPlace = () => beep(220, 0.12, 'triangle', 0.16);
+const sndFlip = n => { for (let i = 0; i < Math.min(n, 6); i++) setTimeout(() => beep(520 + i * 60, 0.09, 'sine', 0.08), i * 55); };
+const sndWin = () => [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.22, 'triangle', 0.12), i * 140));
+
+/* ---------- rendering ---------- */
+const boardEl = $('board');
+const cells = [];
+for (let i = 0; i < 64; i++) {
+  const btn = document.createElement('button');
+  btn.className = 'cell';
+  btn.setAttribute('role', 'gridcell');
+  btn.dataset.idx = i;
+  btn.addEventListener('click', () => humanPlay(i));
+  boardEl.appendChild(btn);
+  cells.push(btn);
+}
+function render(anim) {
+  const legal = (!S.over && !isCpuTurn() && !S.busy)
+    ? new Set(legalMoves(S.board, S.turn).map(m => m.idx)) : new Set();
+  for (let i = 0; i < 64; i++) {
+    const cell = cells[i];
+    cell.classList.toggle('legal', legal.has(i));
+    cell.classList.toggle('last', i === S.lastMove);
+    const v = S.board[i];
+    cell.setAttribute('aria-label', coord(i) + (v === BLACK ? ' black disc' : v === WHITE ? ' white disc' : legal.has(i) ? ' legal move' : ' empty'));
+    let disc = cell.firstElementChild;
+    if (v === EMPTY) { if (disc) disc.remove(); continue; }
+    const cls = 'disc ' + (v === BLACK ? 'b' : 'w');
+    if (!disc) {
+      disc = document.createElement('div');
+      cell.appendChild(disc);
+    }
+    if (anim && anim.flips.includes(i)) {
+      /* show old color, flip, swap at the midpoint */
+      disc.className = 'disc ' + (v === BLACK ? 'w' : 'b') + ' flipping';
+      const delay = 60 + anim.flips.indexOf(i) * 45;
+      disc.style.animationDelay = delay + 'ms';
+      setTimeout(() => { disc.className = cls; disc.style.animationDelay = ''; }, delay + 170);
+    } else if (anim && anim.placed === i) {
+      disc.className = cls + ' placed';
+    } else if (!disc.classList.contains('flipping')) {
+      disc.className = cls;
+    }
+  }
+  const c = counts(S.board);
+  $('ct-b').textContent = c.b;
+  $('ct-w').textContent = c.w;
+  $('chip-b').classList.toggle('active', !S.over && S.turn === BLACK);
+  $('chip-w').classList.toggle('active', !S.over && S.turn === WHITE);
+  $('btn-undo').disabled = !S.history.length || S.over;
+}
+function setStatus(html) { $('status').innerHTML = html; }
+function turnStatus(prefix) {
+  if (S.over) return;
+  const who = nameOf(S.turn);
+  const verb = S.mode === 'cpu' && S.turn === S.humanColor ? 'Your move'
+    : isCpuTurn() ? 'Computer is thinking'
+    : who + ' to move';
+  setStatus((prefix ? '<span class="note">' + prefix + '</span> ' : '') + verb +
+    ' <span style="color:var(--dim)">(' + (S.turn === BLACK ? 'black' : 'white') + ')</span>');
+}
+function tallyText() {
+  const t = S.tally;
+  if (!t.black && !t.white && !t.draws) return '';
+  return 'Session: Black ' + t.black + ', White ' + t.white + (t.draws ? ', draws ' + t.draws : '');
+}
+
+/* ---------- flow ---------- */
+function snapshot() {
+  return { board: S.board.slice(), turn: S.turn, lastMove: S.lastMove };
+}
+function doMove(move) {
+  S.history.push(snapshot());
+  const color = S.turn;
+  S.board = applyMove(S.board, move, color);
+  S.lastMove = move.idx;
+  sndPlace(); sndFlip(move.flips.length);
+  S.busy = true;
+  render({ placed: move.idx, flips: move.flips });
+  const animMs = 260 + move.flips.length * 45;
+  setTimeout(() => { S.busy = false; advance(color); }, animMs);
+}
+function advance(mover) {
+  const next = other(mover);
+  const nextMoves = legalMoves(S.board, next);
+  const moverMoves = legalMoves(S.board, mover);
+  if (!nextMoves.length && !moverMoves.length) { endGame(); return; }
+  if (!nextMoves.length) {
+    S.turn = mover;
+    render();
+    turnStatus(nameOf(next) + ' has no legal move and passes.');
+    maybeCpu();
+    return;
+  }
+  S.turn = next;
+  render();
+  turnStatus('');
+  maybeCpu();
+}
+function maybeCpu() {
+  if (!isCpuTurn()) return;
+  turnStatus($('status').querySelector('.note') ? $('status').querySelector('.note').textContent : '');
+  S.cpuTimer = setTimeout(() => {
+    S.cpuTimer = null;
+    const m = bestMove(S.board, S.turn, S.diff);
+    if (m) doMove(m);
+  }, 550);
+}
+function humanPlay(idx) {
+  if (S.over || S.busy || isCpuTurn()) return;
+  const move = legalMoves(S.board, S.turn).find(m => m.idx === idx);
+  if (!move) { beep(140, 0.1, 'square', 0.05); return; }
+  doMove(move);
+}
+function endGame() {
+  S.over = true;
+  render();
+  const c = counts(S.board);
+  let title, body;
+  if (c.b === c.w) {
+    S.tally.draws++;
+    title = 'A TIE';
+    body = 'Both sides finish with ' + c.b + ' discs. Nobody takes the board.';
+  } else {
+    const winner = c.b > c.w ? BLACK : WHITE;
+    if (winner === BLACK) S.tally.black++; else S.tally.white++;
+    title = (S.mode === 'cpu'
+      ? (winner === S.humanColor ? 'YOU WIN' : 'COMPUTER WINS')
+      : (winner === BLACK ? 'BLACK WINS' : 'WHITE WINS'));
+    body = 'Final count: black ' + c.b + ', white ' + c.w + '.';
+    if (S.mode === '2p' || winner === S.humanColor) sndWin();
+  }
+  setStatus('<span class="note">Game over.</span> Black ' + c.b + ', white ' + c.w + '.');
+  $('verdict-title').textContent = title;
+  $('verdict-body').textContent = body + ' ' + tallyText();
+  $('tally-mode').textContent = tallyText();
+  setTimeout(() => $('verdict').classList.remove('hidden'), 500);
+}
+function newGame() {
+  clearTimeout(S.cpuTimer); S.cpuTimer = null;
+  S.board = startBoard();
+  S.turn = BLACK;
+  S.lastMove = -1;
+  S.history = [];
+  S.over = false;
+  S.busy = false;
+  $('verdict').classList.add('hidden');
+  $('nm-b').textContent = nameOf(BLACK).toUpperCase();
+  $('nm-w').textContent = nameOf(WHITE).toUpperCase();
+  render();
+  turnStatus('');
+  maybeCpu();
+}
+function undo() {
+  if (!S.history.length || S.over) return;
+  clearTimeout(S.cpuTimer); S.cpuTimer = null;
+  S.busy = false;
+  let snap = S.history.pop();
+  if (S.mode === 'cpu') {
+    /* revert the full exchange so it is the human turn again */
+    while (snap.turn !== S.humanColor && S.history.length) snap = S.history.pop();
+  }
+  S.board = snap.board;
+  S.turn = snap.turn;
+  S.lastMove = snap.lastMove;
+  $('verdict').classList.add('hidden');
+  render();
+  turnStatus('Undone.');
+  maybeCpu();
+}
+
+/* ---------- setup UI ---------- */
+function segWire(id, attr, fn) {
+  $(id).querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $(id).querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === btn));
+      fn(btn.dataset[attr]);
+      beep(440, 0.06, 'sine', 0.06);
+    });
+  });
+}
+segWire('seg-mode', 'mode', v => {
+  S.mode = v;
+  const cpu = v === 'cpu';
+  $('lbl-diff').classList.toggle('hidden', !cpu);
+  $('seg-diff').classList.toggle('hidden', !cpu);
+  $('lbl-color').classList.toggle('hidden', !cpu);
+  $('seg-color').classList.toggle('hidden', !cpu);
+});
+segWire('seg-diff', 'diff', v => { S.diff = v; });
+segWire('seg-color', 'color', v => { S.humanColor = parseInt(v, 10); });
+
+function showGame() {
+  $('screen-mode').classList.add('hidden');
+  $('screen-game').classList.remove('hidden');
+  $('btn-quit').classList.remove('hidden');
+  disarmQuit();
+  newGame();
+}
+function showMode() {
+  clearTimeout(S.cpuTimer); S.cpuTimer = null;
+  $('screen-game').classList.add('hidden');
+  $('screen-mode').classList.remove('hidden');
+  $('btn-quit').classList.add('hidden');
+  $('tally-mode').textContent = tallyText();
+  disarmQuit();
+}
+function disarmQuit() {
+  S.quitArmed = false;
+  const q = $('btn-quit');
+  q.textContent = 'QUIT';
+  q.classList.remove('armed');
+}
+$('btn-play').addEventListener('click', showGame);
+$('btn-again').addEventListener('click', newGame);
+$('btn-rematch').addEventListener('click', newGame);
+$('btn-setup').addEventListener('click', showMode);
+$('btn-undo').addEventListener('click', undo);
+$('btn-quit').addEventListener('click', () => {
+  if (!S.quitArmed) {
+    S.quitArmed = true;
+    const q = $('btn-quit');
+    q.textContent = 'SURE?';
+    q.classList.add('armed');
+    setTimeout(disarmQuit, 3000);
+    return;
+  }
+  showMode();
+});
+$('btn-sound').addEventListener('click', () => {
+  S.sound = !S.sound;
+  $('btn-sound').textContent = S.sound ? 'SOUND ON' : 'SOUND OFF';
+  if (S.sound) beep(520, 0.08, 'sine', 0.08);
+});
+
+/* ---------- QA hooks ---------- */
+window.__reversi = {
+  state: () => ({
+    board: S.board.slice(), turn: S.turn, over: S.over, busy: S.busy,
+    mode: S.mode, diff: S.diff, humanColor: S.humanColor,
+    counts: counts(S.board), history: S.history.length,
+    legal: legalMoves(S.board, S.turn).map(m => m.idx),
+    status: $('status').textContent
+  }),
+  startCpu: (diff, color) => { S.mode = 'cpu'; if (diff) S.diff = diff; if (color) S.humanColor = color; showGame(); },
+  start2p: () => { S.mode = '2p'; showGame(); },
+  setBoard: (board, turn) => {
+    clearTimeout(S.cpuTimer); S.cpuTimer = null;
+    S.board = board.slice(); S.turn = turn; S.lastMove = -1;
+    S.history = []; S.over = false; S.busy = false;
+    $('verdict').classList.add('hidden');
+    $('nm-b').textContent = nameOf(BLACK).toUpperCase();
+    $('nm-w').textContent = nameOf(WHITE).toUpperCase();
+    render();
+    /* run the same pass and end checks a real move would trigger */
+    advance(other(turn));
+  },
+  play: idx => humanPlay(idx),
+  undo,
+  flips: (board, idx, color) => flipsFor(board, idx, color),
+  legal: (board, color) => legalMoves(board, color).map(m => m.idx),
+  best: (board, color, diff) => { const m = bestMove(board, color, diff); return m ? m.idx : -1; },
+  simulate: (diffBlack, diffWhite, games) => {
+    let blackWins = 0, whiteWins = 0, draws = 0, margin = 0;
+    for (let g = 0; g < games; g++) {
+      let board = startBoard(), turn = BLACK, passes = 0;
+      while (passes < 2) {
+        const m = bestMove(board, turn, turn === BLACK ? diffBlack : diffWhite);
+        if (!m) { passes++; turn = other(turn); continue; }
+        passes = 0;
+        board = applyMove(board, m, turn);
+        turn = other(turn);
+      }
+      const c = counts(board);
+      margin += c.b - c.w;
+      if (c.b > c.w) blackWins++; else if (c.w > c.b) whiteWins++; else draws++;
+    }
+    return { blackWins, whiteWins, draws, avgMargin: margin / games };
+  }
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Four in a Row - No 13th Floor Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, #0d4f4a 0%, #07332f 55%, #04211e 100%);
+    color: #fdf6e3; overflow: hidden; height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { width: min(96vw, 560px); padding: 10px 2px 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header a { color: #ffe9b8; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .topbtns { display: flex; gap: 8px; }
+  .topbtns button {
+    background: rgba(255,255,255,.08); color: #fdf6e3; border: 1.5px solid rgba(255,233,184,.45);
+    border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .06em; cursor: pointer;
+  }
+  .topbtns button.armed { background: #c93b2e; border-color: #ffb3a7; }
+  h1 { font-size: clamp(26px, 7vw, 40px); letter-spacing: .04em; text-align: center; color: #ffd166; text-shadow: 0 3px 0 #7a4d00; }
+  .sub { text-align: center; color: #bfe3dd; font-size: 14px; margin: 2px 12px 8px; }
+  main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; }
+  .screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+  .screen.on { display: flex; }
+  .card { width: min(92vw, 430px); background: rgba(4,33,30,.72); border: 2px solid rgba(255,209,102,.35); border-radius: 18px; padding: 16px; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #9fd8cf; margin: 10px 0 6px; }
+  .label:first-child { margin-top: 0; }
+  .row { display: flex; gap: 8px; }
+  .pick {
+    flex: 1; padding: 12px 4px; border-radius: 12px; border: 2px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06); color: #fdf6e3; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer;
+  }
+  .pick.sel { background: #ffd166; color: #4a2f00; border-color: #ffe9b8; }
+  .pick:disabled { opacity: .35; cursor: default; }
+  .play {
+    width: 100%; margin-top: 16px; padding: 16px; border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(#ffcf5c, #f0a832); color: #4a2f00; font: inherit; font-size: 19px; font-weight: 900; letter-spacing: .05em;
+    box-shadow: 0 5px 0 #9a6508;
+  }
+  .play:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a6508; }
+  .rules { margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: #d8efe9; }
+  /* scoreboard */
+  .scores { display: flex; gap: 10px; width: min(96vw, 560px); margin: 2px 0 6px; }
+  .score {
+    flex: 1; border-radius: 14px; padding: 7px 10px 8px; text-align: center;
+    background: rgba(4,33,30,.72); border: 2px solid rgba(255,255,255,.14);
+  }
+  .score.turn { border-color: #ffe9b8; }
+  .score .who { font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+  .score .pts { font-size: 26px; font-weight: 900; line-height: 1.05; }
+  .score .dots { font-size: 13px; letter-spacing: 3px; }
+  .amber { color: #ffd166; } .coral { color: #ff8a75; }
+  #banner { min-height: 30px; font-size: clamp(17px, 4.6vw, 22px); font-weight: 900; text-align: center; padding: 0 10px; }
+  /* board */
+  #arrowbar { width: var(--bw); display: grid; grid-template-columns: repeat(7, 1fr); height: 22px; }
+  #arrowbar div { text-align: center; font-size: 17px; color: #ffe9b8; opacity: 0; transition: opacity .12s; }
+  #arrowbar div.on { opacity: 1; }
+  #game { --bw: min(96vw, 540px, calc((100dvh - 252px) * 7 / 6)); }
+  #frame {
+    width: var(--bw);
+    background: linear-gradient(160deg, #0f6a61, #0a4a44 60%, #083a36);
+    border: 3px solid #12a594; border-radius: 18px; padding: 2.2%;
+    box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25);
+    position: relative;
+  }
+  #board { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(var(--bw) * 0.02); position: relative; }
+  .cell {
+    aspect-ratio: 1; border-radius: 50%; position: relative; cursor: pointer;
+    background: radial-gradient(circle at 38% 34%, #062b27, #031714 78%);
+    box-shadow: inset 0 3px 7px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.14);
+  }
+  .cell.full { cursor: default; }
+  .disc {
+    position: absolute; inset: 4%; border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 -5px 8px rgba(0,0,0,.35), inset 0 4px 6px rgba(255,255,255,.45), 0 2px 4px rgba(0,0,0,.4);
+  }
+  .disc.p1 { background: radial-gradient(circle at 36% 30%, #ffe29a, #ffb52e 62%, #d98a06); }
+  .disc.p2 { background: radial-gradient(circle at 36% 30%, #ffb59d, #ff6f57 62%, #cf3d24); }
+  .disc.ghost { opacity: .38; box-shadow: none; }
+  .disc.win { outline: 3px solid #fff7dd; outline-offset: -1px; animation: pulse .55s ease-in-out infinite alternate; }
+  @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+  @media (prefers-reduced-motion: reduce) { .disc.win { animation: none; } }
+  .controls { display: flex; gap: 10px; margin-top: 12px; width: min(96vw, 540px); }
+  .controls button {
+    flex: 1; padding: 13px 4px; border-radius: 13px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer;
+    border: 2px solid rgba(255,233,184,.5); background: rgba(255,255,255,.08); color: #fdf6e3;
+  }
+  .controls button:disabled { opacity: .35; cursor: default; }
+  .controls button.primary { background: linear-gradient(#ffcf5c, #f0a832); color: #4a2f00; border: none; box-shadow: 0 4px 0 #9a6508; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: #9fd8cf; text-align: center; padding: 0 12px; }
+  /* overlay */
+  #overlay {
+    position: fixed; inset: 0; background: rgba(2,18,16,.72); display: none;
+    align-items: center; justify-content: center; z-index: 5; padding: 18px;
+  }
+  #overlay.on { display: flex; }
+  #overlay .box {
+    width: min(92vw, 400px); text-align: center; border-radius: 20px; padding: 24px 20px;
+    background: linear-gradient(165deg, #0d5750, #07332f); border: 3px solid #ffd166;
+    box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  }
+  #ovTitle { font-size: 30px; font-weight: 900; }
+  #ovText { margin: 8px 0 4px; color: #d8efe9; font-size: 16px; line-height: 1.45; }
+  #ovBtn { margin-top: 16px; }
+  footer { padding: 8px 0 12px; font-size: 12px; color: #7fb8ae; }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">&larr; Back to all games</a>
+  <div class="topbtns">
+    <button id="soundBtn" type="button">SOUND ON</button>
+    <button id="quitBtn" type="button">QUIT</button>
+  </div>
+</header>
+
+<main>
+  <section id="setup" class="screen on">
+    <h1>FOUR IN A ROW</h1>
+    <p class="sub">Drop discs. Line up four. First to 3 rounds.</p>
+    <div class="card">
+      <div class="label">PLAY</div>
+      <div class="row" id="modeRow">
+        <button class="pick sel" data-mode="cpu" type="button">Vs computer</button>
+        <button class="pick" data-mode="2p" type="button">2 players</button>
+      </div>
+      <div class="label">COMPUTER STRENGTH</div>
+      <div class="row" id="diffRow">
+        <button class="pick" data-diff="easy" type="button">Easy</button>
+        <button class="pick sel" data-diff="normal" type="button">Normal</button>
+        <button class="pick" data-diff="hard" type="button">Hard</button>
+      </div>
+      <button class="play" id="startBtn" type="button">PLAY</button>
+      <p class="rules">Tap a column to drop your disc. Four in a row across, down, or diagonal wins the round. Win 3 rounds to take the match. You are amber. Arrow keys pick a column, Enter drops.</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="scores">
+      <div class="score" id="score1"><div class="who amber" id="who1">YOU</div><div class="pts" id="pts1">0</div><div class="dots amber" id="dots1"></div></div>
+      <div class="score" id="score2"><div class="who coral" id="who2">COMPUTER</div><div class="pts" id="pts2">0</div><div class="dots coral" id="dots2"></div></div>
+    </div>
+    <div id="banner">Your turn</div>
+    <div id="arrowbar"></div>
+    <div id="frame"><div id="board" role="grid" aria-label="Four in a Row board"></div></div>
+    <div class="controls">
+      <button id="undoBtn" type="button">Undo</button>
+      <button id="newRoundBtn" type="button">Restart round</button>
+    </div>
+    <p class="hint">Tap a column to drop. Arrows plus Enter work too.</p>
+  </section>
+</main>
+<footer>Session scores only. Nothing is saved.</footer>
+
+<div id="overlay"><div class="box">
+  <div id="ovTitle">Round won</div>
+  <p id="ovText"></p>
+  <button class="play" id="ovBtn" type="button">Next round</button>
+</div></div>
+
+<script>
+'use strict';
+const COLS = 7, ROWS = 6, TARGET = 3;
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let mode = 'cpu', diff = 'normal';
+let board, turn, scores, round, starter, history, over, busy, selCol, quitArmed = false, soundOn = true;
+let audio = null;
+
+function emptyBoard() { return Array.from({length: ROWS}, () => Array(COLS).fill(0)); }
+function dropRow(b, c) { for (let r = ROWS - 1; r >= 0; r--) if (!b[r][c]) return r; return -1; }
+function legalCols(b) { const out = []; for (let c = 0; c < COLS; c++) if (dropRow(b, c) >= 0) out.push(c); return out; }
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+
+function winCells(b) {
+  const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const p = b[r][c]; if (!p) continue;
+    for (const [dr, dc] of dirs) {
+      const cells = [[r,c]];
+      for (let k = 1; k < 4; k++) {
+        const rr = r + dr*k, cc = c + dc*k;
+        if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || b[rr][cc] !== p) break;
+        cells.push([rr,cc]);
+      }
+      if (cells.length === 4) return { player: p, cells };
+    }
+  }
+  return null;
+}
+function isFull(b) { return legalCols(b).length === 0; }
+
+/* ---------- computer ---------- */
+function scoreWindow(w, me) {
+  const opp = me === 2 ? 1 : 2;
+  const mine = w.filter(v => v === me).length;
+  const theirs = w.filter(v => v === opp).length;
+  const empty = 4 - mine - theirs;
+  if (mine && theirs) return 0;
+  if (mine === 4) return 100000;
+  if (mine === 3 && empty === 1) return 120;
+  if (mine === 2 && empty === 2) return 14;
+  if (mine === 1 && empty === 3) return 2;
+  if (theirs === 3 && empty === 1) return -135;
+  if (theirs === 2 && empty === 2) return -12;
+  if (theirs === 1 && empty === 3) return -2;
+  return 0;
+}
+function evaluate(b, me) {
+  let s = 0;
+  for (let r = 0; r < ROWS; r++) s += (b[r][3] === me ? 7 : b[r][3] ? -7 : 0);
+  const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) for (const [dr, dc] of dirs) {
+    const w = [];
+    for (let k = 0; k < 4; k++) {
+      const rr = r + dr*k, cc = c + dc*k;
+      if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) { w.length = 0; break; }
+      w.push(b[rr][cc]);
+    }
+    if (w.length === 4) s += scoreWindow(w, me);
+  }
+  return s;
+}
+function alphabeta(b, depth, alpha, beta, me, toMove) {
+  const w = winCells(b);
+  if (w) return w.player === me ? 100000 + depth * 100 : -100000 - depth * 100;
+  const cols = ORDER.filter(c => dropRow(b, c) >= 0);
+  if (!cols.length) return 0;
+  if (depth === 0) return evaluate(b, me);
+  if (toMove === me) {
+    let best = -Infinity;
+    for (const c of cols) {
+      const r = dropRow(b, c); b[r][c] = me;
+      best = Math.max(best, alphabeta(b, depth - 1, alpha, beta, me, me === 2 ? 1 : 2));
+      b[r][c] = 0; alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for (const c of cols) {
+    const r = dropRow(b, c); b[r][c] = toMove;
+    best = Math.min(best, alphabeta(b, depth - 1, alpha, beta, me, me));
+    b[r][c] = 0; beta = Math.min(beta, best);
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+function rankedMoves(b, me, depth) {
+  const out = [];
+  for (const c of ORDER) {
+    const r = dropRow(b, c); if (r < 0) continue;
+    b[r][c] = me;
+    const s = alphabeta(b, depth - 1, -Infinity, Infinity, me, me === 2 ? 1 : 2);
+    b[r][c] = 0;
+    out.push({ col: c, score: s });
+  }
+  return out.sort((a, z) => z.score - a.score);
+}
+function immediate(b, me) {
+  for (const c of ORDER) {
+    const r = dropRow(b, c); if (r < 0) continue;
+    b[r][c] = me; const w = winCells(b); b[r][c] = 0;
+    if (w && w.player === me) return c;
+  }
+  return -1;
+}
+function cpuChoose(b, me, level) {
+  const legal = legalCols(b);
+  const winNow = immediate(b, me);
+  if (level !== 'easy' && winNow >= 0) return winNow;
+  const opp = me === 2 ? 1 : 2;
+  const blockNow = immediate(b, opp);
+  if (level === 'hard') {
+    if (blockNow >= 0) return blockNow;
+    return rankedMoves(b, me, 7)[0].col;
+  }
+  if (level === 'normal') {
+    if (blockNow >= 0) return blockNow;
+    const ranked = rankedMoves(b, me, 3);
+    if (ranked.length > 1 && Math.random() < 0.25) {
+      const pool = ranked.slice(1, Math.min(3, ranked.length));
+      return pool[Math.floor(Math.random() * pool.length)].col;
+    }
+    return ranked[0].col;
+  }
+  // easy: shallow look, frequent mistakes, sometimes misses the block
+  if (Math.random() < 0.4) return legal[Math.floor(Math.random() * legal.length)];
+  if (blockNow >= 0 && Math.random() < 0.55) return blockNow;
+  const ranked = rankedMoves(b, me, 2);
+  if (ranked.length > 1 && Math.random() < 0.4) return ranked[1].col;
+  return ranked[0].col;
+}
+
+/* ---------- sound ---------- */
+function beep(freq, dur, type) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) { /* no sound, game still plays */ }
+}
+
+/* ---------- rendering ---------- */
+const boardEl = $('board'), arrowEl = $('arrowbar');
+const cellEls = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const d = document.createElement('div');
+  d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
+  d.setAttribute('role', 'gridcell');
+  d.addEventListener('click', () => humanDrop(c));
+  d.addEventListener('mouseenter', () => { selCol = c; render(); });
+  boardEl.appendChild(d); cellEls.push(d);
+}
+for (let c = 0; c < COLS; c++) {
+  const d = document.createElement('div'); d.textContent = '▼'; arrowEl.appendChild(d);
+}
+function nameOf(p) {
+  if (mode === 'cpu') return p === 1 ? 'You' : 'Computer';
+  return p === 1 ? 'Amber' : 'Coral';
+}
+function render(win) {
+  const winSet = new Set(win ? win.cells.map(([r,c]) => r + ',' + c) : []);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const el = cellEls[r * COLS + c];
+    el.classList.toggle('full', dropRow(board, c) < 0);
+    el.innerHTML = '';
+    if (board[r][c]) {
+      const d = document.createElement('div');
+      d.className = 'disc p' + board[r][c] + (winSet.has(r + ',' + c) ? ' win' : '');
+      el.appendChild(d);
+    }
+  }
+  // preview ghost in the landing cell of the selected column
+  const humanTurn = !over && !busy && (mode === '2p' || turn === 1);
+  if (humanTurn) {
+    const r = dropRow(board, selCol);
+    if (r >= 0 && !board[r][selCol]) {
+      const g = document.createElement('div');
+      g.className = 'disc ghost p' + turn;
+      cellEls[r * COLS + selCol].appendChild(g);
+    }
+  }
+  [...arrowEl.children].forEach((el, c) => el.classList.toggle('on', humanTurn && c === selCol));
+  $('who1').textContent = mode === 'cpu' ? 'YOU' : 'AMBER';
+  $('who2').textContent = mode === 'cpu' ? 'COMPUTER' : 'CORAL';
+  $('pts1').textContent = scores[1]; $('pts2').textContent = scores[2];
+  $('dots1').textContent = '●'.repeat(scores[1]) + '○'.repeat(Math.max(0, TARGET - scores[1]));
+  $('dots2').textContent = '●'.repeat(scores[2]) + '○'.repeat(Math.max(0, TARGET - scores[2]));
+  $('score1').classList.toggle('turn', !over && turn === 1);
+  $('score2').classList.toggle('turn', !over && turn === 2);
+  $('undoBtn').disabled = busy || history.length === 0;
+}
+
+/* ---------- flow ---------- */
+function banner(t) { $('banner').textContent = t; }
+function turnBanner() {
+  if (mode === 'cpu') banner(turn === 1 ? 'Your turn, amber' : 'Computer is thinking');
+  else banner(nameOf(turn) + ' to drop');
+}
+function startMatch() {
+  scores = { 1: 0, 2: 0 }; round = 1; starter = 1;
+  $('setup').classList.remove('on'); $('game').classList.add('on');
+  startRound();
+}
+function startRound() {
+  board = emptyBoard(); turn = starter; history = []; over = false; busy = false; selCol = 3;
+  $('overlay').classList.remove('on');
+  render(); turnBanner();
+  if (mode === 'cpu' && turn === 2) setTimeout(cpuMove, 450);
+}
+function snapshot() { return { board: board.map(r => r.slice()), turn }; }
+function humanDrop(c) {
+  if (over || busy) return;
+  if (mode === 'cpu' && turn !== 1) return;
+  selCol = c;
+  doDrop(c);
+}
+function doDrop(c) {
+  const r = dropRow(board, c);
+  if (r < 0) { beep(160, 0.12, 'square'); return false; }
+  history.push(snapshot());
+  board[r][c] = turn;
+  busy = true; render();
+  // drop animation on the new disc
+  const disc = cellEls[r * COLS + c].querySelector('.disc');
+  const cellH = cellEls[0].getBoundingClientRect().height;
+  const gap = cellH * 0.16;
+  if (disc && !reduced) {
+    disc.style.transform = 'translateY(' + (-(r + 1) * (cellH + gap)) + 'px)';
+    disc.style.transition = 'none';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      disc.style.transition = 'transform ' + (180 + r * 55) + 'ms cubic-bezier(.45,.05,.8,1)';
+      disc.style.transform = 'translateY(0)';
+    }));
+  }
+  beep(turn === 1 ? 520 : 392, 0.09, 'triangle');
+  const wait = reduced ? 30 : 230 + r * 55;
+  setTimeout(() => { busy = false; afterMove(); }, wait);
+  return true;
+}
+function afterMove() {
+  const win = winCells(board);
+  if (win) { endRound(win); return; }
+  if (isFull(board)) { endRound(null); return; }
+  turn = turn === 1 ? 2 : 1;
+  render(); turnBanner();
+  if (mode === 'cpu' && turn === 2) setTimeout(cpuMove, 380);
+}
+function cpuMove() {
+  if (over || mode !== 'cpu' || turn !== 2) return;
+  const c = cpuChoose(board.map(r => r.slice()), 2, diff);
+  doDrop(c);
+}
+function endRound(win) {
+  over = true;
+  if (win) {
+    scores[win.player]++;
+    render(win);
+    beep(660, 0.16, 'triangle'); setTimeout(() => beep(880, 0.22, 'triangle'), 140);
+  } else render();
+  const matchWinner = scores[1] >= TARGET ? 1 : scores[2] >= TARGET ? 2 : 0;
+  const scoreLine = 'Match score: ' + nameOf(1) + ' ' + scores[1] + ', ' + nameOf(2) + ' ' + scores[2] + '.';
+  if (matchWinner) {
+    banner(nameOf(matchWinner) + (mode === 'cpu' && matchWinner === 1 ? ' win' : ' wins') + ' the match');
+    $('ovTitle').textContent = mode === 'cpu'
+      ? (matchWinner === 1 ? 'You win the match' : 'Computer wins the match')
+      : nameOf(matchWinner) + ' wins the match';
+    $('ovText').textContent = scoreLine + ' First to ' + TARGET + ' rounds.';
+    $('ovBtn').textContent = 'Play again';
+    $('ovBtn').onclick = startMatch;
+  } else {
+    banner(win ? nameOf(win.player) + (mode === 'cpu' && win.player === 1 ? ' win' : ' wins') + ' round ' + round : 'Round ' + round + ' is a draw');
+    $('ovTitle').textContent = win
+      ? (mode === 'cpu' ? (win.player === 1 ? 'You win the round' : 'Computer wins the round') : nameOf(win.player) + ' wins the round')
+      : 'Draw';
+    $('ovText').textContent = (win ? 'Four in a row. ' : 'Board full, no four in a row. ') + scoreLine + ' First to ' + TARGET + '.';
+    $('ovBtn').textContent = 'Next round';
+    $('ovBtn').onclick = () => { round++; starter = starter === 1 ? 2 : 1; startRound(); };
+  }
+  setTimeout(() => $('overlay').classList.add('on'), reduced ? 60 : 750);
+}
+function undo() {
+  if (busy || !history.length) return;
+  $('overlay').classList.remove('on');
+  let snap = history.pop();
+  if (mode === 'cpu') {
+    // take back the whole exchange: computer reply plus your move
+    while (history.length && snap.turn !== 1) snap = history.pop();
+  }
+  board = snap.board; turn = snap.turn; over = false;
+  render(); turnBanner();
+  beep(300, 0.08, 'triangle');
+}
+
+/* ---------- controls ---------- */
+$('modeRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  mode = b.dataset.mode;
+  [...$('modeRow').children].forEach(x => x.classList.toggle('sel', x === b));
+  [...$('diffRow').children].forEach(x => x.disabled = mode !== 'cpu');
+});
+$('diffRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-diff]'); if (!b) return;
+  diff = b.dataset.diff;
+  [...$('diffRow').children].forEach(x => x.classList.toggle('sel', x === b));
+});
+$('startBtn').addEventListener('click', startMatch);
+$('undoBtn').addEventListener('click', undo);
+$('newRoundBtn').addEventListener('click', () => { if (!busy) startRound(); });
+$('soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('soundBtn').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+});
+$('quitBtn').addEventListener('click', () => {
+  if (!quitArmed) {
+    quitArmed = true; $('quitBtn').textContent = 'SURE?'; $('quitBtn').classList.add('armed');
+    setTimeout(() => { quitArmed = false; $('quitBtn').textContent = 'QUIT'; $('quitBtn').classList.remove('armed'); }, 2600);
+    return;
+  }
+  quitArmed = false; $('quitBtn').textContent = 'QUIT'; $('quitBtn').classList.remove('armed');
+  over = true; $('overlay').classList.remove('on');
+  $('game').classList.remove('on'); $('setup').classList.add('on');
+});
+document.addEventListener('keydown', e => {
+  if (!$('game').classList.contains('on')) return;
+  if (e.key === 'ArrowLeft') { selCol = Math.max(0, selCol - 1); render(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') { selCol = Math.min(COLS - 1, selCol + 1); render(); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === ' ') { humanDrop(selCol); e.preventDefault(); }
+  else if (e.key === 'u' || e.key === 'U') undo();
+});
+
+/* test hooks for QA */
+window.__four = {
+  state: () => ({ board: board ? board.map(r => r.slice()) : null, turn, scores: {...scores}, round, over, busy, mode, diff, history: history.length }),
+  drop: c => humanDrop(c),
+  choose: (b, me, level) => cpuChoose(b.map(r => r.slice()), me, level),
+  setPosition: (rows, toMove) => {
+    board = rows.map(r => r.slice()); turn = toMove; history = []; over = false; busy = false;
+    $('setup').classList.remove('on'); $('game').classList.add('on');
+    $('overlay').classList.remove('on');
+    scores = {1:0,2:0}; round = 1; starter = 1;
+    render(); turnBanner();
+  },
+  empty: emptyBoard,
+  win: b => winCells(b)
+};
+board = emptyBoard(); scores = {1:0,2:0}; round = 1; starter = 1; turn = 1; history = []; over = true; busy = false; selCol = 3;
+render();
+</script>
+</body>
+</html>
