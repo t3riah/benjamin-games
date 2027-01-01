@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Echo - No 13th Floor Games</title>
+<meta name="theme-color" content="#04141c">
+<meta name="description" content="Watch the rings, listen to the tones, repeat the pattern. Solo or two players.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#f2fbff; --dim:#9fc6d4; --panel:rgba(6,32,44,.82); --line:#1d5a70;
+  --coral:#ff6b5e; --gold:#ffc81f; --teal:#2dd4bf; --violet:#a78bfa;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink);background:#04141c;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+#cab{
+  position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 12px) calc(var(--sal) + 14px);
+  background:
+    radial-gradient(circle at 50% 46%, transparent 0 18%, rgba(45,212,191,.10) 18.5% 19%, transparent 19.5% 30%, rgba(56,189,248,.08) 30.5% 31%, transparent 31.5% 44%, rgba(167,139,250,.07) 44.5% 45%, transparent 45.5%),
+    radial-gradient(120% 60% at 50% -10%, #0b3a4d 0%, transparent 55%),
+    radial-gradient(100% 55% at 50% 115%, #123a2a 0%, transparent 55%),
+    #04141c;
+}
+.topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}
+.back{color:var(--dim);text-decoration:none;font-weight:700;font-size:14px;padding:8px 2px}
+.back:active{color:var(--ink)}
+.icon-btn{
+  font:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--ink);
+  background:var(--panel);border:2px solid var(--line);border-radius:999px;
+  padding:8px 14px;cursor:pointer;min-height:38px;
+}
+.icon-btn:active{transform:translateY(2px)}
+.screen{flex:1;display:none;flex-direction:column;min-height:0;width:100%;max-width:460px;margin:0 auto}
+.screen.on{display:flex}
+#scr-mode{justify-content:center;gap:16px;text-align:center}
+h1{
+  font-size:clamp(58px,17vw,96px);line-height:.95;font-weight:900;letter-spacing:.04em;
+  background:linear-gradient(180deg,#ffffff 0%,#a5f3fc 45%,#2dd4bf 75%,#0e7490 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(2,20,28,.9)) drop-shadow(0 8px 22px rgba(45,212,191,.35));
+}
+.tagline{color:var(--dim);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.rings{display:flex;justify-content:center;gap:14px;margin:2px 0}
+.rings i{width:34px;height:34px;border-radius:50%;border:5px solid;animation:pulse 2.2s ease-in-out infinite}
+.rings i:nth-child(1){border-color:var(--coral)}
+.rings i:nth-child(2){border-color:var(--gold);animation-delay:.25s}
+.rings i:nth-child(3){border-color:var(--teal);animation-delay:.5s}
+.rings i:nth-child(4){border-color:var(--violet);animation-delay:.75s}
+@keyframes pulse{50%{transform:scale(1.22);opacity:.55}}
+.mode-btn{
+  font:inherit;border:none;cursor:pointer;color:#04222e;border-radius:18px;width:100%;
+  padding:20px 16px;font-size:clamp(22px,6.4vw,30px);font-weight:900;letter-spacing:.03em;
+  box-shadow:0 6px 0 rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.45);transition:transform .06s;
+}
+.mode-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.mode-btn small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;margin-top:4px;opacity:.75}
+#btn-solo{background:linear-gradient(180deg,#99f6e4,var(--teal) 55%,#0d9488)}
+#btn-duo{background:linear-gradient(180deg,#ddd6fe,var(--violet) 55%,#7c3aed);color:#1e1040}
+.howto{color:var(--dim);font-size:15px;line-height:1.55;max-width:400px;margin:0 auto}
+.howto b{color:var(--ink)}
+#scr-play{gap:10px}
+.hud{flex:none;display:flex;flex-direction:column;gap:8px}
+.hud-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{
+  background:var(--panel);border:2px solid var(--line);border-radius:14px;
+  padding:7px 12px;font-weight:800;font-size:14px;white-space:nowrap;
+}
+.pill small{color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:block}
+.hearts{font-size:20px;letter-spacing:3px;color:#ff5e7a;line-height:1.1}
+.hearts .lost{color:#33505c}
+#duo-hud{display:none;gap:8px}
+#duo-hud.on{display:flex}
+.player-chip{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:7px 12px;min-width:0}
+.player-chip .who{font-weight:900;font-size:13px;letter-spacing:.08em}
+.player-chip .meta{color:var(--dim);font-size:12px;font-weight:700}
+.player-chip.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,31,.35),0 0 18px rgba(255,200,31,.18)}
+#chip-p1 .who{color:#7dd3fc}
+#chip-p2 .who{color:#fda4af}
+#status{
+  flex:none;text-align:center;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  font-size:clamp(17px,5vw,22px);min-height:30px;color:var(--gold);
+  text-shadow:0 2px 0 rgba(0,0,0,.6);
+}
+#status.go{color:var(--teal)}
+#status.bad{color:#ff8fa3}
+#pads{
+  flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-content:center;
+  gap:16px;width:min(100%,56dvh);margin:0 auto;
+}
+.pad{
+  font:inherit;border:none;cursor:pointer;border-radius:50%;position:relative;aspect-ratio:1;width:100%;
+  display:grid;place-items:center;color:rgba(4,20,28,.72);
+  font-size:clamp(34px,10vw,52px);font-weight:900;line-height:1;
+  box-shadow:inset 0 -10px 0 rgba(0,0,0,.22),inset 0 8px 14px rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.45);
+  transition:transform .07s,filter .07s,box-shadow .07s;
+  touch-action:manipulation;
+}
+.pad::after{
+  content:"";position:absolute;inset:9%;border-radius:50%;
+  border:4px solid rgba(255,255,255,.4);pointer-events:none;
+}
+.pad[data-pad="0"]{background:radial-gradient(circle at 38% 32%,#ffb3ab,var(--coral) 62%,#c93a2e)}
+.pad[data-pad="1"]{background:radial-gradient(circle at 38% 32%,#ffe98a,var(--gold) 62%,#c78f00)}
+.pad[data-pad="2"]{background:radial-gradient(circle at 38% 32%,#99f6e4,var(--teal) 62%,#0b7a6e)}
+.pad[data-pad="3"]{background:radial-gradient(circle at 38% 32%,#ddd6fe,var(--violet) 62%,#6d28d9)}
+.pad.dim{filter:brightness(.55) saturate(.7)}
+.pad.lit{transform:scale(1.06);filter:brightness(1.45) saturate(1.2)}
+.pad.lit::before{
+  content:"";position:absolute;inset:-7%;border-radius:50%;
+  border:5px solid rgba(255,255,255,.85);animation:ringout .45s ease-out forwards;pointer-events:none;
+}
+@keyframes ringout{to{transform:scale(1.22);opacity:0}}
+.pad.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.controls{flex:none;display:flex;gap:10px;justify-content:center}
+.controls .icon-btn{flex:1;max-width:200px;padding:12px 10px;font-size:14px}
+#over{
+  position:absolute;inset:0;display:none;place-items:center;padding:20px;z-index:5;
+  background:rgba(2,12,18,.72);
+}
+#over.on{display:grid}
+.over-card{
+  background:#072635;border:2px solid var(--line);border-radius:22px;padding:26px 22px;
+  text-align:center;max-width:380px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.over-card h2{font-size:32px;font-weight:900;letter-spacing:.03em}
+.over-card p{color:var(--dim);font-size:16px;line-height:1.55;margin:10px 0 18px}
+.over-card p b{color:var(--ink)}
+.over-card .mode-btn{margin-top:10px;padding:16px}
+#btn-again{background:linear-gradient(180deg,#99f6e4,var(--teal) 55%,#0d9488)}
+#btn-mode{background:linear-gradient(180deg,#e2e8f0,#94a3b8);color:#0f172a}
+.over-back{display:inline-block;margin-top:16px;color:var(--dim);font-weight:700;text-decoration:none}
+@media (max-height:620px){
+  .rings i{width:24px;height:24px;border-width:4px}
+  #scr-mode{gap:11px}
+  .mode-btn{padding:15px 14px}
+  .howto{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="cab">
+  <div class="topbar">
+    <a class="back" href="index.html">&larr; Back to all games</a>
+    <button class="icon-btn" id="btn-mute" type="button" aria-pressed="false">SOUND ON</button>
+  </div>
+
+  <section class="screen on" id="scr-mode">
+    <div>
+      <h1>ECHO</h1>
+      <p class="tagline">Watch. Listen. Repeat.</p>
+    </div>
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button class="mode-btn" id="btn-solo" type="button">SOLO<small>How long a pattern can you hold?</small></button>
+    <button class="mode-btn" id="btn-duo" type="button">2 PLAYERS<small>Take turns repeating. Pass the phone.</small></button>
+    <p class="howto">The pattern grows by one every round. <b>Three hearts.</b> Miss and the pattern plays again. Works with the sound off, just watch the lights.</p>
+  </section>
+
+  <section class="screen" id="scr-play">
+    <div class="hud">
+      <div class="hud-row" id="solo-hud">
+        <div class="pill"><small>Round</small><span id="round-num">1</span></div>
+        <div class="pill hearts" id="hearts" aria-label="Hearts left"></div>
+        <div class="pill"><small>Best</small><span id="best-num">0</span></div>
+      </div>
+      <div id="duo-hud">
+        <div class="player-chip" id="chip-p1">
+          <div class="who">PLAYER 1</div>
+          <div class="meta"><span class="hearts" id="hearts-p1"></span> &middot; <span id="cleared-p1">0</span> cleared</div>
+        </div>
+        <div class="player-chip" id="chip-p2">
+          <div class="who">PLAYER 2</div>
+          <div class="meta"><span class="hearts" id="hearts-p2"></span> &middot; <span id="cleared-p2">0</span> cleared</div>
+        </div>
+      </div>
+    </div>
+    <div id="status" role="status">Watch</div>
+    <div id="pads">
+      <button class="pad" type="button" data-pad="0" aria-label="Coral circle pad">&#9679;</button>
+      <button class="pad" type="button" data-pad="1" aria-label="Gold triangle pad">&#9650;</button>
+      <button class="pad" type="button" data-pad="2" aria-label="Teal square pad">&#9632;</button>
+      <button class="pad" type="button" data-pad="3" aria-label="Violet diamond pad">&#9670;</button>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" id="btn-replay" type="button">REPLAY</button>
+      <button class="icon-btn" id="btn-quit" type="button">QUIT</button>
+    </div>
+  </section>
+
+  <div id="over">
+    <div class="over-card">
+      <h2 id="over-title">Game over</h2>
+      <p id="over-text"></p>
+      <button class="mode-btn" id="btn-again" type="button">PLAY AGAIN</button>
+      <button class="mode-btn" id="btn-mode" type="button">CHANGE MODE</button>
+      <a class="over-back" href="index.html">&larr; Back to all games</a>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const FAST = new URLSearchParams(location.search).has("fast");
+const TONES = [261.63, 329.63, 392.00, 523.25];
+const pads = [...document.querySelectorAll(".pad")];
+
+let mode = "solo";           // "solo" or "duo"
+let state = "mode";          // mode, watch, input, between, over
+let seq = [];
+let inputIdx = 0;
+let hearts = [3, 3];         // per player; solo uses index 0
+let cleared = [0, 0];
+let turn = 0;                // whose attempt it is (duo)
+let best = 0;                // session best round reached, solo
+let muted = false;
+let playToken = 0;           // cancels stale playback
+let audioCtx = null;
+let quitArmed = false;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(i, dur) {
+  if (muted || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const harm = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine"; osc.frequency.value = TONES[i];
+  harm.type = "sine"; harm.frequency.value = TONES[i] * 2;
+  const harmGain = audioCtx.createGain(); harmGain.gain.value = 0.18;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.32, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain); harm.connect(harmGain); harmGain.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t); harm.start(t); osc.stop(t + dur + 0.05); harm.stop(t + dur + 0.05);
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, FAST ? Math.min(ms, 160) : ms));
+
+function setStatus(text, cls) {
+  const el = $("status");
+  el.textContent = text;
+  el.className = cls || "";
+}
+function heartsHTML(n) {
+  let s = "";
+  for (let i = 0; i < 3; i++) s += i < n ? "♥" : '<span class="lost">♥</span>';
+  return s;
+}
+function renderHUD() {
+  $("round-num").textContent = Math.max(seq.length, 1);
+  $("best-num").textContent = best;
+  $("hearts").innerHTML = heartsHTML(hearts[0]);
+  $("hearts-p1").innerHTML = heartsHTML(hearts[0]);
+  $("hearts-p2").innerHTML = heartsHTML(hearts[1]);
+  $("cleared-p1").textContent = cleared[0];
+  $("cleared-p2").textContent = cleared[1];
+  $("chip-p1").classList.toggle("turn", mode === "duo" && turn === 0);
+  $("chip-p2").classList.toggle("turn", mode === "duo" && turn === 1);
+}
+function flashPad(i, dur) {
+  const pad = pads[i];
+  pad.classList.remove("dim");
+  pad.classList.add("lit");
+  tone(i, Math.max(dur / 1000, 0.22));
+  setTimeout(() => pad.classList.remove("lit"), dur);
+}
+async function playback() {
+  const token = ++playToken;
+  state = "watch";
+  setStatus(mode === "duo" ? "Player " + (turn + 1) + ", watch" : "Watch");
+  pads.forEach((p) => p.classList.add("dim"));
+  renderHUD();
+  await wait(650);
+  if (token !== playToken) return;
+  const step = Math.max(640 - seq.length * 22, 360);
+  for (const i of seq) {
+    if (token !== playToken) return;
+    flashPad(i, step * 0.72);
+    await wait(step);
+  }
+  if (token !== playToken) return;
+  pads.forEach((p) => p.classList.remove("dim"));
+  inputIdx = 0;
+  state = "input";
+  setStatus(mode === "duo" ? "Player " + (turn + 1) + ", your turn" : "Your turn", "go");
+}
+function nextRound() {
+  seq.push(Math.floor(Math.random() * 4));
+  if (mode === "solo") best = Math.max(best, seq.length);
+  playback();
+}
+function startGame(m) {
+  ensureAudio();
+  mode = m;
+  seq = [];
+  hearts = [3, 3];
+  cleared = [0, 0];
+  turn = 0;
+  quitArmed = false;
+  $("btn-quit").textContent = "QUIT";
+  $("over").classList.remove("on");
+  $("scr-mode").classList.remove("on");
+  $("scr-play").classList.add("on");
+  $("solo-hud").style.display = mode === "solo" ? "" : "none";
+  $("duo-hud").classList.toggle("on", mode === "duo");
+  nextRound();
+}
+function gameOver() {
+  state = "over";
+  playToken++;
+  pads.forEach((p) => p.classList.remove("dim"));
+  if (mode === "solo") {
+    $("over-title").textContent = "The echo fades";
+    $("over-text").innerHTML = "You reached <b>round " + seq.length + "</b> and cleared <b>" +
+      cleared[0] + "</b>. Best this session: <b>round " + best + "</b>.";
+  } else {
+    const winner = cleared[0] === cleared[1] ? 0 : (cleared[0] > cleared[1] ? 1 : 2);
+    $("over-title").textContent = winner === 0 ? "A perfect tie" : "Player " + winner + " wins";
+    $("over-text").innerHTML = "Player 1 cleared <b>" + cleared[0] + "</b> rounds. " +
+      "Player 2 cleared <b>" + cleared[1] + "</b> rounds. The pattern reached <b>" + seq.length + "</b> tones.";
+  }
+  $("over").classList.add("on");
+}
+async function onMiss(i) {
+  state = "between";
+  hearts[turn]--;
+  renderHUD();
+  pads[i].classList.add("shake");
+  setTimeout(() => pads[i].classList.remove("shake"), 400);
+  if (!muted && audioCtx) {
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(196, t);
+    osc.frequency.exponentialRampToValueAtTime(130, t + 0.3);
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.35);
+  }
+  if (hearts[turn] <= 0) {
+    setStatus("Out of hearts", "bad");
+    await wait(900);
+    gameOver();
+    return;
+  }
+  setStatus("Not quite. Watch again", "bad");
+  await wait(1100);
+  if (state === "between") playback();
+}
+async function onClear() {
+  state = "between";
+  cleared[turn]++;
+  renderHUD();
+  setStatus("Yes. One more tone", "go");
+  await wait(750);
+  if (state !== "between") return;
+  if (mode === "duo") turn = 1 - turn;
+  nextRound();
+}
+function press(i) {
+  ensureAudio();
+  if (state !== "input") return;
+  flashPad(i, 240);
+  if (i === seq[inputIdx]) {
+    inputIdx++;
+    if (inputIdx >= seq.length) onClear();
+  } else {
+    onMiss(i);
+  }
+}
+pads.forEach((pad, i) => {
+  pad.addEventListener("pointerdown", (e) => { e.preventDefault(); press(i); });
+});
+document.addEventListener("keydown", (e) => {
+  const n = ["1", "2", "3", "4"].indexOf(e.key);
+  if (n >= 0) press(n);
+});
+$("btn-solo").addEventListener("click", () => startGame("solo"));
+$("btn-duo").addEventListener("click", () => startGame("duo"));
+$("btn-again").addEventListener("click", () => startGame(mode));
+$("btn-mode").addEventListener("click", () => {
+  playToken++;
+  state = "mode";
+  $("over").classList.remove("on");
+  $("scr-play").classList.remove("on");
+  $("scr-mode").classList.add("on");
+});
+$("btn-replay").addEventListener("click", () => {
+  if (state === "input" || state === "watch") playback();
+});
+$("btn-quit").addEventListener("click", () => {
+  if (!quitArmed) {
+    quitArmed = true;
+    $("btn-quit").textContent = "SURE?";
+    setTimeout(() => { quitArmed = false; $("btn-quit").textContent = "QUIT"; }, 2500);
+    return;
+  }
+  playToken++;
+  state = "mode";
+  quitArmed = false;
+  $("btn-quit").textContent = "QUIT";
+  $("scr-play").classList.remove("on");
+  $("scr-mode").classList.add("on");
+});
+$("btn-mute").addEventListener("click", () => {
+  muted = !muted;
+  $("btn-mute").textContent = muted ? "SOUND OFF" : "SOUND ON";
+  $("btn-mute").setAttribute("aria-pressed", String(muted));
+});
+renderHUD();
+
+// Small handle for automated QA. Read only apart from start and press.
+window.__echo = {
+  get state() { return state; },
+  get mode() { return mode; },
+  get round() { return seq.length; },
+  get hearts() { return hearts.slice(); },
+  get cleared() { return cleared.slice(); },
+  get turn() { return turn; },
+  seq: () => seq.slice(),
+  start: startGame,
+  press,
+};
+</script>
+</body>
+</html>

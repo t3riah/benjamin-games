@@ -33,7 +33,7 @@
     overflow-x: clip;
   }
   .wrap {
-    max-width: 400px;
+    max-width: 420px;
     margin: 0 auto;
     padding: 0 12px calc(20px + env(safe-area-inset-bottom));
     display: flex;
@@ -149,13 +149,15 @@
   main { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; }
   .game-wrap {
     position: relative;
-    width: 100%;
-    max-width: 340px;
+    /* As wide as the column allows, but never so tall that the game
+       pushes past one viewport: about 320px of header, HUD, dash and
+       hint sit around the canvas. */
+    width: min(100%, 396px, calc((100dvh - 320px) * 340 / 420));
+    margin: 0 auto;
   }
   #game-canvas {
     display: block;
     width: 100%;
-    max-width: 340px;
     height: auto;
     border-radius: 16px;
     border: 1px solid var(--line);
@@ -172,26 +174,28 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px;
-    gap: 12px;
+    padding: 14px 16px;
+    gap: 8px;
+    overflow-y: auto;
   }
   .overlay.show { display: flex; }
   .overlay h2 {
     margin: 0;
-    font-size: 26px;
+    font-size: 23px;
     font-weight: 800;
     color: #f9a8d4;
     line-height: 1.15;
   }
-  .overlay p { margin: 0; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; }
-  .overlay .rules { text-align: left; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+  .overlay p { margin: 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.45; }
+  .overlay .rules { text-align: left; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
   .overlay .rules b { color: var(--ink); }
   .overlay .best-line { color: var(--gold); font-weight: 700; }
   .big-btn {
     appearance: none;
-    min-height: 52px;
-    min-width: 200px;
-    padding: 14px 24px;
+    min-height: 48px;
+    min-width: 180px;
+    max-width: 100%;
+    padding: 11px 24px;
     border: 0;
     border-radius: 12px;
     background: var(--pink);
@@ -207,24 +211,23 @@
   .end-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
   }
   .end-stats .cell {
     background: var(--obsidian);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 10px 6px;
+    padding: 7px 6px;
   }
   .end-stats .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
-  .end-stats .v { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .end-stats .v { font-size: 18px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
   /* ---------- Dash + hint ---------- */
   .dash-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    width: 100%;
-    max-width: 340px;
+    width: min(100%, 396px, calc((100dvh - 320px) * 340 / 420));
     margin-top: 10px;
   }
   #btn-dash {
@@ -264,9 +267,27 @@
     line-height: 1.5;
     color: var(--ink-faint);
     text-align: center;
-    max-width: 340px;
+    max-width: 396px;
   }
   .hint b { color: var(--ink-soft); }
+  @media (max-width: 360px) {
+    .title h1 { font-size: 10.5px; letter-spacing: 0; }
+    .icon-btn { min-width: 46px; }
+    .overlay { padding: 10px 12px; gap: 6px; }
+    .overlay h2 { font-size: 19px; }
+    .overlay p { font-size: 12.5px; line-height: 1.4; }
+    .overlay .rules { font-size: 12px; line-height: 1.45; }
+    .big-btn { min-height: 44px; padding: 8px 20px; font-size: 16px; }
+  }
+  @media (max-height: 760px) {
+    .wrap { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    header { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+    .back-link { min-height: 44px; margin-bottom: 6px; }
+    .hud { margin-bottom: 6px; }
+    .dash-row { margin-top: 6px; }
+    .hint { margin-top: 6px; font-size: 11.5px; }
+    footer { padding-top: 8px; }
+  }
   footer {
     text-align: center;
     padding: 16px 0 4px;
@@ -303,13 +324,12 @@
 
       <div class="overlay show" id="overlay-start">
         <h2>Gabriella&rsquo;s<br>Gumdrops</h2>
-        <p>A harmonic crystal catcher. Catch the falling crystals in your basket. Same color in a row builds a combo. Dodge the sours.</p>
+        <p>Catch the falling gumdrops in your basket. Same color in a row builds a combo. You have 3 lives.</p>
         <div class="rules">
-          <b>🍬 Ruby</b> slow · 10 &nbsp; <b>🫐 Berry</b> drifts · 20<br>
-          <b>🍋 Lemon</b> fast · 15 &nbsp; <b>🌿 Mint</b> zigzag · 30<br>
-          <b>⭐ Star</b> rare, very fast · 50 · φ ≈ 1.618 &nbsp; <b>🌈 Rainbow</b> · 100<br>
-          <b>😖 Sour</b> dodge it! Costs a life.<br>
-          <b>💗 Heart</b> restores a life &nbsp; <b>🧲 Magnet</b> pulls drops in.<br>
+          <b>🍬 Ruby</b> 10 · <b>🫐 Berry</b> 20 · <b>🍋 Lemon</b> 15 · <b>🌿 Mint</b> 30 · <b>⭐ Star</b> 50 · <b>🌈 Rainbow</b> 100<br>
+          <b>Miss a scoring drop:</b> lose a life.<br>
+          <b>😖 Catch a sour:</b> lose a life. Dodge it and you are safe.<br>
+          <b>💗 Heart</b> gives a life back. <b>🧲 Magnet</b> pulls drops in. Missing either one costs nothing.<br>
           <b>Dash:</b> Shift, Space, or double-tap.
         </div>
         <p class="best-line">Best score: <span id="start-best">0</span></p>
@@ -329,6 +349,8 @@
           <div class="cell"><div class="k">Best</div><div class="v" id="end-best">0</div></div>
           <div class="cell"><div class="k">Level reached</div><div class="v" id="end-level">1</div></div>
           <div class="cell"><div class="k">Catches</div><div class="v" id="end-catches">0</div></div>
+          <div class="cell"><div class="k">Missed drops</div><div class="v" id="end-misses">0</div></div>
+          <div class="cell"><div class="k">Sours caught</div><div class="v" id="end-sours">0</div></div>
           <div class="cell"><div class="k">Accuracy</div><div class="v" id="end-accuracy">0%</div></div>
           <div class="cell"><div class="k">Best combo</div><div class="v" id="end-combo">×1</div></div>
         </div>
@@ -349,11 +371,11 @@
 
 <script>
 "use strict";
-/* Gabriella's Gumdrops v2 — a disciplined catcher.
+/* Gabriella's Gumdrops v2, a disciplined catcher.
    Every drop type has its own personality: its own speed, its own
    movement, its own points. Same-color chains build a combo.
    Three lives, levels every 150 points, one power-up (magnet), one
-   skill move (dash). No timer — the pressure is speed plus lives. */
+   skill move (dash). No timer. The pressure is speed plus lives. */
 (function () {
   var W = 340, H = 420;
   var BASKET_Y = 382, BASKET_W = 88, BASKET_H = 16;
@@ -438,7 +460,7 @@
     lives: MAX_LIVES,
     level: 1,
     comboCount: 0, lastColor: null, bestCombo: 1,
-    catches: 0, misses: 0,
+    catches: 0, misses: 0, sourHits: 0,
     basket: { x: (W - BASKET_W) / 2, y: BASKET_Y, w: BASKET_W, h: BASKET_H },
     drops: [], particles: [], floats: [],
     keys: {},
@@ -457,9 +479,12 @@
   }
 
   function level() { return Math.floor(game.score / LEVEL_POINTS) + 1; }
-  function speedScale() { return Math.pow(1.1, game.level - 1); }
-  function spawnInterval() { return Math.max(0.35, 0.9 * Math.pow(0.85, game.level - 1)); }
-  function hazardRate() { return Math.min(0.12 + 0.02 * (game.level - 1), 0.20); }
+  /* Gentle first level, then the ramp: level 1 drops fall at 78% of
+     the old speed, spawn slower, and sours are rarer. By level 3 the
+     pace is back near the old level 1, and it keeps climbing. */
+  function speedScale() { return 0.78 * Math.pow(1.13, game.level - 1); }
+  function spawnInterval() { return Math.max(0.35, 1.15 * Math.pow(0.82, game.level - 1)); }
+  function hazardRate() { return Math.min(0.08 + 0.025 * (game.level - 1), 0.20); }
   function mult() { return Math.min(Math.max(game.comboCount, 1), 5); }
 
   function saveBest() { try { localStorage.setItem(BEST_KEY, String(game.best)); } catch (e) {} }
@@ -530,7 +555,7 @@
     game.comboCount = 0; game.lastColor = null;
     game.shakeT = 0.35; game.flashA = 0.32;
     sfxHazard();
-    floatText(game.basket.x + game.basket.w / 2, game.basket.y - 14, "-1 ♥", "#fb7185");
+    floatText(game.basket.x + game.basket.w / 2, game.basket.y - 14, why || "-1 ♥", "#fb7185", 1.3);
     updateHUD();
     if (game.lives <= 0) endGame();
   }
@@ -539,8 +564,9 @@
   function onCatch(d) {
     var t = d.t, cx = d.x, cy = d.y;
     if (t.key === "sour") {
+      game.sourHits++;
       burst(cx, cy, "#4c1d95", 12);
-      loseLife("hazard");
+      loseLife("Sour caught. -1 life");
       return;
     }
     if (t.key === "heart") {
@@ -599,18 +625,25 @@
   }
   function onMiss(d) {
     /* Only scoring drops cost a life when they hit the floor.
-       Dodging a sour is good. Missing a heart or magnet is just a lost bonus. */
-    if (d.t.key === "sour" || d.t.key === "heart" || d.t.key === "magnet") return;
+       Dodging a sour is good. Missing a heart or magnet is just a lost bonus.
+       Say which one happened, plainly, every time. */
+    if (d.t.key === "sour") {
+      floatText(d.x, H - 24, "Sour dodged. Safe.", "#a78bfa", 1.1);
+      return;
+    }
+    if (d.t.key === "heart" || d.t.key === "magnet") {
+      floatText(d.x, H - 24, d.t.label + " missed. No life lost.", "#8a8fa0", 1.1);
+      return;
+    }
     game.misses++;
-    floatText(d.x, H - 18, "Miss", "#8a8fa0");
-    loseLife("miss");
+    loseLife("Missed a drop. -1 life");
   }
 
   /* ---------- Flow ---------- */
   function reset() {
     game.score = 0; game.lives = MAX_LIVES; game.level = 1;
     game.comboCount = 0; game.lastColor = null; game.bestCombo = 1;
-    game.catches = 0; game.misses = 0;
+    game.catches = 0; game.misses = 0; game.sourHits = 0;
     game.drops = []; game.particles = []; game.floats = [];
     game.basket.x = (W - BASKET_W) / 2;
     game.spawnTimer = 0.9; game.graceTimer = 2.0;
@@ -635,14 +668,16 @@
     $("end-best").textContent = game.best;
     $("end-level").textContent = game.level;
     $("end-catches").textContent = game.catches;
+    $("end-misses").textContent = game.misses;
+    $("end-sours").textContent = game.sourHits;
     var total = game.catches + game.misses;
-    $("end-accuracy").textContent = total ? Math.round((game.catches / total) * 100) + "%" : "—";
+    $("end-accuracy").textContent = total ? Math.round((game.catches / total) * 100) + "%" : "-";
     $("end-combo").textContent = "×" + game.bestCombo;
     var note = "";
     if (game.score >= game.best && game.score > 0) note = "New best! Nice catching.";
-    else if (game.level >= 4) note = "Level " + game.level + " — the drops were flying by the end.";
+    else if (game.level >= 4) note = "Level " + game.level + ": the drops were flying by the end.";
     else if (game.bestCombo >= 4) note = "That ×" + game.bestCombo + " combo did the heavy lifting.";
-    else note = "Chain the same color to build a combo. Dodge the sours.";
+    else note = "Missed drops and caught sours cost a life. Dodge sours, catch the rest.";
     $("end-note").textContent = note;
     $("overlay-over").classList.add("show");
     updateHUD();
@@ -925,7 +960,8 @@
       ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4));
       ctx.font = "800 14px system-ui, sans-serif";
       ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y);
+      var half = ctx.measureText(f.text).width / 2 + 4;
+      ctx.fillText(f.text, Math.max(half, Math.min(W - half, f.x)), f.y);
     });
     ctx.globalAlpha = 1;
     if (game.bannerT > 0) {
@@ -1021,6 +1057,7 @@
     get comboCount() { return game.comboCount; },
     get catches() { return game.catches; },
     get misses() { return game.misses; },
+    get sourHits() { return game.sourHits; },
     get speedScale() { return speedScale(); },
     get spawnInterval() { return spawnInterval(); },
     get hazardRate() { return hazardRate(); },

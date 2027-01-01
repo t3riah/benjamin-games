@@ -74,8 +74,8 @@
         --pad: 16px;
         /* Board width: full column, but capped so the board + compact chrome
            fit the phone's height and the board stays above the fold */
-        --board-w: min(420px, calc(100vh - 300px));
-        --board-w: min(420px, calc(100dvh - 300px));
+        --board-w: min(420px, calc(100vh - 354px));
+        --board-w: min(420px, calc(100dvh - 354px));
         max-width: 520px; margin: 0 auto;
         padding: 0 max(var(--pad), env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
       }
@@ -193,7 +193,7 @@
         -webkit-tap-highlight-color: transparent; touch-action: manipulation;
         user-select: none; -webkit-user-select: none;
       }
-      /* OFF state: hollow ring — readable by shape alone */
+      /* OFF state: hollow ring: readable by shape alone */
       .cell .dot {
         width: 34%; height: 34%; border-radius: 50%; flex: 0 0 auto;
         border: 3px solid var(--gray); background: transparent;
@@ -202,7 +202,7 @@
         font-size: clamp(9px, 2.4vw, 11px); font-weight: 800;
         letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
       }
-      /* ON state: yellow fill + hatched texture + filled disc — not colour alone */
+      /* ON state: yellow fill + hatched texture + filled disc: not colour alone */
       .cell.on {
         background:
           repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0 6px, transparent 6px 12px),
@@ -262,6 +262,9 @@
       .progress-note { text-align: center; color: var(--ink-soft); font-size: 13.5px; margin: 8px auto 0; min-height: 1.3em; max-width: var(--board-w); }
 
       .under { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+      /* Hint sits right under the board, where the eye already is */
+      .board-actions { display: flex; justify-content: center; margin-top: 10px; }
+      .board-actions .btn { min-width: 132px; }
 
       /* ---------- Win banner ---------- */
       .win {
@@ -426,8 +429,8 @@
           --pad: 10px;
           /* Tighter height reserve on phones: ~220px of compact header,
              controls and stats above the board, the rest is board */
-          --board-w: min(420px, calc(100vh - 262px));
-          --board-w: min(420px, calc(100dvh - 262px));
+          --board-w: min(420px, calc(100vh - 316px));
+          --board-w: min(420px, calc(100dvh - 316px));
         }
         .masthead { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 5px; }
         h1 { font-size: 23px; }
@@ -473,7 +476,7 @@
         <span class="brand">Benjamin&rsquo;s Games</span>
         <h1>Buttons</h1>
         <span class="mast-right">
-          <span class="puzzle-no" id="boardLabel">5 × 5 · Classic</span>
+          <span class="puzzle-no" id="boardLabel">3 × 3 · Starter</span>
           <button class="icon-btn" id="statsBtn" type="button" aria-label="Statistics" title="Statistics">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="11" width="4" height="9"/><rect x="10" y="4" width="4" height="16"/><rect x="16" y="8" width="4" height="12"/></svg>
           </button>
@@ -483,9 +486,9 @@
 
       <div class="controls" role="group" aria-label="Board size">
         <div class="seg" id="sizeSeg">
-          <button type="button" data-size="3" aria-pressed="false">3 × 3</button>
+          <button type="button" data-size="3" aria-pressed="true">3 × 3</button>
           <button type="button" data-size="4" aria-pressed="false">4 × 4</button>
-          <button type="button" data-size="5" aria-pressed="true">5 × 5</button>
+          <button type="button" data-size="5" aria-pressed="false">5 × 5</button>
           <button type="button" data-size="6" aria-pressed="false">6 × 6</button>
         </div>
         <button class="btn primary" id="newGameBtn" type="button">New board</button>
@@ -495,7 +498,7 @@
         <div class="stat"><div class="v" id="statMoves">0</div><div class="k">Moves</div></div>
         <div class="stat"><div class="v" id="statLights">0</div><div class="k">Lights on</div></div>
         <div class="stat"><div class="v" id="statTime">0:00</div><div class="k">Time</div></div>
-        <div class="stat"><div class="v" id="statBest">&mdash;</div><div class="k">Fewest possible</div></div>
+        <div class="stat"><div class="v" id="statBest">-</div><div class="k">Fewest possible</div></div>
       </div>
 
       <div class="board-top">
@@ -503,6 +506,10 @@
         <span>Goal · Light the constellation</span>
       </div>
       <div class="board" id="board" role="grid" aria-label="Button board"></div>
+
+      <div class="board-actions">
+        <button class="btn primary" id="hintBtn" type="button">Hint</button>
+      </div>
 
       <div class="legend" aria-label="Tile legend">
         <span class="item"><span class="swatch on"><i></i></span> Filled + hatched = <strong>&nbsp;On</strong></span>
@@ -527,9 +534,8 @@
       <p class="progress-note" id="progressNote"></p>
 
       <div class="under">
-        <button class="btn" id="undoBtn" type="button" disabled title="Step back one press. Tap again to keep stepping back — all the way to the start.">Undo <span class="count" id="undoCount" hidden>0</span></button>
+        <button class="btn" id="undoBtn" type="button" disabled title="Step back one press. Tap again to keep stepping back: all the way to the start.">Undo <span class="count" id="undoCount" hidden>0</span></button>
         <button class="btn" id="resetBtn" type="button" disabled>Restart</button>
-        <button class="btn" id="hintBtn" type="button">Hint</button>
         <button class="btn" id="soundBtn" type="button" aria-pressed="true"><span id="soundLabel">Sound on</span></button>
       </div>
 
@@ -548,13 +554,13 @@
           <li><strong>Preview before you press.</strong> Hover, focus, or press-and-hold a tile: every tile that would flip gets a dashed green outline and a ghost of its next state. Hold a tile a little longer to lock the preview, then confirm or cancel. Slide off or press Esc to back out.</li>
           <li><strong>Press to flip</strong> the tile itself and the tiles directly above, below, left, and right.</li>
           <li><strong>Read tiles by shape, not just colour.</strong> On tiles are filled, hatched, and say ON with a solid disc. Off tiles are plain with a hollow ring and say OFF.</li>
-          <li><strong>Undo steps back one press at a time</strong> — tap it repeatedly to rewind all the way to the starting board.</li>
+          <li><strong>Undo steps back one press at a time</strong>: tap it repeatedly to rewind all the way to the starting board.</li>
           <li><strong>Hint explains itself.</strong> It names a tile from a shortest solution and says why that press helps, not just where to press.</li>
         </ol>
-        <p class="tip"><strong>A classic trick:</strong> work row by row from the top. To clear a lit tile, press the tile directly below it — the hint will point these chase moves out as they come up.</p>
+        <p class="tip"><strong>A classic trick:</strong> work row by row from the top. To clear a lit tile, press the tile directly below it: the hint will point these chase moves out as they come up.</p>
       </section>
 
-      <footer>Benjamin&rsquo;s Buttons — a Lights Out puzzle in the Wordle style.</footer>
+      <footer>Benjamin&rsquo;s Buttons: a Lights Out puzzle in the Wordle style.</footer>
       <p class="saved-line">Saved on your device only. No accounts, no ads.</p>
     </div>
 
@@ -592,7 +598,7 @@
         var SCRAMBLES = { 3: 5, 4: 8, 5: 12, 6: 16 };
         var MIN_OPTIMAL = { 3: 3, 4: 4, 5: 6, 6: 8 };
 
-        var size = 5;
+        var size = 3;
         var board = [];
         var initial = [];
         var par = null;
@@ -779,7 +785,7 @@
           var t = document.createElement("div");
           t.className = "toast";
           t.innerHTML = '<span class="toast-icon">' + badgeIcon(badge.icon) + "</span>" +
-            "<span><strong>Badge unlocked</strong><br>" + badge.name + " — " + badge.how + "</span>";
+            "<span><strong>Badge unlocked</strong><br>" + badge.name + ": " + badge.how + "</span>";
           box.appendChild(t);
           requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add("in"); }); });
           setTimeout(function () {
@@ -921,9 +927,9 @@
           set.forEach(function (j) { if (board[j]) off++; else on++; });
           var before = lightsOn(board), after = before - off + on;
           return "<strong>Preview · " + coordShort(idx) + ":</strong> flips " + set.length +
-            " tiles (" + set.map(coordShort).join(", ") + ") — " + off + " on&rarr;off, " + on +
+            " tiles (" + set.map(coordShort).join(", ") + "): " + off + " on&rarr;off, " + on +
             " off&rarr;on. Lights would go " + before + " &rarr; " + after + "." +
-            (previewLocked ? " Nothing is pressed yet — confirm below or cancel." : " Release a quick tap to press it, or hold to lock this preview.");
+            (previewLocked ? " Nothing is pressed yet: confirm below or cancel." : " Release a quick tap to press it, or hold to lock this preview.");
         }
         function showPreview(idx, locked) {
           if (won || idx < 0) return;
@@ -977,17 +983,17 @@
           var parts = [];
           parts.push("Press <strong>" + coord(idx) + "</strong> (" + coordShort(idx) + ").");
           if (r > 0 && board[idx - size]) {
-            parts.push("The tile directly above it, " + coordShort(idx - size) + ", is still lit — pressing the tile below a lit tile is the classic chase move, and it switches that one off.");
+            parts.push("The tile directly above it, " + coordShort(idx - size) + ", is still lit: pressing the tile below a lit tile is the classic chase move, and it switches that one off.");
           }
           if (offList.length > onList.length) {
             parts.push("It turns more tiles off than on: " + offList.length + " lit tile" + (offList.length === 1 ? "" : "s") + " (" + offList.map(coordShort).join(", ") + ") go off, against " + onList.length + " coming on, so the count drops " + before + " &rarr; " + after + ".");
           } else if (offList.length) {
-            parts.push("It flips " + set.length + " tiles: " + offList.length + " on&rarr;off (" + offList.map(coordShort).join(", ") + ") and " + onList.length + " off&rarr;on, taking the count " + before + " &rarr; " + after + ". It still pays off — it is part of a shortest route from here, and some presses set up the row below before they pay back.");
+            parts.push("It flips " + set.length + " tiles: " + offList.length + " on&rarr;off (" + offList.map(coordShort).join(", ") + ") and " + onList.length + " off&rarr;on, taking the count " + before + " &rarr; " + after + ". It still pays off: it is part of a shortest route from here, and some presses set up the row below before they pay back.");
           } else {
             parts.push("All " + set.length + " tiles it flips are currently off, so this is a set-up press: it is part of a shortest route from here even though the lit count rises first.");
           }
           if (r === size - 1) parts.push("It sits on the last row, where presses are how you settle whatever the rows above left behind.");
-          parts.push("From here the board can be finished in <strong>" + sol.count + " press" + (sol.count === 1 ? "" : "es") + "</strong> — this one included, so " + (sol.count - 1) + " remain after it.");
+          parts.push("From here the board can be finished in <strong>" + sol.count + " press" + (sol.count === 1 ? "" : "es") + "</strong>: this one included, so " + (sol.count - 1) + " remain after it.");
           hintText.innerHTML = parts.join(" ");
           hintBox.classList.add("show");
           previewIndex = idx; previewLocked = false;
@@ -1003,7 +1009,7 @@
           if (sessionBest[size] === undefined || moves < sessionBest[size]) sessionBest[size] = moves;
           var perfect = par !== null && moves === par;
           var text = "Cleared the " + size + " × " + size + " board in <strong>" + moves + (moves === 1 ? " move" : " moves") + "</strong> and <strong>" + fmtTime(elapsedBase) + "</strong>.";
-          if (perfect) text += " That is the fewest moves this board can be solved in — a perfect clear.";
+          if (perfect) text += " That is the fewest moves this board can be solved in: a perfect clear.";
           else if (par !== null) text += " The fewest possible for this board was " + par + ".";
           text += " Your best on " + size + " × " + size + " this session: " + sessionBest[size] + " moves.";
           winText.innerHTML = text;
@@ -1095,7 +1101,7 @@
           statMoves.textContent = moves;
           statLights.textContent = onCount;
           statTime.textContent = fmtTime(elapsedMs());
-          statBest.textContent = par === null ? "—" : par;
+          statBest.textContent = par === null ? "-" : par;
           boardLabel.textContent = size + " × " + size + " · " + SIZE_LABELS[size];
           lampText.textContent = won ? "All out" : (onCount + (onCount === 1 ? " light on" : " lights on"));
           lamp.classList.toggle("done", won);
@@ -1103,7 +1109,7 @@
           progressBar.style.width = pct + "%";
           progressNote.textContent = won ? "Board cleared." :
             (moves === 0 ? onCount + " of " + total + " lights are on. Hover or hold a tile to preview, then press." :
-              pct + "% of the board is dark — " + onCount + " to go." + (history.length ? " Undo can step back " + history.length + (history.length === 1 ? " press." : " presses.") : ""));
+              pct + "% of the board is dark: " + onCount + " to go." + (history.length ? " Undo can step back " + history.length + (history.length === 1 ? " press." : " presses.") : ""));
           undoBtn.disabled = history.length === 0 || won;
           undoCount.hidden = history.length === 0;
           undoCount.textContent = history.length;
@@ -1133,15 +1139,31 @@
           if (soundOn) blip(660);
         });
         var seg = document.getElementById("sizeSeg");
+        var SIZE_KEY = "benjamins-buttons-size-v1";
+        function markSize() {
+          Array.prototype.forEach.call(seg.children, function (b) {
+            b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-size"), 10) === size ? "true" : "false");
+          });
+        }
         seg.addEventListener("click", function (e) {
           var btn = e.target.closest("button[data-size]");
           if (!btn) return;
           var newSize = parseInt(btn.getAttribute("data-size"), 10);
           if (newSize === size) return;
           size = newSize;
-          Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+          try { localStorage.setItem(SIZE_KEY, String(size)); } catch (err) {}
+          markSize();
           buildCells(); newGame();
         });
+
+        /* First visit starts on 3 x 3. A saved size is respected.
+           Players from before sizes were saved keep the old 5 x 5. */
+        try {
+          var savedSize = parseInt(localStorage.getItem(SIZE_KEY) || "", 10);
+          if (savedSize >= 3 && savedSize <= 6) size = savedSize;
+          else if (stats.played > 0) size = 5;
+        } catch (e) {}
+        markSize();
 
         buildCells();
         newGame();

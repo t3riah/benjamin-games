@@ -199,6 +199,7 @@
     <!-- Top Navigation / HUD Bar -->
     <header class="w-full glass-panel sticky top-0 z-30 px-3 py-2.5 shadow-2xl">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <a href="index.html" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:1px solid rgba(245,158,11,0.45);border-radius:10px;color:#fcd34d;font-size:12px;font-weight:700;text-decoration:none;">&larr; Back to all games</a>
             <!-- Brand / Logo -->
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 flex items-center justify-center shadow-lg font-orbitron font-black text-lg text-slate-950">
@@ -305,7 +306,7 @@
             <!-- Audio Oscilloscope Visualizer Bar -->
             <div class="w-full mb-2 glass-panel p-2 rounded-xl border border-cyan-500/30 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 text-xs font-mono text-cyan-300">
-                    <span data-explain="Tuning Standard: Pitch reference used for musical notes. 432Hz is based on natural harmonic geometry; 440Hz is standard modern music concert pitch.">Tuning Standard:</span>
+                    <span data-explain="Tuning Standard: The reference pitch for musical notes. 440 Hz is the usual modern concert pitch. 432 Hz is an alternative some listeners prefer. Preference is not proof of a health effect.">Tuning Standard:</span>
                     <button id="btn-toggle-tuning" class="px-2.5 py-1 bg-cyan-950 border border-cyan-400/50 rounded text-amber-300 hover:bg-cyan-900 font-bold text-xs">
                         432 Hz (Pythagorean)
                     </button>
@@ -356,7 +357,7 @@
                             </div>
                             <div class="text-[11px] text-slate-200 space-y-2 leading-relaxed">
                                 <p><b class="text-amber-300">Vesica Piscis symbolizes:</b> The sacred intersection of two overlapping circles of equal radius. It represents the primary portal of creation, unity emerging from duality, the eye of consciousness, and the geometric birth of light and proportion (√3).</p>
-                                <p><b class="text-emerald-300">The Flower of Life symbolizes:</b> The universal matrix of creation composed of 19 overlapping circles. It models the microscopic cellular division of living organisms, the atomic geometry of physical matter, and the interconnected field of space and time.</p>
+                                <p><b class="text-emerald-300">The Flower of Life symbolizes:</b> The universal matrix of creation composed of 19 overlapping circles. People compare its overlapping circles to patterns in nature. That comparison is symbolism, not a physical model of cells or atoms.</p>
                             </div>
                         </div>
 
@@ -371,6 +372,7 @@
                 <button id="btn-move-step" type="button" data-move-mode="step" aria-pressed="false">Step</button>
             </div>
             <p id="move-hint" class="move-hint"></p>
+            <p id="exit-notice" role="status" aria-live="polite" style="display:block;visibility:hidden;box-sizing:border-box;min-height:42px;margin:6px auto 0;max-width:420px;padding:8px 12px;border-radius:10px;background:#451a03;border:1px solid rgba(245,158,11,0.6);color:#fde68a;font-size:13px;font-weight:700;text-align:center;"></p>
 
             <!-- Touch D-pad (touch screens only; 64px targets) -->
             <div id="dpad" class="mt-3 select-none" aria-label="Movement controls">
@@ -463,7 +465,7 @@
                     <div class="space-y-3">
                         <h3 class="text-lg font-bold text-amber-300 font-orbitron">The Geometry of Creation</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            Sacred geometry explores how math generates natural patterns. From the initial <b>Vesica Piscis</b> intersection of two circles to the <b>Flower of Life</b> grid and the <b>Golden Spiral (Φ = 1.618)</b>, these geometric blueprints govern atomic shells and galaxy arms alike.
+                            Sacred geometry explores how math generates natural patterns. From the initial <b>Vesica Piscis</b> intersection of two circles to the <b>Flower of Life</b> grid and the <b>Golden Spiral (Φ = 1.618)</b>, these shapes show up in art and in some natural patterns. A shared shape is not proof of a shared cause.
                         </p>
                         <div class="flex flex-wrap gap-2">
                             <button data-geo="vesica" class="btn-geo-type px-3 py-1.5 bg-amber-500/20 border border-amber-400 rounded-lg text-xs font-bold text-amber-200">Vesica Piscis</button>
@@ -485,7 +487,7 @@
                     <div class="p-3 bg-slate-900/80 rounded-xl border border-cyan-500/30 space-y-1">
                         <div class="font-bold text-cyan-300 font-orbitron">🎵 432Hz vs 440Hz Tuning</div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            432Hz is mathematically aligned with Pythagorean tuning and natural ratios of the Earth and cosmos. Modern concert pitch uses 440Hz, which creates subtle acoustic tension.
+                            432 Hz is one possible reference pitch for tuning instruments. Modern concert pitch is usually 440 Hz. Some listeners prefer the sound of 432 Hz. That is a matter of taste and tradition, not a proven health effect.
                         </p>
                     </div>
                     <div class="p-3 bg-slate-900/80 rounded-xl border border-purple-500/30 space-y-1">
@@ -495,9 +497,9 @@
                         </p>
                     </div>
                     <div class="p-3 bg-slate-900/80 rounded-xl border border-emerald-500/30 space-y-1">
-                        <div class="font-bold text-emerald-300 font-orbitron">🔮 Solfeggio Frequencies (528Hz)</div>
+                        <div class="font-bold text-emerald-300 font-orbitron">🔮 Solfeggio Frequencies (528 Hz, tradition)</div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            Known as the "Transformation Frequency," 528Hz is used in acoustic research to study vibrational resonance and structural harmony in biological systems.
+                            In Solfeggio tradition, 528 Hz is called the "Transformation Frequency." That name comes from tradition. It is not established physics, and there is no solid evidence that listening to 528 Hz repairs DNA or heals the body. Here it is a tone to listen to and compare.
                         </p>
                     </div>
                     <div class="p-3 bg-slate-900/80 rounded-xl border border-amber-500/30 space-y-1">
@@ -535,15 +537,15 @@
             <p class="text-xs text-slate-300 leading-relaxed">Monromi travels sacred-geometry mazes to gather the fundamental constants that build our universe, then opens the Metatron Gateway to restore cosmic harmony. No timer pressure in Classic mode: explore at your own pace.</p>
             <div class="space-y-3">
                 <div class="p-3 bg-slate-900/80 rounded-xl border border-amber-500/30 space-y-1">
-                    <div class="font-bold text-amber-300 font-orbitron">Φ — Golden Ratio (1.618)</div>
+                    <div class="font-bold text-amber-300 font-orbitron">Φ: Golden Ratio (1.618)</div>
                     <p class="text-slate-300 text-[11px] leading-relaxed">Found in sunflower seeds, Nautilus shells, and spiral galaxies. When a line is split so the whole relates to the longer part as the longer part relates to the shorter, the ratio is Phi.</p>
                 </div>
                 <div class="p-3 bg-slate-900/80 rounded-xl border border-cyan-500/30 space-y-1">
-                    <div class="font-bold text-cyan-300 font-orbitron">c — Speed of Light (299,792,458 m/s)</div>
+                    <div class="font-bold text-cyan-300 font-orbitron">c: Speed of Light (299,792,458 m/s)</div>
                     <p class="text-slate-300 text-[11px] leading-relaxed">Photons travel across vacuum as fundamental wave packets. Nothing with mass can reach c, and c is the same for every observer, moving or still.</p>
                 </div>
                 <div class="p-3 bg-slate-900/80 rounded-xl border border-purple-500/30 space-y-1">
-                    <div class="font-bold text-purple-300 font-orbitron">ħ — Planck Constant</div>
+                    <div class="font-bold text-purple-300 font-orbitron">ħ: Planck Constant</div>
                     <p class="text-slate-300 text-[11px] leading-relaxed">The quantum of action: the smallest unit of angular momentum. It sets the scale where the smooth classical world gives way to quantum jumps.</p>
                 </div>
             </div>
@@ -664,7 +666,7 @@
                             <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-mono">Micro Universe</span>
                         </div>
                         <p class="text-slate-300 text-[11px] leading-relaxed">
-                            <b class="text-purple-200">What it is & What you learn:</b> Unobserved photons spread out as continuous probability waves, passing through BOTH slits to create an alternating wave interference pattern. Turn the detector ON to observe which slit the photon passes through—watch the probability wave instantly collapse into discrete solid particle bands!
+                            <b class="text-purple-200">What it is & What you learn:</b> Unobserved photons spread out as continuous probability waves, passing through BOTH slits to create an alternating wave interference pattern. Turn the detector ON to observe which slit the photon passes through: watch the probability wave instantly collapse into discrete solid particle bands!
                         </p>
                     </div>
                     <button data-primer-game="quantum" class="btn-launch-primer-game w-full py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/60 text-purple-300 font-orbitron font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
@@ -1334,8 +1336,8 @@
             },
             { 
                 symbol: '528Hz Solfeggio', 
-                lore: '528Hz Harmonic Frequency: Known as the frequency of Transformation and Natural Symmetry.',
-                quiz: { q: '528Hz belongs to which harmonic scale?', a: 'Solfeggio Scale', b: 'Equal Temperament', correct: 'a' }
+                lore: '528 Hz in Solfeggio tradition: called the Transformation Frequency. That is a traditional name, not established physics or a proven health effect.',
+                quiz: { q: 'The 528 Hz Transformation name comes from where?', a: 'Solfeggio tradition', b: 'Proven DNA repair', correct: 'a' }
             }
         ];
 
@@ -1862,7 +1864,7 @@
                                 this.synth.playSFX('win');
                                 desc.innerHTML = `<span class="text-amber-300 font-bold">✨ Vesica Piscis & Flower of Life Realized!</span><br/>
                                 <b class="text-amber-200">The Vesica Piscis is/symbolizes:</b> The sacred intersection of two circles (√3 ratio), representing unity emerging from duality, the eye of consciousness, and the geometric birth of light.<br/>
-                                <b class="text-emerald-300">The Flower of Life is/symbolizes:</b> The universal matrix of creation composed of 19 overlapping circles, modeling cellular division and atomic field geometry.`;
+                                <b class="text-emerald-300">The Flower of Life is/symbolizes:</b> The universal matrix of creation composed of 19 overlapping circles, a pattern people compare to shapes in nature. That is symbolism, not a physical model.`;
                             }
                         };
                         buttons.appendChild(btnAlign);
@@ -2051,8 +2053,8 @@
                         runAudio();
                     } else if (type === 'entropy') {
                         title.innerText = '4. THERMAL ENTROPY REVERSER';
-                        subtitle.innerText = 'Entropy spreads disorder — tap chaos cells to restore order';
-                        desc.innerText = 'Entropy (ΔS) says energy spreads and order decays. Chaos cells appear on their own — tap one to cool it back to order. Restore 12 to win!';
+                        subtitle.innerText = 'Entropy spreads disorder: tap chaos cells to restore order';
+                        desc.innerText = 'Entropy (ΔS) says energy spreads and order decays. Chaos cells appear on their own: tap one to cool it back to order. Restore 12 to win!';
                         state = { cells: [], restored: 0, won: false, lastFlip: Date.now() };
                         for (let i = 0; i < 25; i++) state.cells.push(0);
                         const eSize = 38, eGap = 4;
@@ -2077,9 +2079,9 @@
                                     state.won = true;
                                     state.cells.fill(0);
                                     this.synth.playSFX('win');
-                                    desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Thermal Equilibrium Restored!</span><br/>You fought entropy and won: 12 cells cooled back to order. In the real universe, order always costs energy — and that is why stars shine.';
+                                    desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Thermal Equilibrium Restored!</span><br/>You fought entropy and won: 12 cells cooled back to order. In the real universe, order always costs energy: and that is why stars shine.';
                                 } else {
-                                    desc.innerText = 'Restored ' + state.restored + ' / 12 — keep cooling the chaos cells!';
+                                    desc.innerText = 'Restored ' + state.restored + ' / 12: keep cooling the chaos cells!';
                                 }
                             }
                         };
@@ -2124,7 +2126,7 @@
                         runEntropy();
                     } else if (type === 'gravity') {
                         title.innerText = '5. GRAVITY WELL LENS';
-                        subtitle.innerText = 'Mass bends space — bend a photon into the target orbit';
+                        subtitle.innerText = 'Mass bends space: bend a photon into the target orbit';
                         desc.innerText = 'General relativity: heavy mass bends the fabric of space, and light follows the curve. Slide the mass, then emit a photon and bend it into the green target ring!';
                         state = { mass: 50, photon: null, trail: [], done: false };
                         const gStar = { x: 200, y: 85 };
@@ -2147,7 +2149,7 @@
                             state.photon = { x: 12, y: 205, vx: 2.4, vy: 0 };
                             state.trail = [];
                             this.synth.playSFX('move');
-                            desc.innerText = 'Photon away — watch it bend around the well!';
+                            desc.innerText = 'Photon away: watch it bend around the well!';
                         };
                         buttons.appendChild(massSlider);
                         buttons.appendChild(massLabel);
@@ -2186,11 +2188,11 @@
                                 } else if (d < starR + 5) {
                                     state.photon = null;
                                     this.synth.playSFX('bump');
-                                    desc.innerText = 'Swallowed by the well — try less mass, then emit again.';
+                                    desc.innerText = 'Swallowed by the well: try less mass, then emit again.';
                                 } else if (p.x > canvas.width + 10 || p.y < -10 || p.y > canvas.height + 10) {
                                     state.photon = null;
                                     this.synth.playSFX('bump');
-                                    desc.innerText = p.y < gTarget.y ? 'Bent too far — try less mass, then emit again.' : 'Not enough bend — try more mass, then emit again.';
+                                    desc.innerText = p.y < gTarget.y ? 'Bent too far: try less mass, then emit again.' : 'Not enough bend: try more mass, then emit again.';
                                 }
                             }
                             ctx.strokeStyle = 'rgba(167,139,250,0.7)';
@@ -2207,7 +2209,7 @@
                         runGravity();
                     } else if (type === 'fractal') {
                         title.innerText = '6. INFINITE FRACTAL ZOOMER';
-                        subtitle.innerText = 'Simple equations, infinite patterns — click to zoom deeper';
+                        subtitle.innerText = 'Simple equations, infinite patterns: click to zoom deeper';
                         desc.innerText = 'The Mandelbrot set comes from one simple rule: z = z² + c, repeated. Click the canvas to zoom into that point. Reach depth 6 to find infinity inside!';
                         state = { cx: -0.5, cy: 0, scale: 2.6, depth: 0, won: false };
                         const renderFractal = () => {
@@ -2228,10 +2230,10 @@
                             }
                             ctx.putImageData(img, 0, 0);
                             ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 11px monospace';
-                            ctx.fillText('Depth ' + state.depth + ' / 6 — click to zoom in', 8, 16);
+                            ctx.fillText('Depth ' + state.depth + ' / 6: click to zoom in', 8, 16);
                             if (interior / (canvas.width * canvas.height) > 0.85) {
                                 ctx.fillStyle = '#FBBF24'; ctx.font = 'bold 11px monospace';
-                                ctx.fillText('Deep inside the set — click near the glowing edge!', 8, canvas.height - 8);
+                                ctx.fillText('Deep inside the set: click near the glowing edge!', 8, canvas.height - 8);
                             }
                         };
                         renderFractal();
@@ -2249,9 +2251,9 @@
                             if (state.depth >= 6) {
                                 state.won = true;
                                 this.synth.playSFX('win');
-                                desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Infinite Recursion Reached!</span><br/>Six zooms in and the pattern never ends: the same spirals repeat at every scale. That is self-similarity — one equation, endless worlds.';
+                                desc.innerHTML = '<span class="text-emerald-300 font-bold">✨ Infinite Recursion Reached!</span><br/>Six zooms in and the pattern never ends: the same spirals repeat at every scale. That is self-similarity: one equation, endless worlds.';
                             } else {
-                                desc.innerText = 'Depth ' + state.depth + ' / 6 — the pattern repeats at every scale. Keep zooming!';
+                                desc.innerText = 'Depth ' + state.depth + ' / 6: the pattern repeats at every scale. Keep zooming!';
                             }
                         };
                         const btnReset = document.createElement('button');
@@ -2648,6 +2650,7 @@
             }
 
             startNewMaze() {
+                this.hideExitNotice();
                 this.maze = MazeGenerator.generate(this.gridSize);
                 this.player = { x: 1, y: 1, trail: [] };
                 this.stopGlide();
@@ -2691,7 +2694,10 @@
                 while (spawned < 3) {
                     const sx = Math.floor(Math.random() * (this.gridSize - 2)) + 1;
                     const sy = Math.floor(Math.random() * (this.gridSize - 2)) + 1;
-                    if (this.maze[sy][sx] === 0 && (sx !== 1 || sy !== 1)) {
+                    if (this.maze[sy][sx] === 0 && (sx !== 1 || sy !== 1) &&
+                        !(sx === this.exit.x && sy === this.exit.y) &&
+                        !(sx === this.keyItem.x && sy === this.keyItem.y) &&
+                        !this.stars.some(st => st.x === sx && st.y === sy)) {
                         this.stars.push({ x: sx, y: sy, collected: false, lore: SACRED_LORE[spawned % SACRED_LORE.length] });
                         spawned++;
                     }
@@ -2753,7 +2759,7 @@
                 const speed = Math.min(10, Math.max(5.5, this.gridSize * 0.42));
                 let remaining = speed * dt;
                 let guard = 0;
-                while (remaining > 0 && guard++ < 16) {
+                while (remaining > 0 && guard++ < 16 && this.glideDir) {
                     if (!this.glideTarget) {
                         const cx = Math.round(this.player.x), cy = Math.round(this.player.y);
                         this.player.x = cx; this.player.y = cy;
@@ -2783,7 +2789,7 @@
                         const arrived = this.glideTarget;
                         this.glideTarget = null;
                         this.enterCell(arrived.x, arrived.y);
-                        if (this.puzzleOpen || !this.isPlaying) { this.stopGlide(); return; }
+                        if (!this.glideDir || this.puzzleOpen || !this.isPlaying) { this.stopGlide(); return; }
                     } else {
                         break;
                     }
@@ -2833,6 +2839,28 @@
                 }
             }
 
+            showExitNotice() {
+                const el = document.getElementById('exit-notice');
+                if (!el) return;
+                const left = Math.max(0, 3 - this.collectedStarsCount);
+                const parts = [];
+                if (left > 0) parts.push(left + (left === 1 ? ' constant' : ' constants'));
+                if (!this.isKeyCollected) parts.push('the Metatron key');
+                if (!parts.length) { this.hideExitNotice(); return; }
+                el.textContent = 'The gateway is locked. Still needed: ' + parts.join(' and ') + '. Keep exploring.';
+                el.style.visibility = 'visible';
+            }
+
+            showExitNoticeIfVisible() {
+                const el = document.getElementById('exit-notice');
+                if (el && el.style.visibility === 'visible') this.showExitNotice();
+            }
+
+            hideExitNotice() {
+                const el = document.getElementById('exit-notice');
+                if (el) { el.style.visibility = 'hidden'; el.textContent = ''; }
+            }
+
             enterCell(nx, ny) {
                 // Check Key: sealed behind the block puzzle until solved
                 if (!this.isKeyCollected && nx === this.keyItem.x && ny === this.keyItem.y) {
@@ -2848,6 +2876,7 @@
                     if (!s.collected && s.x === nx && s.y === ny) {
                         s.collected = true;
                         this.collectedStarsCount++;
+                        this.showExitNoticeIfVisible();
                         this.synth.playSFX('star');
                         document.getElementById('hud-stars').innerText = `${this.collectedStarsCount}/3`;
 
@@ -2872,16 +2901,21 @@
                 // Check Exit
                 if (nx === this.exit.x && ny === this.exit.y) {
                     if (this.isKeyCollected && this.collectedStarsCount >= 3) {
+                        this.hideExitNotice();
                         this.handleWin();
                     } else {
+                        // Locked gateway: say what is missing and let the
+                        // player keep moving through or back out. Never
+                        // stopGlide here: that used to kill the loop.
                         this.synth.playSFX('bump');
-                        this.stopGlide();
+                        this.showExitNotice();
                     }
                 }
             }
 
             collectKey() {
                 this.isKeyCollected = true;
+                this.showExitNoticeIfVisible();
                 this.synth.playSFX('key');
                 const hud = document.getElementById('hud-key');
                 hud.innerText = 'Aligned!';
@@ -3116,9 +3150,23 @@
                 if (!this.isPlaying) { this.loopRunning = false; return; }
                 const dt = Math.min(0.1, Math.max(0, (ts - this.lastFrame) / 1000 || 0));
                 this.lastFrame = ts;
-                this.updateGlide(dt);
-                this.draw();
-                requestAnimationFrame((t) => this.gameLoop(t));
+                try {
+                    this.updateGlide(dt);
+                    this.draw();
+                } catch (e) {
+                    // One bad frame must not freeze the maze while the
+                    // timer runs. Stop gliding and keep the loop alive.
+                    if (!this._loopErrorLogged) {
+                        this._loopErrorLogged = true;
+                        console.error('Maze frame error, loop kept alive:', e);
+                    }
+                    this.stopGlide();
+                }
+                if (this.isPlaying) {
+                    requestAnimationFrame((t) => this.gameLoop(t));
+                } else {
+                    this.loopRunning = false;
+                }
             }
 
             draw() {
@@ -3159,22 +3207,69 @@
                     }
                 }
 
-                // Render Stars / Constants
+                // Render Stars / Constants: each shows its own symbol
+                const symbolColors = { 'Φ': '#fbbf24', 'c': '#22d3ee', 'ħ': '#c084fc' };
                 this.stars.forEach(s => {
                     if (!s.collected) {
-                        this.ctx.fillStyle = t.star;
-                        this.ctx.font = `${this.cellSize * 0.6}px sans-serif`;
+                        const symbol = (s.lore && s.lore.symbol) ? s.lore.symbol.split(' ')[0] : 'Φ';
+                        this.ctx.fillStyle = symbolColors[symbol] || t.star;
+                        this.ctx.font = `bold ${this.cellSize * 0.62}px sans-serif`;
                         this.ctx.textAlign = 'center';
                         this.ctx.textBaseline = 'middle';
-                        this.ctx.fillText('Φ', (s.x + 0.5) * this.cellSize, (s.y + 0.5) * this.cellSize);
+                        this.ctx.fillText(symbol, (s.x + 0.5) * this.cellSize, (s.y + 0.5) * this.cellSize);
                     }
                 });
 
-                // Render Player / Monromi Marker
-                this.ctx.fillStyle = t.player;
-                this.ctx.beginPath();
-                this.ctx.arc((this.player.x + 0.5) * this.cellSize, (this.player.y + 0.5) * this.cellSize, this.cellSize * 0.35, 0, Math.PI * 2);
-                this.ctx.fill();
+                // Render Monromi: golden hair, face, teal eyes, pink bow
+                {
+                    const cx = (this.player.x + 0.5) * this.cellSize;
+                    const cy = (this.player.y + 0.5) * this.cellSize;
+                    const r = this.cellSize * 0.38;
+                    const ctx = this.ctx;
+                    // Glow ring so she reads against every theme
+                    ctx.fillStyle = t.player;
+                    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+                    // Hair
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath(); ctx.arc(cx, cy - r * 0.08, r * 0.86, 0, Math.PI * 2); ctx.fill();
+                    // Face
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.08, r * 0.62, r * 0.68, 0, 0, Math.PI * 2); ctx.fill();
+                    // Bangs
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath(); ctx.ellipse(cx, cy - r * 0.48, r * 0.62, r * 0.3, 0, Math.PI, Math.PI * 2); ctx.fill();
+                    // Cheeks
+                    ctx.fillStyle = 'rgba(248,113,113,0.55)';
+                    ctx.beginPath(); ctx.ellipse(cx - r * 0.4, cy + r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(cx + r * 0.4, cy + r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+                    // Teal eyes with pupils
+                    ctx.fillStyle = '#0d9488';
+                    ctx.beginPath(); ctx.ellipse(cx - r * 0.26, cy - r * 0.02, r * 0.13, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(cx + r * 0.26, cy - r * 0.02, r * 0.13, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#042f2e';
+                    ctx.beginPath(); ctx.arc(cx - r * 0.26, cy - r * 0.02, r * 0.07, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(cx + r * 0.26, cy - r * 0.02, r * 0.07, 0, Math.PI * 2); ctx.fill();
+                    // Smile
+                    ctx.strokeStyle = '#e11d48';
+                    ctx.lineWidth = Math.max(1, r * 0.09);
+                    ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.arc(cx, cy + r * 0.24, r * 0.24, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+                    // Pink bow, top right
+                    const bx = cx + r * 0.52, by = cy - r * 0.72;
+                    ctx.fillStyle = '#ec4899';
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx - r * 0.42, by - r * 0.26);
+                    ctx.lineTo(bx - r * 0.42, by + r * 0.26);
+                    ctx.closePath(); ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + r * 0.42, by - r * 0.26);
+                    ctx.lineTo(bx + r * 0.42, by + r * 0.26);
+                    ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = '#be185d';
+                    ctx.beginPath(); ctx.arc(bx, by, r * 0.14, 0, Math.PI * 2); ctx.fill();
+                }
             }
         }
 
@@ -3197,7 +3292,7 @@
                     <h2 class="text-xl sm:text-2xl font-black font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-purple-400">
                         MONROMI'S BINAURAL & SOLFEGGIO AUDIO LAB
                     </h2>
-                    <p class="text-xs text-purple-200">Put on stereo headphones! Test real-time brainwave entanglement & acoustic healing frequencies.</p>
+                    <p class="text-xs text-purple-200">Put on stereo headphones and experiment. Each ear hears a slightly different tone, and you may perceive a slow beat between them. Claims that these tones heal the body or set your brainwaves are not established. Treat this as listening, not treatment.</p>
                 </div>
             </div>
 
@@ -3206,28 +3301,28 @@
                 <!-- Binaural Beat Engine -->
                 <div class="p-4 bg-slate-900/90 rounded-2xl border border-purple-500/40 space-y-4">
                     <div class="flex items-center justify-between border-b border-purple-500/30 pb-2">
-                        <span class="font-bold text-purple-300 font-orbitron text-xs">1. BINAURAL BRAINWAVE ENTRAINMENT</span>
+                        <span class="font-bold text-purple-300 font-orbitron text-xs">1. BINAURAL TONES (EXPERIMENT)</span>
                         <span id="binaural-status" class="text-[9px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-mono">Headphones Active</span>
                     </div>
 
                     <div class="space-y-2">
-                        <label class="text-[11px] font-bold text-slate-300">Select Target Brainwave Band:</label>
+                        <label class="text-[11px] font-bold text-slate-300">Pick a beat rate. The band names are labels from tradition, not a promise about your brain:</label>
                         <div class="grid grid-cols-2 gap-2">
                             <button data-binaural="delta" class="btn-binaural-band p-2 rounded-xl border bg-purple-500/20 border-purple-400 text-purple-200 text-left text-xs font-bold font-orbitron">
                                 🌙 Delta (2.5 Hz)
-                                <div class="text-[9px] font-normal text-slate-300">Deep Sleep & Healing</div>
+                                <div class="text-[9px] font-normal text-slate-300">Slow beat. Traditionally linked to sleep.</div>
                             </button>
                             <button data-binaural="theta" class="btn-binaural-band p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-left text-xs font-bold font-orbitron">
                                 🧘 Theta (6 Hz)
-                                <div class="text-[9px] font-normal text-slate-400">Meditation & Intuition</div>
+                                <div class="text-[9px] font-normal text-slate-400">Traditionally linked to meditation.</div>
                             </button>
                             <button data-binaural="alpha" class="btn-binaural-band p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-left text-xs font-bold font-orbitron">
                                 🎨 Alpha (10 Hz)
-                                <div class="text-[9px] font-normal text-slate-400">Relaxed Focus & Flow</div>
+                                <div class="text-[9px] font-normal text-slate-400">Traditionally linked to relaxed focus.</div>
                             </button>
                             <button data-binaural="gamma" class="btn-binaural-band p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-left text-xs font-bold font-orbitron">
                                 ⚡ Gamma (40 Hz)
-                                <div class="text-[9px] font-normal text-slate-400">Peak Insight & Perception</div>
+                                <div class="text-[9px] font-normal text-slate-400">Fast beat. Traditionally linked to alertness.</div>
                             </button>
                         </div>
                     </div>
@@ -3248,7 +3343,7 @@
                 <!-- Solfeggio Scale Guide & Clickable Tone Player -->
                 <div class="p-4 bg-slate-900/90 rounded-2xl border border-amber-500/40 space-y-3">
                     <div class="flex items-center justify-between border-b border-amber-500/30 pb-2">
-                        <span class="font-bold text-amber-300 font-orbitron text-xs">2. SOLFEGGIO FREQUENCY TONE PLAYER</span>
+                        <span class="font-bold text-amber-300 font-orbitron text-xs">2. SOLFEGGIO TONES (TRADITION)</span>
                         <span class="text-[9px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono">Click Any Card To Play Tone</span>
                     </div>
 
@@ -3258,7 +3353,7 @@
                                 <span>396 Hz - Ut</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Liberation & Grounding: Associated with releasing emotional tension and grounding energy fields.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition calls this grounding. Listen and judge the sound for yourself.</p>
                         </div>
 
                         <div data-solfeggio="417" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-400/60 cursor-pointer transition-all space-y-1">
@@ -3266,15 +3361,15 @@
                                 <span>417 Hz - Re</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-pink-500/20 text-pink-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Facilitating Change & Transmutation: Clears stagnant kinetic resonance and patterns.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition links this tone to change. That is a traditional label, not a measured effect.</p>
                         </div>
 
                         <div data-solfeggio="432" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 hover:border-cyan-400 cursor-pointer transition-all space-y-1">
                             <div class="flex items-center justify-between font-bold text-cyan-300 font-mono">
-                                <span>432 Hz - Natural Standard</span>
+                                <span>432 Hz - Alternative Tuning</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-cyan-500/20 text-cyan-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Pythagorean Reference Pitch: Aligned with Fibonacci spiral math ($\Phi = 1.618$) and planetary orbital periods.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">An alternative tuning reference some listeners prefer. Preference is not proof of a health effect.</p>
                         </div>
 
                         <div data-solfeggio="528" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-emerald-500/40 hover:border-emerald-400 cursor-pointer transition-all space-y-1">
@@ -3282,7 +3377,7 @@
                                 <span>528 Hz - Mi</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-emerald-500/20 text-emerald-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Transformation & DNA Resonance: The "Miracle Tone" used in biophysics research for structural resonance.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition calls 528 Hz the "Miracle Tone" and links it to DNA. There is no solid evidence it repairs DNA or heals the body.</p>
                         </div>
 
                         <div data-solfeggio="639" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-purple-500/40 hover:border-purple-400 cursor-pointer transition-all space-y-1">
@@ -3290,7 +3385,7 @@
                                 <span>639 Hz - Fa</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-purple-500/20 text-purple-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Harmonic Connection: Promotes cellular communication and acoustic coherence in bio-fields.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition links this tone to connection. Claims about cells and bio-fields are not established.</p>
                         </div>
 
                         <div data-solfeggio="741" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-indigo-500/40 hover:border-indigo-400 cursor-pointer transition-all space-y-1">
@@ -3298,7 +3393,7 @@
                                 <span>741 Hz - Sol</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-indigo-500/20 text-indigo-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Awakening Intuition: Clarifies acoustic wave nodes and electromagnetic signal purity.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition links this tone to intuition. That is a label, not a measured effect.</p>
                         </div>
 
                         <div data-solfeggio="852" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-teal-500/40 hover:border-teal-400 cursor-pointer transition-all space-y-1">
@@ -3306,7 +3401,7 @@
                                 <span>852 Hz - La</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-teal-500/20 text-teal-200 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Spiritual Order: Re-aligns high-frequency standing waves with fundamental geometry.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition links this tone to spiritual order. Enjoy it as a tone.</p>
                         </div>
 
                         <div data-solfeggio="963" class="btn-play-solfeggio p-2.5 rounded-xl bg-slate-950 border border-amber-400/40 hover:border-amber-300 cursor-pointer transition-all space-y-1">
@@ -3314,7 +3409,7 @@
                                 <span>963 Hz - Ti</span>
                                 <span class="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-100 rounded">▶ Play Tone</span>
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-tight">Crown Universal Light: High-harmonic state returning systems to pristine monad symmetry.</p>
+                            <p class="text-[10px] text-slate-300 leading-tight">Tradition gives this tone a crown label. Enjoy it as a tone.</p>
                         </div>
                     </div>
                 </div>

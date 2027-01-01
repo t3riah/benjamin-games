@@ -271,13 +271,13 @@ body.cpu-mode #nameYou{color:var(--goldb)} body.cpu-mode #nameCpu{color:#d6d9f2}
 @keyframes fallL{30%{transform:translate(-7%,2%) rotate(-7deg)}100%{transform:translate(-26%,46%) rotate(-34deg);opacity:.25}}
 @keyframes fallR{30%{transform:translate(7%,2%) rotate(7deg)}100%{transform:translate(26%,46%) rotate(34deg);opacity:.25}}
 .cover-attack{animation:cover .95s ease-in-out forwards;z-index:3}
-@keyframes cover{35%{transform:translate(calc(var(--dir)*30%),-20%) scale(1.18) rotate(calc(var(--dir)*5deg))}
-  70%{transform:translate(calc(var(--dir)*56%),4%) scale(1.28) rotate(calc(var(--dir)*-3deg))}
-  85%{transform:translate(calc(var(--dir)*56%),0) scale(1.24)}
-  100%{transform:translate(calc(var(--dir)*44%),0) scale(1.18)}}
+@keyframes cover{35%{transform:translate(calc(var(--cover-x,44%) * .45),-20%) scale(1.18) rotate(calc(var(--dir)*5deg))}
+  70%{transform:translate(var(--cover-x,44%),0) scale(1.28) rotate(calc(var(--dir)*-3deg))}
+  85%{transform:translate(var(--cover-x,44%),0) scale(1.24)}
+  100%{transform:translate(var(--cover-x,44%),0) scale(1.18)}}
 .covered{animation:covered .95s ease-in forwards}
-@keyframes covered{0%,40%{transform:scale(1)}75%{transform:scale(.62) translateY(14%);filter:brightness(.55)}
-  100%{transform:scale(.5) translateY(20%);filter:brightness(.4);opacity:.55}}
+@keyframes covered{0%,40%{transform:scale(1)}75%{transform:scale(.62);filter:brightness(.55)}
+  100%{transform:scale(.5);filter:brightness(.4);opacity:.55}}
 .tie-bump{animation:tieBump .7s ease-in-out}
 @keyframes tieBump{35%{transform:translateX(calc(var(--dir)*20%))}60%{transform:translateX(calc(var(--dir)*-4%))}}
 .winner-glow{filter:drop-shadow(0 0 24px rgba(255,200,31,.85)) drop-shadow(0 14px 12px rgba(0,0,0,.5))}
@@ -398,7 +398,7 @@ body.active-p2 .choice{outline:3px solid rgba(0,217,255,.85);outline-offset:2px}
   --p1:#d93a1e; --p1b:#b02a12; --p1d:#7a1c0a;
   --p2:#274690; --p2b:#1d3570; --p2d:#12234d;
   --gold:#c98a04; --goldb:#8a5f08; --goldd:#6e4a04;
-  --ink:#1a1712; --dim:#6b5f4a; --panel:#f7efdc; --line:#c9b896;
+  --ink:#1a1712; --dim:#574a38; --panel:#f7efdc; --line:#c9b896;
 }
 body{background:#e8dcc0;color:var(--ink)}
 .cabinet{
@@ -427,7 +427,7 @@ body{background:#e8dcc0;color:var(--ink)}
   border-color:#1a1712;box-shadow:0 7px 0 #7a1c0a,0 16px 28px rgba(74,54,24,.4)}
 .big-btn:active{box-shadow:0 2px 0 #7a1c0a,0 8px 16px rgba(74,54,24,.4)}
 .tagline b{color:var(--ink)}
-.credit,.credit-mid,.h-empty{color:#8a7a5c}
+.credit,.credit-mid,.h-empty{color:#6b5f4a}
 #modeCpu{background:linear-gradient(135deg,#8f2410,#d93a1e 55%,#f06a4a);
   box-shadow:0 7px 0 #5c1708,0 16px 28px rgba(74,54,24,.45)}
 #modeCpu:active{box-shadow:0 2px 0 #5c1708}
@@ -507,7 +507,7 @@ body:not(.cpu-mode) .h-chip.l{border-color:var(--p2);color:var(--p2b)}
 .choice[data-choice="paper"]{background:linear-gradient(180deg,#fffcf4,#f1e4c8 60%,#e0d2ae);color:var(--ink);
   box-shadow:0 7px 0 #a68f5e,0 14px 24px rgba(74,54,24,.45)}
 .choice[data-choice="paper"] .c-name{text-shadow:1px 1px 0 rgba(201,184,150,.9)}
-.choice[data-choice="paper"] .c-beats{color:#6b5f4a}
+.choice[data-choice="paper"] .c-beats{color:#574a38}
 .choice[data-choice="scissors"]{background:linear-gradient(180deg,#f06a4a,#d93a1e 60%,#a82c14);
   box-shadow:0 7px 0 #6e1c0c,0 14px 24px rgba(74,54,24,.45)}
 .choice[data-choice="rock"]:active:not(:disabled){box-shadow:0 2px 0 #121317}
@@ -622,6 +622,22 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
 .diff-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffc81f,#e0a81c);color:#3a2703;
   box-shadow:0 4px 0 #5e3f00,0 0 0 2px #fff7e0 inset}
 .diff-note{margin-top:5px;font-size:12.5px;font-weight:600;color:var(--dim);min-height:16px}
+/* Critique fixes: no white or pale text on the cream dojo. */
+.rules{color:var(--dim)}
+.rules span b{color:var(--ink)}
+.h-chip.w{border-color:#1e7a34;color:#14532d}
+.h-chip.l{border-color:var(--p1);color:var(--p1b)}
+.h-chip.t{border-color:var(--gold);color:var(--goldb)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.mode-nav{display:flex;gap:10px;justify-content:center;flex:none}
+.home-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+  padding:9px 16px;border:2px solid var(--line);border-radius:12px;
+  background:rgba(255,252,244,.65);color:var(--ink);text-decoration:none;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+.home-link:active{transform:translateY(2px);border-color:var(--ink)}
+.home-link.top{min-height:36px;padding:7px 10px;font-size:11px;letter-spacing:.08em}
+@media(max-width:340px){.home-link.top{font-size:10px;padding:6px 7px}
+  .util{font-size:11px;letter-spacing:.06em;padding:7px 8px;white-space:nowrap}}
 @media(max-height:660px){
   #screen-mode{gap:8px}
   .diff-btn{padding:6px 4px}
@@ -705,14 +721,17 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
       <span><b>Scissors</b> cut paper</span>
       <span><b>Paper</b> covers rock</span>
     </div>
-    <button class="ghost-btn" id="modeBack" type="button">← Back</button>
+    <div class="mode-nav">
+      <button class="ghost-btn" id="modeBack" type="button">← Back</button>
+      <a class="home-link" href="index.html">← Back to all games</a>
+    </div>
   </section>
 
   <!-- ===== GAME ===== -->
   <section class="screen" id="screen-game" aria-label="Game">
     <div class="topbar">
       <button class="util" id="menuBtn" type="button">≡ Menu</button>
-      <div class="credit-mid">★ Free Play ★</div>
+      <a class="home-link top" href="index.html" aria-label="Back to all games">← All games</a>
       <button class="util" id="soundBtn" type="button" aria-label="Toggle sound">Sound: On</button>
     </div>
 
@@ -792,8 +811,8 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
     <div class="bulbs" style="width:100%" aria-hidden="true"></div>
     <div class="o-kicker" id="handoffKicker">✓ PLAYER 1 LOCKED IN</div>
     <div class="o-big chrome chrome-p2" id="handoffBig">PASS TO<br>PLAYER 2</div>
-    <p class="o-sub" id="handoffSub">Player 1's pick is hidden. Hand the phone over — no peeking!</p>
-    <button class="big-btn pulse" id="handoffBtn" type="button">I'M PLAYER 2 — READY!</button>
+    <p class="o-sub" id="handoffSub">Player 1's pick is hidden. Hand the phone over. No peeking!</p>
+    <button class="big-btn pulse" id="handoffBtn" type="button">I'M PLAYER 2. READY!</button>
     <div class="bulbs" style="width:100%" aria-hidden="true"></div>
   </div>
 
@@ -815,24 +834,24 @@ body.p3 .m-tile .m-art{width:min(25vw,17dvh,130px);height:min(25vw,17dvh,130px)}
 (function(){
 "use strict";
 /* ===== artwork (original, hand-drawn SVG) ===== */
-function rockSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+function rockSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="translate(60 60) scale(1 1.07) translate(-62 -61)">'+
  '<path d="M16 90 L24 46 L47 22 L85 18 L106 43 L108 86 L89 104 L34 104 Z" fill="#9aa1ab" stroke="#14141f" stroke-width="5" stroke-linejoin="round"/>'+
  '<path d="M24 46 L47 22 L63 58 L34 104 L16 90 Z" fill="#7c828c"/>'+
  '<path d="M47 22 L85 18 L106 43 L79 62 L63 58 Z" fill="#bcc2cb"/>'+
  '<path d="M63 58 L79 62 L89 104 L34 104 Z" fill="#a3a9b3"/>'+
- '<path d="M34 43 L49 33 M75 79 L90 70 M52 86 L65 79" stroke="#565b63" stroke-width="5" stroke-linecap="round"/></svg>';}
-function paperSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<path d="M34 43 L49 33 M75 79 L90 70 M52 86 L65 79" stroke="#565b63" stroke-width="5" stroke-linecap="round"/></g></svg>';}
+function paperSVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="translate(60 60) scale(1.35 .85) translate(-63 -60)">'+
  '<path d="M30 6 L77 6 L96 26 L96 114 L30 114 Z" fill="#f7fafc" stroke="#14141f" stroke-width="5" stroke-linejoin="round"/>'+
  '<path d="M77 6 L96 26 L77 26 Z" fill="#bcd3e8"/>'+
- '<path d="M43 45 L83 45 M43 63 L83 63 M43 81 L69 81" stroke="#3d8fd1" stroke-width="6" stroke-linecap="round"/></svg>';}
-function scissorsSVG(snipping){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+ '<path d="M43 45 L83 45 M43 63 L83 63 M43 81 L69 81" stroke="#3d8fd1" stroke-width="6" stroke-linecap="round"/></g></svg>';}
+function scissorsSVG(snipping){return '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="translate(60 60) scale(.94 .89) translate(-60 -63.7)">'+
  '<g class="'+(snipping?"snip-blades":"")+'">'+
  '<path d="M57 57 L102 12 L109 19 L67 63 Z" fill="#c9d0da" stroke="#14141f" stroke-width="4" stroke-linejoin="round"/>'+
  '<path d="M63 57 L18 12 L11 19 L53 63 Z" fill="#eef2f7" stroke="#14141f" stroke-width="4" stroke-linejoin="round"/></g>'+
  '<circle cx="60" cy="59" r="6" fill="#3c4048" stroke="#14141f" stroke-width="3"/>'+
  '<path d="M53 64 L31 93 M67 64 L89 93" stroke="#e63e00" stroke-width="10" stroke-linecap="round"/>'+
  '<ellipse cx="26" cy="101" rx="12" ry="9" fill="none" stroke="#e63e00" stroke-width="8" transform="rotate(38 26 101)"/>'+
- '<ellipse cx="94" cy="101" rx="12" ry="9" fill="none" stroke="#e63e00" stroke-width="8" transform="rotate(-38 94 101)"/></svg>';}
+ '<ellipse cx="94" cy="101" rx="12" ry="9" fill="none" stroke="#e63e00" stroke-width="8" transform="rotate(-38 94 101)"/></g></svg>';}
 function mysterySVG(){return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
  '<circle cx="60" cy="60" r="47" fill="#23234a" stroke="#ffc81f" stroke-width="4" stroke-dasharray="8 7"/>'+
  '<text x="60" y="83" text-anchor="middle" font-family="Bungee,sans-serif" font-size="56" fill="#ffc81f">?</text></svg>';}
@@ -962,7 +981,7 @@ function bannerPickTurn(){
   if(isPP()){
     var others=playerList().filter(function(n){return n!==state.turn;});
     setBanner("PLAYER "+state.turn,"PICK YOUR MOVE!",
-      isMulti()?"Everyone else, look away!":"Player "+others[0]+" — look away!","p"+state.turn);
+      isMulti()?"Everyone else, look away!":"Player "+others[0]+", look away!","p"+state.turn);
     document.querySelector(".choices").setAttribute("aria-label",
       "Player "+state.turn+", choose your move in secret");
   }else{
@@ -974,6 +993,7 @@ function setIdleArt(){
   artYou.innerHTML=artFor(null);artCpu.innerHTML=artFor(null);
   artYou.className="f-art bob";artCpu.className="f-art bob";
   artYou.style.removeProperty("--dir");artCpu.style.removeProperty("--dir");
+  artYou.style.removeProperty("--cover-x");artCpu.style.removeProperty("--cover-x");
   nameYou.textContent="Ready?";nameCpu.textContent="Ready?";}
 function buildPips(){var h="";for(var i=0;i<TARGET;i++)h+='<span class="pip"></span>';
   $("pipsYou").innerHTML=h;$("pipsCpu").innerHTML=h;}
@@ -1130,10 +1150,10 @@ function showHandoff(){
   $("handoffBig").className="o-big chrome chrome-p"+next;
   $("handoffSub").textContent=isMulti()
     ?"Secret picks stay hidden. Hand the phone to Player "+next+". No peeking!"
-    :"Player 1's pick is hidden. Hand the phone over — no peeking!";
+    :"Player 1's pick is hidden. Hand the phone over. No peeking!";
   $("handoffBtn").textContent=isMulti()
     ?"I'M PLAYER "+next+". READY!"
-    :"I'M PLAYER 2 — READY!";
+    :"I'M PLAYER 2. READY!";
   buzz([20,40,20]);
   setTimeout(function(){$("handoffBtn").focus();},60);}
 function showWord(t){countWord.textContent=t;countWord.classList.remove("pop");
@@ -1173,7 +1193,7 @@ async function runRound(youPick,cpuPick){
     artYou.classList.add("tie-bump");artCpu.classList.add("tie-bump");
     sfx.tie();
     verdictMain.textContent="It's a tie!";verdictMain.classList.add("tie");
-    verdictSub.textContent=(isPP()?"Both threw ":"You both threw ")+cap(youPick)+". No points — go again.";
+    verdictSub.textContent=(isPP()?"Both threw ":"You both threw ")+cap(youPick)+". No points. Go again.";
     addHistory(youPick,"t","Tied");
   }else{
     var dir=youWin?1:-1;
@@ -1191,6 +1211,9 @@ async function runRound(youPick,cpuPick){
       loserArt.classList.add("is-cut");
       burst(loserArt,["#f7fafc","#bcd3e8","#35b6ff"],12);
     }else{
+      var wR=winnerArt.getBoundingClientRect(),lR=loserArt.getBoundingClientRect();
+      winnerArt.style.setProperty("--cover-x",
+        ((lR.left+lR.width/2)-(wR.left+wR.width/2))+"px");
       winnerArt.classList.add("cover-attack");loserArt.classList.add("covered");sfx.swish();}
     winnerArt.classList.add("winner-glow");
     if(!youWin)loserArt.classList.add("dim");
@@ -1204,7 +1227,7 @@ async function runRound(youPick,cpuPick){
     if(isPP())sfx.win();
     buzz(youWin||isPP()?[25,40,25]:60);
     var flavor=winner==="rock"?"Smashed flat. Brutal.":
-      winner==="scissors"?"Snip snip — sliced clean in two.":"Wrapped up and going nowhere.";
+      winner==="scissors"?"Snip snip. Sliced clean in two.":"Wrapped up and going nowhere.";
     verdictMain.textContent=cap(winner)+" "+VERB[winner]+" "+cap(loser)+"!";
     verdictMain.classList.add(isPP()?(youWin?"v-p1":"v-p2"):(youWin?"win":"lose"));
     verdictSub.textContent=isPP()?flavor+" Point to Player "+winSide+".":
@@ -1220,14 +1243,14 @@ async function runRound(youPick,cpuPick){
     if(isPP()){
       title.textContent=champ?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
       title.className="o-big chrome "+(champ?"chrome-p1":"chrome-p2");
-      $("matchSub").textContent="Final score — Player 1 "+state.you+" · Player 2 "+state.cpu+
+      $("matchSub").textContent="Final score: Player 1 "+state.you+" · Player 2 "+state.cpu+
         " · "+state.draws+(state.draws===1?" draw":" draws")+
         (state.bestStreak>=2?". Best streak: Player "+state.bestSide+", "+state.bestStreak+" in a row.":".");
       setBanner(champ?"PLAYER 1":"PLAYER 2","WINS THE MATCH!","Tap rematch to run it back",champ?"p1":"p2");
     }else{
       title.textContent=champ?"YOU WIN!":"CPU WINS";
       title.className="o-big chrome chrome-gold";
-      $("matchSub").textContent="Final score — You "+state.you+" · Computer "+state.cpu+
+      $("matchSub").textContent="Final score: You "+state.you+" · Computer "+state.cpu+
         " · "+state.draws+(state.draws===1?" draw":" draws")+
         (state.bestStreak>=2?". Your best streak: "+state.bestStreak+" in a row.":".");
       setBanner(champ?"YOU":"COMPUTER",champ?"WIN THE MATCH!":"WINS THE MATCH!","Tap rematch to run it back","cpu");

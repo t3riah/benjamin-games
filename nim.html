@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Nim — No 13th Floor Games</title>
+<title>Nim: No 13th Floor Games</title>
 <meta name="theme-color" content="#07071a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -290,6 +290,18 @@ body{background:#0d100d}
 }
 #take-btn:active{box-shadow:0 2px 0 #6e4a0c}
 .foot-btn.armed{background:#8f1d22;border-color:#ff8a7a}
+.foot-btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.mode-home{align-self:center}
+a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-height:640px){
+  .pile{padding:7px 10px}
+  .gem{width:clamp(25px,8vw,34px);height:clamp(25px,8vw,34px)}
+  #piles{gap:8px;padding:4px 0}
+  #controls{gap:7px}
+  #take-hint{font-size:12px;min-height:16px}
+  .step,#take-btn{min-height:54px}
+  .foot-btn{padding:7px 10px;min-height:36px;font-size:11px}
+}
 #flash{background:radial-gradient(80% 55% at 50% 50%, rgba(10,14,10,.74), transparent 75%)}
 #verdict,#matchover{background:rgba(8,11,8,.88)}
 .big-btn{background:linear-gradient(180deg,#ffd98a,#e8a33d 55%,#b97a1e);color:#2a1a02;
@@ -386,6 +398,7 @@ body{background:#0d100d}
       With 3 or 4 players the last gem always wins.</p>
     <p class="howto">Take any number of gems from <b>one pile</b> on your turn.
       Tap gems to mark them, then hit <b>TAKE</b>. Whoever takes the last gem wins the round.</p>
+    <a class="foot-btn mode-home" href="index.html">← Back to all games</a>
   </section>
 
   <section class="screen" id="scr-game" aria-label="Game board">
@@ -396,7 +409,7 @@ body{background:#0d100d}
         <span id="streak-lbl" aria-live="polite"></span>
         <span id="history" aria-label="Round history"></span>
       </div>
-      <div id="turn-pill" class="t1" aria-live="polite">PLAYER 1 — YOUR MOVE</div>
+      <div id="turn-pill" class="t1" aria-live="polite">PLAYER 1: YOUR MOVE</div>
     </div>
 
     <div id="piles" role="group" aria-label="Gem piles"></div>
@@ -412,6 +425,7 @@ body{background:#0d100d}
         <button class="foot-btn" id="btn-restart">Restart</button>
         <button class="foot-btn" id="btn-mode">Change Mode</button>
         <button class="foot-btn" id="btn-sound" aria-label="Toggle sound">Sound On</button>
+        <a class="foot-btn" href="index.html" aria-label="Back to all games">← All games</a>
       </div>
     </div>
   </section>
@@ -585,7 +599,7 @@ function renderPiles(){
       g.addEventListener("click",ev=>{ev.stopPropagation();tapGem(pi,count-gi);});
       gems.appendChild(g);
     }
-    if(count===0){const e=document.createElement("span");e.textContent="— empty —";e.style.color="var(--dim)";gems.appendChild(e);}
+    if(count===0){const e=document.createElement("span");e.textContent="empty";e.style.color="var(--dim)";gems.appendChild(e);}
     row.appendChild(gems);
     row.addEventListener("click",()=>tapPile(pi));
     wrap.appendChild(row);
@@ -600,13 +614,13 @@ function renderControls(){
   $("btn-plus").disabled =!(humanTurn&&sel>=0&&takeN<piles[sel]);
   const hint=$("take-hint");
   if(mode==="cpu"&&turn===2) hint.innerHTML="<b>Computer</b> is thinking…";
-  else if(sel<0) hint.innerHTML="<b>"+nameOf(turn)+"</b> — tap a pile, mark your gems";
-  else hint.innerHTML="Taking <b>"+takeN+"</b> from pile <b>"+"ABC"[sel]+"</b> — tap gems or use − / +";
+  else if(sel<0) hint.innerHTML="<b>"+nameOf(turn)+"</b>: tap a pile, mark your gems";
+  else hint.innerHTML="Taking <b>"+takeN+"</b> from pile <b>"+"ABC"[sel]+"</b>: tap gems or use − / +";
 }
 function renderTurn(){
   const pill=$("turn-pill");
   pill.className=clsOf(turn);
-  pill.textContent = (mode==="cpu"&&turn===2) ? "COMPUTER THINKING…" : nameOf(turn)+" — YOUR MOVE";
+  pill.textContent = (mode==="cpu"&&turn===2) ? "COMPUTER THINKING…" : nameOf(turn)+": YOUR MOVE";
   players().forEach(p=>{
     const el=$("side"+p);
     if(el)el.classList.toggle("turn",turn===p);
@@ -669,13 +683,13 @@ function endRound(lastTaker){
   if(score[winner]>=WIN){
     $("match-banner").className="banner "+bClsOf(winner);
     $("match-banner").innerHTML=nameOf(winner)+"<small>TAKES THE MATCH</small>";
-    $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" — ")+"</span>";
+    $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" · ")+"</span>";
     $("matchover").classList.add("on");
     spawnConfetti(); humanWon?sfx.champ():sfx.lose(); buzz([60,50,60,50,120]);
   }else{
     $("verdict-banner").className="banner "+bClsOf(winner);
     $("verdict-banner").innerHTML=nameOf(winner)+"<small>"+(misereOn()?"DODGES THE LAST GEM":"TAKES THE LAST GEM")+" · WINS ROUND "+round+"</small>";
-    $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" — ")+"</span>"+
+    $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" · ")+"</span>"+
       '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">First to '+WIN+'</div>';
     $("verdict").classList.add("on");
     humanWon?sfx.win():sfx.lose(); buzz([40,40,80]);
@@ -696,8 +710,24 @@ function spawnConfetti(){
   setTimeout(()=>c.innerHTML="",4500);
 }
 
+/* Losing position test. Normal play: xor of pile sizes is 0. Misere:
+   same, except when every pile holds at most 1 gem the position is
+   losing exactly when the number of 1-gem piles is odd. */
+function isLosingPosition(){
+  if(misereOn()&&piles.every(v=>v<=1))
+    return piles.filter(v=>v===1).length%2===1;
+  return (piles[0]^piles[1]^piles[2])===0;
+}
 function cpuMove(){
   const nz=piles.map((c,i)=>[c,i]).filter(([c])=>c>0);
+  /* Hard, no winning move: stall. Take 1 gem from the largest pile.
+     That leaves the most gems on the board and the longest game, and
+     it never empties a pile unless every pile holds a single gem. */
+  if(difficulty==="hard"&&isLosingPosition()){
+    let big=nz[0];
+    for(const entry of nz)if(entry[0]>big[0])big=entry;
+    return [big[1],1];
+  }
   const optimal=()=>{
     const x=piles[0]^piles[1]^piles[2];
     if(x!==0){
@@ -788,6 +818,15 @@ $("btn-sound").addEventListener("click",()=>{
   if(soundOn)sfx.select();
 });
 document.addEventListener("gesturestart",e=>e.preventDefault());
+window.__nimTest={cpuMove:cpuMove,isLosingPosition:isLosingPosition,
+  setState:function(o){
+    if(o.piles)piles=o.piles.slice();
+    if(o.misere!==undefined)misere=o.misere;
+    if(o.difficulty)difficulty=o.difficulty;
+    if(o.playerCount)playerCount=o.playerCount;
+    if(o.mode)mode=o.mode;},
+  getState:function(){return{piles:piles.slice(),misere:misere,
+    difficulty:difficulty,playerCount:playerCount,mode:mode};}};
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Memory — No 13th Floor Games</title>
+<title>Memory - No 13th Floor Games</title>
 <meta name="theme-color" content="#07071a">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,10 +316,10 @@ body{background:#0e0a1a}
   background:linear-gradient(160deg,#fff,#ddd4f5);
   box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s;
 }
-.set-btn .set-preview{display:block;font-size:19px;line-height:1.15;letter-spacing:1px;
+.set-btn .set-preview{display:block;font-size:17px;line-height:1.15;letter-spacing:0;
   white-space:nowrap;overflow:hidden}
 .set-btn .set-preview svg{width:20px;height:20px;vertical-align:-4px}
-.set-btn .set-preview .tile-art{font-size:19px}
+.set-btn .set-preview .tile-art{font-size:17px}
 .set-btn .set-preview .tile-letter{font-family:var(--disp);font-size:17px}
 .set-btn .set-name{display:block;margin-top:4px;white-space:nowrap;overflow:hidden}
 .set-btn[aria-pressed="true"]{
@@ -401,6 +401,51 @@ body{background:#0e0a1a}
   .set-label{display:none}
   .mode-btn{padding:10px 16px}
 }
+
+/* Critique fixes: solo, computer strength, home link, peek pill */
+#scr-mode{overflow-y:auto;padding:4px 0}
+.mode-top-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.mode-top-row .mode-btn{font-size:clamp(18px,5.4vw,26px)}
+#btn-solo{background:linear-gradient(100deg,#0f766e,#2dd4bf 55%,#a5f3fc);color:#042f2e}
+.cpu-diff-row{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;align-items:center;
+  width:100%;max-width:520px;margin:0 auto}
+.cpu-diff-label{font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  font-size:11px;color:var(--dim);line-height:1.25;max-width:86px}
+.cpu-diff-btn{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.06em;
+  text-transform:uppercase;color:#2a1a4d;cursor:pointer;min-height:44px;min-width:0;
+  padding:7px 2px;border-radius:14px;border:2px solid var(--line);
+  background:linear-gradient(160deg,#fff,#ddd4f5);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.cpu-diff-btn[aria-pressed="true"]{border-color:var(--gold);transform:translateY(-2px);
+  box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 0 2px var(--gold),0 0 16px rgba(245,197,66,.8)}
+.cpu-diff-btn:focus-visible,.home-link:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.home-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  font-family:var(--body);font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  font-size:12px;color:var(--dim);border:2px solid var(--line);border-radius:10px;
+  padding:9px 14px;min-height:40px;background:transparent}
+.home-link:active{color:#fff;border-color:#fff}
+#scr-mode .home-link{align-self:center}
+#footer{gap:6px}
+#footer .foot-btn,#footer .home-link{padding:8px 10px;font-size:11px}
+.side.solo .pips{display:none}
+@media (max-width:360px){
+  .set-btn .set-preview{font-size:15px;letter-spacing:0}
+  .set-btn .set-preview .tile-art{font-size:15px}
+  .set-btn .set-preview svg{width:16px;height:16px}
+  .set-btn .set-preview .tile-letter{font-size:14px}
+  #footer .foot-btn,#footer .home-link{padding:7px 7px;font-size:10px;letter-spacing:.04em}
+  .cpu-diff-label{font-size:10px;max-width:64px}
+  .cpu-diff-btn{font-size:12px}
+}
+@media (max-height:760px){
+  #scr-mode{gap:8px;justify-content:flex-start}
+  #scr-mode .chrome{font-size:clamp(32px,9vw,48px)}
+  .set-btn{min-height:54px}
+  .diff-btn{min-height:44px}
+  .mode-btn{padding:12px 10px}
+  .pp-row .mode-btn{padding:10px 4px}
+  .howto{font-size:12.5px;line-height:1.4}
+}
+@media (max-height:700px){#scr-mode .howto{display:none}}
 </style>
 </head>
 <body>
@@ -425,14 +470,25 @@ body{background:#0e0a1a}
       <button class="diff-btn" data-diff="medium" aria-pressed="false">Medium<small>24 tiles · 12 pairs</small></button>
       <button class="diff-btn" data-diff="hard" aria-pressed="false">Hard<small>32 tiles · 16 pairs</small></button>
     </div>
-    <button class="mode-btn" id="btn-vs">VS COMPUTER<small>First to 3 rounds</small></button>
+    <div class="mode-top-row">
+      <button class="mode-btn" id="btn-vs">VS COMPUTER<small id="vs-sub">First to 3 rounds · Normal computer</small></button>
+      <button class="mode-btn" id="btn-solo">SOLO<small>Just you · pairs, moves, time</small></button>
+    </div>
+    <div class="cpu-diff-row">
+      <span class="cpu-diff-label" id="cpu-diff-label">Computer strength</span>
+      <button class="cpu-diff-btn" data-cpu-diff="easy" aria-pressed="false">Easy</button>
+      <button class="cpu-diff-btn" data-cpu-diff="normal" aria-pressed="true">Normal</button>
+      <button class="cpu-diff-btn" data-cpu-diff="hard" aria-pressed="false">Hard</button>
+    </div>
     <div class="pp-row" role="group" aria-label="Pass and play, choose player count">
       <button class="mode-btn" id="btn-p2">2 PLAYERS<small>Pass &amp; play</small></button>
       <button class="mode-btn" id="btn-p3">3 PLAYERS<small>Pass &amp; play</small></button>
       <button class="mode-btn" id="btn-p4">4 PLAYERS<small>Pass &amp; play</small></button>
     </div>
     <p class="howto">Flip two on your turn. Match a pair to claim it and <b>go again</b>.
-      Most pairs wins the round, a tie goes to a <b>tiebreak</b>. First to <b>3 rounds</b> takes the match.</p>
+      Most pairs wins the round, a tie goes to a <b>tiebreak</b>. First to <b>3 rounds</b> takes the match.
+      Solo: clear the board in as few moves as you can.</p>
+    <a class="home-link" href="index.html">Back to all games</a>
   </section>
 
   <section class="screen" id="scr-game" aria-label="Game board">
@@ -443,7 +499,7 @@ body{background:#0e0a1a}
         <span id="streak-lbl" aria-live="polite"></span>
         <span id="history" aria-label="Round history"></span>
       </div>
-      <div id="turn-pill" class="t1" aria-live="polite">PLAYER 1 — FLIP TWO</div>
+      <div id="turn-pill" class="t1" aria-live="polite">PLAYER 1 · FLIP TWO</div>
     </div>
 
     <div id="board-wrap"><div id="board" role="group" aria-label="Memory cards"></div></div>
@@ -452,6 +508,7 @@ body{background:#0e0a1a}
       <button class="foot-btn" id="btn-restart">Restart</button>
       <button class="foot-btn" id="btn-mode">Change Mode</button>
       <button class="foot-btn" id="btn-sound" aria-label="Toggle sound">Sound On</button>
+      <a class="home-link" href="index.html">Back to all games</a>
     </div>
   </section>
 
@@ -607,6 +664,40 @@ function selectDifficulty(id){
   try{localStorage.setItem("memory-difficulty",id);}catch(e){}
   renderDifficulty(); sfx.flip(); buzz(14);
 }
+
+/* Computer strength, VS Computer only. Normal keeps the original
+   peek-catch and remember rates for each board tier exactly. */
+const CPU_DIFFS={
+  easy:{label:"Easy",peekScale:.45,rememberScale:.62,knownUse:.55},
+  normal:{label:"Normal",peekScale:1,rememberScale:1,knownUse:.85},
+  hard:{label:"Hard",peekAdd:.22,rememberAdd:.15,knownUse:.97}
+};
+let cpuDifficultyId="normal";
+try{
+  const savedCpu=localStorage.getItem("memory-cpu-difficulty");
+  if(CPU_DIFFS[savedCpu]) cpuDifficultyId=savedCpu;
+}catch(e){}
+function cpuRates(){
+  const d=currentDiff(),c=CPU_DIFFS[cpuDifficultyId];
+  if(cpuDifficultyId==="hard") return {
+    peek:Math.min(.85,d.cpuPeek+c.peekAdd),
+    remember:Math.min(.96,d.cpuRemember+c.rememberAdd),
+    knownUse:c.knownUse};
+  return {peek:d.cpuPeek*c.peekScale,remember:d.cpuRemember*c.rememberScale,knownUse:c.knownUse};
+}
+function renderCpuDifficulty(){
+  document.querySelectorAll(".cpu-diff-btn").forEach(b=>
+    b.setAttribute("aria-pressed",b.dataset.cpuDiff===cpuDifficultyId?"true":"false"));
+  const sub=$("vs-sub");
+  if(sub)sub.textContent="First to 3 rounds · "+CPU_DIFFS[cpuDifficultyId].label+" computer";
+}
+function selectCpuDifficulty(id){
+  if(!CPU_DIFFS[id])return;
+  cpuDifficultyId=id;
+  try{localStorage.setItem("memory-cpu-difficulty",id);}catch(e){}
+  renderCpuDifficulty(); sfx.flip(); buzz(14);
+}
+renderCpuDifficulty();
 renderDifficulty();
 
 let AC=null, soundOn=true;
@@ -640,9 +731,10 @@ let deck=[], up=[], matchedBy=[], pairs=blankScores();
 let turn=1, starter=1, busy=true, peeking=false, roundOver=false;
 let phase="round", tieOrder=[], tiePairs=blankScores();
 let score=blankScores(), round=1, streak={who:0,n:0}, history=[];
-let cpuMemory={}, epoch=0; /* pos -> icon, what the computer thinks it remembers */
+let cpuMemory={}, epoch=0;
+let soloMoves=0, soloStartAt=0, soloElapsedMs=0, soloTimer=null, peekLabel=""; /* pos -> icon, what the computer thinks it remembers */
 const players=()=>Array.from({length:playerCount},(_,i)=>i+1);
-const nameOf=p=> mode==="cpu"&&p===2 ? "COMPUTER" : "PLAYER "+p;
+const nameOf=p=> mode==="cpu"&&p===2 ? "COMPUTER" : mode==="solo" ? "YOU" : "PLAYER "+p;
 const clsOf =p=> mode==="cpu"&&p===2 ? "cpu" : "t"+p;
 const bClsOf=p=> mode==="cpu"&&p===2 ? "bcpu" : "b"+p;
 const byCls =p=> mode==="cpu"&&p===2 ? "bycpu" : "by"+p;
@@ -662,9 +754,12 @@ function setBoardLayout(cols,rows,fill){
   }
 }
 function dealPeek(peekMs,bannerMain,bannerSmall){
+  /* No banner over the board during the peek. The HUD pill says it. */
+  peekLabel=phase==="tiebreak"?"TIEBREAK · MEMORIZE · FIRST TO 2"
+    :"MEMORIZE · "+currentDiff().pairs+" PAIRS";
+  clearTimeout(flashTimer); $("flash").classList.remove("on");
   renderAll();
   document.querySelectorAll(".card").forEach(c=>c.classList.add("up","peek"));
-  flashBanner(bannerMain,"b2",bannerSmall,Math.max(700,peekMs-200));
   sfx.peek();
   const ep=epoch;
   setTimeout(()=>{
@@ -675,8 +770,9 @@ function dealPeek(peekMs,bannerMain,bannerSmall){
       c.setAttribute("aria-label",cardLabel(pos));
     });
     if(mode==="cpu") deck.forEach((ic,pos)=>{
-      if(Math.random()<currentDiff().cpuPeek) cpuMemory[pos]=ic;
+      if(Math.random()<cpuRates().peek) cpuMemory[pos]=ic;
     });
+    if(mode==="solo"){soloStartAt=Date.now(); startSoloTimer();}
     renderTurn(); flashTurn(); maybeCpu();
   },peekMs);
 }
@@ -691,7 +787,7 @@ function shuffle(a){
 function buildHud(){
   const bar=$("scorebar");
   bar.className="scorebar"+(playerCount>2?" many":"");
-  bar.style.gridTemplateColumns=playerCount===2?"1fr auto 1fr":"repeat("+playerCount+",1fr)";
+  bar.style.gridTemplateColumns=playerCount===1?"1fr":playerCount===2?"1fr auto 1fr":"repeat("+playerCount+",1fr)";
   bar.innerHTML="";
   players().forEach(p=>{
     if(p===2&&playerCount===2){
@@ -699,9 +795,9 @@ function buildHud(){
       bar.appendChild(vs);
     }
     const side=document.createElement("div");
-    side.className="side "+(mode==="cpu"&&p===2?"cpu":"s"+p);
+    side.className="side "+(mode==="cpu"&&p===2?"cpu":"s"+p)+(mode==="solo"?" solo":"");
     side.id="side"+p;
-    const label=mode==="cpu"&&p===2?"COMPUTER":playerCount>2?"P"+p:"PLAYER "+p;
+    const label=mode==="cpu"&&p===2?"COMPUTER":mode==="solo"?"SOLO":playerCount>2?"P"+p:"PLAYER "+p;
     side.innerHTML='<div class="who"><span>'+label+'</span>'+
       '<span class="pairs"><span id="pairs'+p+'">0</span><small> PAIRS</small></span></div>'+
       '<div class="pips" id="pips'+p+'"></div>';
@@ -709,7 +805,7 @@ function buildHud(){
   });
 }
 function startMatch(m,count){
-  mode=m; playerCount=m==="cpu"?2:(count||2);
+  mode=m; playerCount=m==="cpu"?2:m==="solo"?1:(count||2);
   score=blankScores(); round=1; starter=1; streak={who:0,n:0}; history=[];
   buildHud();
   show("scr-game");
@@ -724,6 +820,7 @@ function startRound(){
   up=[]; matchedBy=new Array(deck.length).fill(0); pairs=blankScores();
   turn=starter; busy=true; peeking=true; roundOver=false;
   cpuMemory={};
+  soloMoves=0; soloElapsedMs=0; soloStartAt=0; stopSoloTimer();
   $("verdict").classList.remove("on"); $("matchover").classList.remove("on");
   setBoardLayout(diff.cols,diff.rows,diff.rows>4);
   dealPeek(reduced?1200:diff.peek,"MEMORIZE!",
@@ -744,7 +841,7 @@ function startTiebreak(leaders){
   cpuMemory={};
   setBoardLayout(3,2,false);
   dealPeek(reduced?900:1500,"TIEBREAK!",
-    tieOrder.map(shortName).join(" · ")+" · FIRST TO 2 PAIRS");
+    tieOrder.map(shortName).join(" - ")+" · FIRST TO 2 PAIRS");
 }
 
 function renderPips(){
@@ -754,7 +851,23 @@ function renderPips(){
     $("pairs"+p).textContent=pairs[p];
   });
 }
+function fmtTime(ms){
+  const t=Math.max(0,Math.round(ms/1000));
+  return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+}
+function soloMs(){return soloStartAt?Date.now()-soloStartAt:soloElapsedMs;}
+function startSoloTimer(){
+  stopSoloTimer();
+  soloTimer=setInterval(()=>{if(mode==="solo"&&!roundOver)renderMeta();},500);
+}
+function stopSoloTimer(){if(soloTimer){clearInterval(soloTimer);soloTimer=null;}}
 function renderMeta(){
+  if(mode==="solo"){
+    $("round-lbl").textContent=currentSet().name+" · "+currentDiff().name;
+    $("streak-lbl").textContent="Moves "+soloMoves+" · Time "+fmtTime(soloMs());
+    $("history").innerHTML="";
+    return;
+  }
   $("round-lbl").textContent="Round "+round;
   $("streak-lbl").textContent = streak.n>=2 ? nameOf(streak.who)+" ×"+streak.n+" streak" : "";
   const h=$("history"); h.innerHTML="";
@@ -785,9 +898,9 @@ function renderBoard(){
 function renderTurn(){
   const pill=$("turn-pill");
   pill.className=clsOf(turn);
-  if(peeking) pill.textContent=phase==="tiebreak"?"TIEBREAK — MEMORIZE":"MEMORIZE THE CARDS";
+  if(peeking) pill.textContent=peekLabel||"MEMORIZE THE CARDS";
   else if(isCpuTurn()) pill.textContent= up.length===1 ? "COMPUTER IS HUNTING…" : "COMPUTER THINKING…";
-  else pill.textContent= nameOf(turn)+(up.length===1?" — FIND ITS MATCH":phase==="tiebreak"?" — TIEBREAK":" — FLIP TWO");
+  else pill.textContent= nameOf(turn)+(up.length===1?" · FIND ITS MATCH":phase==="tiebreak"?" · TIEBREAK":" · FLIP TWO");
   players().forEach(p=>{
     const el=$("side"+p);
     if(el)el.classList.toggle("turn",turn===p&&!peeking);
@@ -823,9 +936,12 @@ function flipCard(pos){
   el.setAttribute("aria-label",cardLabel(pos));
   sfx.flip(); buzz(14);
   /* The computer watches every flip, and remembers most of them. */
-  if(mode==="cpu"&&Math.random()<currentDiff().cpuRemember) cpuMemory[pos]=deck[pos];
+  if(mode==="cpu"&&Math.random()<cpuRates().remember) cpuMemory[pos]=deck[pos];
   renderTurn();
-  if(up.length===2){ busy=true; const ep=epoch; setTimeout(()=>{if(ep===epoch)resolvePair();}, reduced?350:620); }
+  if(up.length===2){
+    if(mode==="solo"){soloMoves++; renderMeta();}
+    busy=true; const ep=epoch; setTimeout(()=>{if(ep===epoch)resolvePair();}, reduced?350:620);
+  }
 }
 function resolvePair(){
   const [a,b]=up;
@@ -842,6 +958,7 @@ function resolvePair(){
     renderPips(); renderTurn();
     sfx.match(); buzz([30,40,30]);
     const claimed=matchedBy.filter(Boolean).length/2;
+    if(mode==="solo"&&claimed===currentDiff().pairs){endSolo();return;}
     if(phase==="tiebreak"&&claimed===3){
       const bestT=Math.max(...tieOrder.map(p=>tiePairs[p]));
       const leadersT=tieOrder.filter(p=>tiePairs[p]===bestT);
@@ -877,7 +994,32 @@ function resolvePair(){
     }, reduced?250:780);
   }
 }
+function endSolo(){
+  roundOver=true; busy=true;
+  soloElapsedMs=soloMs(); soloStartAt=0; stopSoloTimer();
+  renderAll();
+  const total=currentDiff().pairs;
+  const verdict=soloMoves<=total?"PERFECT MEMORY":
+    soloMoves<=Math.ceil(total*1.5)?"SHARP":
+    soloMoves<=Math.ceil(total*2.5)?"CLEARED":"CLEARED, KEEP PRACTICING";
+  const ep=epoch;
+  setTimeout(()=>{
+    if(ep!==epoch)return;
+    const b=$("verdict-banner");
+    b.className="banner b1";
+    b.innerHTML="SOLO CLEAR!<small>"+verdict+"</small>";
+    $("match-score").innerHTML=
+      '<span style="font-family:var(--disp);font-size:clamp(24px,7vw,38px)">'+
+      total+" pairs · "+soloMoves+" moves · "+fmtTime(soloElapsedMs)+"</span>"+
+      '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">'+
+      currentSet().name+" tiles · "+currentDiff().name+" board</div>";
+    $("btn-next").textContent="PLAY AGAIN";
+    $("verdict").classList.add("on");
+    sfx.champ(); buzz([60,50,60,50,120]); spawnConfetti();
+  }, reduced?200:700);
+}
 function endRound(winner,viaTiebreak){
+  $("btn-next").textContent="NEXT ROUND";
   roundOver=true; busy=true;
   history.push(winner);
   score[winner]++;
@@ -891,7 +1033,7 @@ function endRound(winner,viaTiebreak){
       $("match-banner").className="banner "+bClsOf(winner);
       $("match-banner").innerHTML=nameOf(winner)+"<small>"+
         (viaTiebreak?"WINS THE TIEBREAK · ":"")+"TAKES THE MATCH</small>";
-      $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" — ")+"</span>";
+      $("final-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(30px,9vw,48px)">'+players().map(p=>score[p]).join(" - ")+"</span>";
       $("matchover").classList.add("on");
       spawnConfetti(); humanWon?sfx.champ():sfx.lose(); buzz([60,50,60,50,120]);
     }else{
@@ -900,7 +1042,7 @@ function endRound(winner,viaTiebreak){
       b.innerHTML=nameOf(winner)+"<small>"+
         (viaTiebreak?"WINS THE TIEBREAK":pairs[winner]+" PAIRS")+
         " · WINS ROUND "+round+"</small>";
-      $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" — ")+"</span>"+
+      $("match-score").innerHTML='<span style="font-family:var(--disp);font-size:clamp(26px,8vw,40px)">'+players().map(p=>score[p]).join(" - ")+"</span>"+
         '<div style="color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px">First to '+WIN+' rounds</div>';
       $("verdict").classList.add("on");
       humanWon?sfx.win():sfx.lose(); buzz([40,40,80]);
@@ -935,7 +1077,7 @@ function cpuKnownPairs(){
 }
 function cpuPickFirst(){
   const known=cpuKnownPairs();
-  if(known.length&&Math.random()<0.85) return known[0][0];
+  if(known.length&&Math.random()<cpuRates().knownUse) return known[0][0];
   const unknown=[];
   for(let pos=0;pos<deck.length;pos++) if(!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
   if(unknown.length) return unknown[Math.floor(Math.random()*unknown.length)];
@@ -947,7 +1089,7 @@ function cpuPickSecond(first){
   const ic=deck[first];
   const mate=Object.keys(cpuMemory).map(Number)
     .find(pos=>pos!==first&&!matchedBy[pos]&&cpuMemory[pos]===ic);
-  if(mate!==undefined&&Math.random()<0.85) return mate;
+  if(mate!==undefined&&Math.random()<cpuRates().knownUse) return mate;
   const unknown=[];
   for(let pos=0;pos<deck.length;pos++) if(pos!==first&&!matchedBy[pos]&&!(pos in cpuMemory)) unknown.push(pos);
   if(unknown.length) return unknown[Math.floor(Math.random()*unknown.length)];
@@ -994,20 +1136,25 @@ function disarm(g){
 }
 function cancelArms(){guards.forEach(disarm);}
 guard($("btn-restart"),"Restart",()=>{score=blankScores();round=1;starter=1;streak={who:0,n:0};history=[];startRound();});
-guard($("btn-mode"),"Change Mode",()=>{cancelArms();epoch++;show("scr-mode");});
+guard($("btn-mode"),"Change Mode",()=>{cancelArms();epoch++;stopSoloTimer();show("scr-mode");});
 
 function toMode(){sfx.coin();buzz(20);show("scr-mode");}
 $("scr-attract").addEventListener("click",toMode);
 $("scr-attract").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toMode();}});
 $("btn-vs").addEventListener("click",()=>{sfx.coin();startMatch("cpu");});
+$("btn-solo").addEventListener("click",()=>{sfx.coin();startMatch("solo");});
+document.querySelectorAll(".cpu-diff-btn").forEach(b=>
+  b.addEventListener("click",()=>selectCpuDifficulty(b.dataset.cpuDiff)));
 [2,3,4].forEach(n=>$("btn-p"+n).addEventListener("click",()=>{sfx.coin();startMatch("pp",n);}));
 document.querySelectorAll(".diff-btn").forEach(b=>
   b.addEventListener("click",()=>selectDifficulty(b.dataset.diff)));
 $("btn-next").addEventListener("click",()=>{
-  round++; starter=starter%playerCount+1; sfx.coin(); startRound();
+  sfx.coin();
+  if(mode==="solo"){startRound();return;}
+  round++; starter=starter%playerCount+1; startRound();
 });
 $("btn-rematch").addEventListener("click",()=>{sfx.coin();startMatch(mode,playerCount);});
-$("btn-verdict-menu").addEventListener("click",()=>{$("verdict").classList.remove("on");show("scr-mode");});
+$("btn-verdict-menu").addEventListener("click",()=>{$("verdict").classList.remove("on");stopSoloTimer();show("scr-mode");});
 $("btn-match-menu").addEventListener("click",()=>{$("matchover").classList.remove("on");show("scr-mode");});
 $("btn-sound").addEventListener("click",()=>{
   soundOn=!soundOn;
@@ -1015,6 +1162,9 @@ $("btn-sound").addEventListener("click",()=>{
   if(soundOn)sfx.flip();
 });
 document.addEventListener("gesturestart",e=>e.preventDefault());
+window.__memory={cpuRates:cpuRates,getCpuDifficulty:()=>cpuDifficultyId,
+  selectCpuDifficulty:selectCpuDifficulty,startMatch:startMatch,
+  soloState:()=>({mode:mode,moves:soloMoves,pairs:pairs[1],ms:soloMs(),over:roundOver})};
 </script>
 </body>
 </html>

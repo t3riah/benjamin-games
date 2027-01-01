@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Checkers — No 13th Floor Games</title>
+<title>Checkers - No 13th Floor Games</title>
 <meta name="theme-color" content="#07071a">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -371,6 +371,26 @@ body{background:#101a13}
 .vpanel .vtitle.w2{color:#f0d48a;text-shadow:0 0 22px rgba(201,151,63,.7),0 4px 0 #5e4318}
 .vpanel .vtitle.wcpu{color:#f0d48a;text-shadow:0 0 22px rgba(201,151,63,.7),0 4px 0 #7a5518}
 .vbtn{background:linear-gradient(180deg,#f0d48a,#c9973f 55%,#96691f);color:#2a1a02}
+
+/* Critique fixes: undo, home link */
+.home-row{display:flex;justify-content:center;flex:none;padding-top:6px}
+.home-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:12px;
+  color:var(--dim);border:2px solid var(--line);border-radius:10px;padding:7px 14px;
+  min-height:36px;background:rgba(24,36,27,.94)}
+.home-link:active{color:#fff;border-color:#fff}
+.home-link:focus-visible,.ctl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#scr-mode .home-row{padding-top:0}
+.ctl:disabled{opacity:.38;cursor:default}
+.ctl:disabled:active{transform:none}
+#controls{gap:8px}
+@media (max-width:360px){
+  #controls{gap:6px;padding-left:4px;padding-right:4px}.ctl{font-size:11px}
+  .midcol{min-width:104px}#pill{font-size:10.5px;padding:6px}
+  .side .who{font-size:9.5px}.tray .none{font-size:8px;letter-spacing:0}
+}
+.vbtn:disabled{opacity:.38;cursor:default}
+@media (max-height:560px){:root{--board:min(94vw,540px,calc(100dvh - 198px))}.home-row{padding-top:3px}.home-link{min-height:30px;padding:4px 12px}}
 </style>
 </head>
 <body>
@@ -405,7 +425,7 @@ body{background:#101a13}
         <button class="diff-btn" id="diff-hard" data-diff="hard" aria-pressed="false">HARD<small>No free moves</small></button>
       </div>
     </div>
-    <button class="mode-btn" id="btn-vs">VS COMPUTER<small id="vs-sub">Gold pieces &middot; Normal computer</small></button>
+    <button class="mode-btn" id="btn-vs">VS COMPUTER<small id="vs-sub">Red pieces &middot; Normal computer</small></button>
     <button class="mode-btn" id="btn-pp">PASS &amp; PLAY<small>Two humans &middot; hand the phone over</small></button>
     <p class="howto" id="howto">Tap a piece, tap where it goes. <b>Jumps are forced</b> and chain into <b>multi-jumps</b>.
       Reach the far row to get <b>kinged</b>: kings move <b>one square</b> any diagonal. <b>First to 3 games</b> takes the match.</p>
@@ -413,7 +433,10 @@ body{background:#101a13}
       <span class="lbl">Sound</span>
       <button class="switch" id="sw-sound" role="switch" aria-checked="true" aria-label="Sound on or off"></button>
     </div>
-    <button class="ghost-btn" id="btn-back">Back</button>
+    <div class="home-row" style="gap:10px">
+      <button class="ghost-btn" id="btn-back">Back</button>
+      <a class="home-link" href="index.html">Back to all games</a>
+    </div>
   </section>
 
   <section class="screen" id="scr-game">
@@ -436,6 +459,7 @@ body{background:#101a13}
         </div>
       </div>
     </div>
+    <div class="home-row"><a class="home-link" href="index.html">Back to all games</a></div>
     <div class="chrome game-title" aria-hidden="true">CHECKERS</div>
     <div id="boardwrap">
       <div id="board">
@@ -445,6 +469,7 @@ body{background:#101a13}
     </div>
     <div id="controls">
       <button class="ctl" id="btn-menu">Menu</button>
+      <button class="ctl" id="btn-undo" disabled>Undo</button>
       <button class="ctl" id="btn-restart">Restart</button>
       <button class="ctl" id="btn-sound" aria-label="Toggle sound">Sound On</button>
     </div>
@@ -459,6 +484,7 @@ body{background:#101a13}
     <div class="vtitle" id="v-title">PLAYER 1 WINS</div>
     <div class="vsub" id="v-sub"></div>
     <button class="vbtn" id="v-main">NEXT GAME</button>
+    <button class="vbtn alt" id="v-undo">Undo last move</button>
     <button class="vbtn alt" id="v-menu">Change mode</button>
   </div>
 </div>
@@ -637,8 +663,9 @@ var S={
   score:[0,0,0], streakWho:0, streak:0, gameNo:1,
   selected:null, locked:null, animating:false, over:false,
   lastFrom:null, lastTo:null, quietPlies:0, movesMade:0,
-  sound:true, capturedBy:[0,0,0]
+  sound:true, capturedBy:[0,0,0], cpuBusy:false, matchDone:false
 };
+var undoStack=[], turnSnapshotTaken=false;
 /* Computer strength. Normal is the original tuning: depth 5 standard,
    4 flying, 14% blunder. Easy is kid-friendly, Hard never blunders. */
 var DIFFS={
@@ -780,7 +807,7 @@ function render(){
 
   /* HUD */
   $("who1").textContent="PLAYER 1";
-  $("who2").textContent=nameOf(2);
+  $("who2").textContent=S.mode==="cpu"?"CPU":nameOf(2);
   $("side2").classList.toggle("cpu",S.mode==="cpu");
   [1,2].forEach(function(p){
     var pips=$("pips"+p).children;
@@ -806,6 +833,17 @@ function render(){
     S.quietPlies>=50?("Draw in "+(80-S.quietPlies)+" quiet moves"):
     (S.streak>=2?("Streak ×"+S.streak+" · "+nameOf(S.streakWho)):
     ("Game "+S.gameNo+" · First to 3"));
+  updateUndoBtn();
+}
+function undoAvailable(){
+  if(S.animating||S.cpuBusy||!undoStack.length)return false;
+  if(S.mode==="cpu"&&S.turn===2&&!S.over)return false;
+  if(S.mode==="cpu")return undoStack.some(function(snap){return snap.turn===1;});
+  return true;
+}
+function updateUndoBtn(){
+  var b=$("btn-undo"); if(b)b.disabled=!undoAvailable();
+  var v=$("v-undo"); if(v)v.disabled=!undoAvailable();
 }
 
 function clearPieces(){
@@ -814,12 +852,55 @@ function clearPieces(){
 }
 
 /* ---------- game flow ---------- */
+function snapshotState(){
+  return {board:S.board.slice(),turn:S.turn,starter:S.starter,
+    score:S.score.slice(),streakWho:S.streakWho,streak:S.streak,
+    gameNo:S.gameNo,lastFrom:S.lastFrom?S.lastFrom.slice():null,
+    lastTo:S.lastTo?S.lastTo.slice():null,quietPlies:S.quietPlies,
+    movesMade:S.movesMade,capturedBy:S.capturedBy.slice(),rules:S.rules};
+}
+function takeTurnSnapshot(){
+  if(turnSnapshotTaken)return;
+  undoStack.push(snapshotState());
+  turnSnapshotTaken=true;
+}
+/* Pass and play undoes one ply. VS Computer undoes the full exchange:
+   the computer reply plus your move, back to the start of your turn. */
+function undoMove(){
+  if(!undoAvailable())return false;
+  var snap=null;
+  if(S.mode==="cpu"){
+    while(undoStack.length){
+      var top=undoStack.pop();
+      if(top.turn===1){snap=top;break;}
+    }
+  }else snap=undoStack.pop();
+  if(!snap)return false;
+  timers.forEach(clearTimeout); timers=[];
+  disarmAll();
+  S.board=snap.board.slice(); S.turn=snap.turn; S.starter=snap.starter;
+  S.score=snap.score.slice(); S.streakWho=snap.streakWho; S.streak=snap.streak;
+  S.gameNo=snap.gameNo; S.lastFrom=snap.lastFrom; S.lastTo=snap.lastTo;
+  S.quietPlies=snap.quietPlies; S.movesMade=snap.movesMade;
+  S.capturedBy=snap.capturedBy.slice(); S.rules=snap.rules;
+  S.selected=null; S.locked=null; S.animating=false; S.over=false;
+  S.cpuBusy=false; S.matchDone=false;
+  turnSnapshotTaken=false;
+  clearPieces();
+  $("verdict").classList.remove("on");
+  render();
+  flash("UNDO<small>"+nameOf(S.turn)+" TO MOVE</small>",S.turn===1?"f1":"f2",650);
+  sfx("select"); buzz(20);
+  return true;
+}
 function newGame(starter){
   timers.forEach(clearTimeout); timers=[];
   S.board=startBoard(); S.turn=starter; S.starter=starter;
   S.selected=null; S.locked=null; S.animating=false; S.over=false;
   S.lastFrom=null; S.lastTo=null; S.quietPlies=0; S.movesMade=0;
   S.capturedBy=[0,0,0];
+  S.cpuBusy=false; S.matchDone=false;
+  undoStack=[]; turnSnapshotTaken=false;
   clearPieces(); disarmAll();
   $("verdict").classList.remove("on");
   render();
@@ -839,7 +920,8 @@ function announceTurn(first){
   flash(nameOf(S.turn)+"<small>"+(S.mode==="cpu"&&S.turn===2?"IS THINKING":"YOUR MOVE")+"</small>"+sub,cls,700);
 }
 function endTurn(){
-  S.selected=null; S.locked=null;
+  S.selected=null; S.locked=null; S.cpuBusy=false;
+  turnSnapshotTaken=false;
   S.turn=3-S.turn;
   var legal=legalMoves(S.board,S.turn,S.rules);
   var piecesLeft=S.board.filter(function(v){return ownerOf(v)===S.turn;}).length;
@@ -850,7 +932,7 @@ function endTurn(){
   maybeCpu();
 }
 function gameOver(winner,why){
-  S.over=true; S.animating=false; S.selected=null; S.locked=null;
+  S.over=true; S.animating=false; S.selected=null; S.locked=null; S.cpuBusy=false;
   render();
   var matchDone=false;
   if(winner){
@@ -868,7 +950,7 @@ function gameOver(winner,why){
   else if(matchDone){title.textContent=nameOf(winner)+" TAKES THE MATCH";title.className="vtitle "+(winner===1?"w1":(S.mode==="cpu"?"wcpu":"w2"));}
   else{title.textContent=nameOf(winner)+" WINS";title.className="vtitle "+(winner===1?"w1":(S.mode==="cpu"?"wcpu":"w2"));}
   $("v-sub").innerHTML=(why?why.charAt(0).toUpperCase()+why.slice(1)+".<br>":"")+
-    "Score <b>"+S.score[1]+" – "+S.score[2]+"</b>"+(matchDone?"":" · first to 3")+
+    "Score <b>"+S.score[1]+" - "+S.score[2]+"</b>"+(matchDone?"":" · first to 3")+
     (S.streak>=2?"<br>"+nameOf(S.streakWho)+" streak ×"+S.streak:"");
   $("v-main").textContent=matchDone?"PLAY AGAIN":"NEXT GAME";
   timers.push(setTimeout(function(){$("verdict").classList.add("on");$("v-main").focus();},reduced?60:750));
@@ -878,6 +960,7 @@ function gameOver(winner,why){
 /* Execute one step (a move or one jump of a chain) with animation.
    done(continued) fires when settled; continued=true if same piece must jump again. */
 function executeStep(m,done){
+  takeTurnSnapshot();
   S.animating=true;
   var v=S.board[m.from[0]*8+m.from[1]];
   var wasKing=isKing(v);
@@ -971,11 +1054,12 @@ function onSquare(e){
 /* ---------- computer ---------- */
 function maybeCpu(){
   if(S.mode!=="cpu"||S.turn!==2||S.over) return;
+  S.cpuBusy=true;
   render();
   timers.push(setTimeout(cpuTurn,reduced?120:520+Math.random()*380));
 }
 function cpuTurn(){
-  if(S.over||S.turn!==2) return;
+  if(S.over||S.turn!==2){S.cpuBusy=false;render();return;}
   var cp=cpuParams();
   var turn=aiChooseTurn(S.board,2,cp.depth,cp.blunder,Math.random,S.rules);
   if(!turn){gameOver(1,"no moves left");return;}
@@ -1018,6 +1102,8 @@ function guarded(btn,label,action){
   });
 }
 guarded($("btn-menu"),"Menu",function(){show("scr-mode");});
+$("btn-undo").addEventListener("click",function(){disarmAll();undoMove();});
+$("v-undo").addEventListener("click",function(){undoMove();});
 guarded($("btn-restart"),"Restart",function(){newGame(S.starter);});
 
 /* ---------- wiring ---------- */
@@ -1047,7 +1133,7 @@ function setDifficulty(level){
   ["easy","normal","hard"].forEach(function(k){
     $("diff-"+k).setAttribute("aria-pressed",String(k===level));
   });
-  $("vs-sub").textContent="Gold pieces \u00b7 "+DIFFS[level].label+" computer";
+  $("vs-sub").textContent="Red pieces \u00b7 "+DIFFS[level].label+" computer";
   render();
 }
 ["easy","normal","hard"].forEach(function(k){
@@ -1084,7 +1170,9 @@ window.__ck={S:S,legalMoves:legalMoves,capturesFrom:capturesFrom,fullTurns:fullT
   aiChooseTurn:aiChooseTurn,startBoard:startBoard,newMatch:newMatch,newGame:newGame,
   render:render,clearPieces:clearPieces,setRules:setRules,
   setDifficulty:setDifficulty,cpuParams:cpuParams,
-  getDifficulty:function(){return difficulty;}};
+  getDifficulty:function(){return difficulty;},
+  undoMove:undoMove,undoAvailable:undoAvailable,
+  undoDepth:function(){return undoStack.length;}};
 </script>
 </body>
 </html>

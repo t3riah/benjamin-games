@@ -445,6 +445,46 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
   .diff-row{padding:6px 8px}
   .diff-btn{min-height:38px}
 }
+
+/* Critique fixes: board sizes, home link */
+.size-row{flex:none;display:flex;align-items:center;gap:8px;border:3px solid #000;border-radius:16px;
+  padding:8px 10px;background:rgba(4,24,46,.72);box-shadow:0 5px 0 rgba(0,0,0,.55)}
+.size-label{font-family:"Bungee",sans-serif;font-size:clamp(11px,3.4vw,14px);line-height:1.15;
+  color:var(--goldb);text-transform:uppercase;flex:0 1 92px}
+.size-btns{display:flex;gap:6px;flex:1;min-width:0}
+.size-btn{flex:1;min-width:0;min-height:44px;border:3px solid rgba(184,244,255,.55);border-radius:12px;
+  background:rgba(255,255,255,.08);color:#fff;font-family:"Bungee",sans-serif;
+  font-size:clamp(11px,3.4vw,15px);line-height:1.15;padding:6px 2px;cursor:pointer}
+.size-btn small{display:block;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:11px;opacity:.85}
+.size-btn[aria-pressed="true"]{background:linear-gradient(180deg,#d9f8ff,#38e1ff);color:#06324a;
+  border-color:#000;box-shadow:0 4px 0 #075e75}
+.size-btn:active{transform:translateY(2px)}
+.game-foot{gap:10px;padding:4px 6px 0}
+.game-foot .ghost-btn,.game-foot .home-link{flex:1 1 0;min-width:0}
+.home-link{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;
+  background:rgba(184,244,255,.07);border:2px solid var(--line);color:var(--dim);border-radius:12px;
+  min-height:42px;height:42px;padding:6px 8px;font-weight:700;font-size:11px;
+  letter-spacing:.1em;text-transform:uppercase;line-height:1.25}
+.home-link:active{color:#fff;border-color:#b8f4ff}
+.home-link:focus-visible,.size-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mode-home{display:flex;justify-content:center}
+.mode-home .home-link{min-height:38px;height:38px;padding:6px 16px}
+@media(max-height:700px){
+  #screen-mode{gap:6px}
+  .mode-head .chrome{font-size:26px}
+  .mode-head p{display:none}
+  .mode-card,.pp-card{padding:8px 14px;gap:2px}
+  .mode-card .m-name,.pp-card .m-name{font-size:22px}
+  .mode-card .m-sub,.pp-card .m-sub{font-size:12px}
+  .m-versus{font-size:17px;margin-top:0}
+  .pp-card{gap:5px}
+  .pp-btn{min-height:44px;padding:4px}
+  .pp-btn .pp-num{font-size:20px}
+  .diff-row,.size-row{padding:5px 8px}
+  .diff-btn,.size-btn{min-height:36px}
+  .size-btn small{display:inline;margin-left:4px}
+  #screen-mode .rules{display:none}
+}
 </style>
 </head>
 <body>
@@ -485,7 +525,7 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
     </svg>
     <div class="tagline">Close the box. <b>Go again.</b></div>
     <button class="big-btn pulse" id="startBtn" type="button">Press Start</button>
-    <div class="credit">4 x 4 Grid &middot; 1 to 4 Players</div>
+    <div class="credit" id="gridCredit">4 x 4 Grid &middot; 1 to 4 Players</div>
     <div class="bulbs" aria-hidden="true" style="width:100%"></div>
   </section>
 
@@ -514,6 +554,14 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
         <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">Hard</button>
       </div>
     </div>
+    <div class="size-row">
+      <span class="size-label" id="sizeLabel">Board size</span>
+      <div class="size-btns" role="group" aria-labelledby="sizeLabel">
+        <button class="size-btn" type="button" data-size="small" aria-pressed="false">Small<small>3 x 3</small></button>
+        <button class="size-btn" type="button" data-size="classic" aria-pressed="true">Classic<small>4 x 4</small></button>
+        <button class="size-btn" type="button" data-size="large" aria-pressed="false">Large<small>5 x 5</small></button>
+      </div>
+    </div>
     <div class="pp-card">
       <span class="m-kicker">Same Phone</span>
       <span class="m-name">Pass &amp; Play</span>
@@ -525,6 +573,7 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
       </div>
     </div>
     <div class="rules"><span>Tap <b>a line</b></span><span>Close <b>a box</b></span><span><b>Go again</b></span></div>
+    <div class="mode-home"><a class="home-link" href="index.html">Back to all games</a></div>
   </section>
 
   <!-- GAME -->
@@ -549,6 +598,7 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
     <div class="game-foot">
       <button class="ghost-btn" id="restartBtn" type="button">Restart</button>
       <button class="ghost-btn" id="changeModeBtn" type="button">Change Mode</button>
+      <a class="home-link" href="index.html">Back to all games</a>
     </div>
     <p class="sr-only" id="live" aria-live="polite"></p>
   </section>
@@ -583,7 +633,13 @@ body.cpu-mode.active-p2 .score.s2{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba
 <script>
 (function(){
 "use strict";
-var N=4;                 /* boxes per side */
+var SIZES={small:3,classic:4,large:5};
+var boardSize="classic";
+try{
+  var savedSize=localStorage.getItem("dots-board-size");
+  if(SIZES[savedSize])boardSize=savedSize;
+}catch(e){}
+var N=SIZES[boardSize];  /* boxes per side, classic is the original 4 */
 var TOTAL=N*N;
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -623,6 +679,20 @@ function setDifficulty(d){
   paintHud();
 }
 
+function renderBoardSize(){
+  var btns=document.querySelectorAll(".size-btn");
+  for(var i=0;i<btns.length;i++)
+    btns[i].setAttribute("aria-pressed",btns[i].dataset.size===boardSize?"true":"false");
+  var credit=$("gridCredit");
+  if(credit)credit.textContent=N+" x "+N+" Grid \u00b7 1 to 4 Players";
+}
+function setBoardSize(id){
+  if(!SIZES[id])return;
+  boardSize=id; N=SIZES[id]; TOTAL=N*N;
+  try{localStorage.setItem("dots-board-size",id);}catch(e){}
+  renderBoardSize();
+  freshBoard(); buildBoard(); buildHud(); paintBoard(); paintHud();
+}
 function freshBoard(){
   H=[];V=[];boxes=[];
   var r,c;
@@ -682,7 +752,10 @@ function show(name){
 var boardEl=$("board"), banner=$("banner"), live=$("live");
 var edgeEls={}, boxEls={}, markEls={}, edgeBtns={};
 var SVGNS="http://www.w3.org/2000/svg";
-function pos(i){return 36+82*i;}
+function step(){return (400-72)/N;}
+function pos(i){return 36+step()*i;}
+function hitUnits(){return N>=5?56:48;}
+function snapDist(){return N>=5?38:46;}
 function edgeCoords(e){
   if(e.t==="h")return {x1:pos(e.c),y1:pos(e.r),x2:pos(e.c+1),y2:pos(e.r)};
   return {x1:pos(e.c),y1:pos(e.r),x2:pos(e.c),y2:pos(e.r+1)};
@@ -703,6 +776,7 @@ function edgeLabel(e){
   return where+(owner?", taken by "+nameOf(owner):", open");
 }
 function buildBoard(){
+  boardEl.setAttribute("aria-label","Dots and boxes board, "+N+" by "+N+" boxes");
   boardEl.innerHTML="";
   edgeEls={};boxEls={};markEls={};edgeBtns={};
   var layer=$("edgeLayer");layer.innerHTML="";
@@ -712,13 +786,14 @@ function buildBoard(){
     var rect=document.createElementNS(SVGNS,"rect");
     rect.setAttribute("class","boxfill");
     rect.setAttribute("x",pos(c)+7);rect.setAttribute("y",pos(r)+7);
-    rect.setAttribute("width",68);rect.setAttribute("height",68);
+    rect.setAttribute("width",step()-14);rect.setAttribute("height",step()-14);
     rect.setAttribute("rx",12);
     boardEl.appendChild(rect);
     boxEls[r+"-"+c]=rect;
     var txt=document.createElementNS(SVGNS,"text");
     txt.setAttribute("class","boxmark");
-    txt.setAttribute("x",pos(c)+41);txt.setAttribute("y",pos(r)+43);
+    txt.setAttribute("x",pos(c)+step()/2);txt.setAttribute("y",pos(r)+step()/2+2);
+    txt.style.fontSize=Math.round(step()*0.49)+"px";
     boardEl.appendChild(txt);
     markEls[r+"-"+c]=txt;
   }
@@ -744,16 +819,16 @@ function buildBoard(){
     btn.className="edge-btn";
     btn.setAttribute("aria-label",edgeLabel(ed));
     if(ed.t==="h"){
-      btn.style.left=(pos(ed.c)/4)+"%";btn.style.width="20.5%";
-      btn.style.top=((pos(ed.r)-24)/4)+"%";btn.style.height="12%";
+      btn.style.left=(pos(ed.c)/4)+"%";btn.style.width=(step()/4)+"%";
+      btn.style.top=((pos(ed.r)-hitUnits()/2)/4)+"%";btn.style.height=(hitUnits()/4)+"%";
     }else{
-      btn.style.left=((pos(ed.c)-24)/4)+"%";btn.style.width="12%";
-      btn.style.top=(pos(ed.r)/4)+"%";btn.style.height="20.5%";
+      btn.style.left=((pos(ed.c)-hitUnits()/2)/4)+"%";btn.style.width=(hitUnits()/4)+"%";
+      btn.style.top=(pos(ed.r)/4)+"%";btn.style.height=(step()/4)+"%";
     }
     btn.addEventListener("click",function(ev){
       if(ev.detail===0){humanMove(ed);return;}
       var hit2=nearestOpenEdge(ev.clientX,ev.clientY);
-      if(hit2.edge&&hit2.dist<=46){setNear(null);humanMove(hit2.edge);}
+      if(hit2.edge&&hit2.dist<=snapDist()){setNear(null);humanMove(hit2.edge);}
     });
     btn.addEventListener("pointerenter",function(){
       if(!over&&!busy&&!(mode==="cpu"&&current===2)&&!edgeOwner(ed))setNear(ed);
@@ -768,7 +843,8 @@ function buildBoard(){
   for(r=0;r<=N;r++)for(c=0;c<=N;c++){
     var dot=document.createElementNS(SVGNS,"circle");
     dot.setAttribute("class","dot");
-    dot.setAttribute("cx",pos(c));dot.setAttribute("cy",pos(r));dot.setAttribute("r",10);
+    dot.setAttribute("cx",pos(c));dot.setAttribute("cy",pos(r));
+    dot.setAttribute("r",N>=5?8:N<=3?11:10);
     boardEl.appendChild(dot);
   }
 }
@@ -1084,7 +1160,7 @@ function chainCost(e){
   var saved=cloneState();
   applyMove(e,2);
   var taken=0,progress=true,guard=0;
-  while(progress&&guard++<60){
+  while(progress&&guard++<120){
     progress=false;
     for(var r=0;r<N;r++)for(var c=0;c<N;c++){
       if(!boxes[r][c]&&boxSides(r,c)===3){
@@ -1152,7 +1228,7 @@ function randomPick(list){return list[Math.floor(Math.random()*list.length)];}
 /* Boxes a greedy claim run would take from here, without changing state. */
 function greedyClaimCount(){
   var saved=cloneState(),taken=0,progress=true,guard=0;
-  while(progress&&guard++<60){
+  while(progress&&guard++<120){
     progress=false;
     for(var r=0;r<N;r++)for(var c=0;c<N;c++){
       if(!boxes[r][c]&&boxSides(r,c)===3){
@@ -1254,14 +1330,14 @@ function setNear(e){
 boardEl.addEventListener("pointermove",function(ev){
   if(over||busy||(mode==="cpu"&&current===2)){setNear(null);return;}
   var hit=nearestOpenEdge(ev.clientX,ev.clientY);
-  setNear(hit.dist<=42?hit.edge:null);
+  setNear(hit.dist<=snapDist()-4?hit.edge:null);
 });
 boardEl.addEventListener("pointerleave",function(){setNear(null);});
 boardEl.addEventListener("pointerdown",function(ev){
   ev.preventDefault();
   if(over||busy||(mode==="cpu"&&current===2))return;
   var hit=nearestOpenEdge(ev.clientX,ev.clientY);
-  if(hit.edge&&hit.dist<=46){
+  if(hit.edge&&hit.dist<=snapDist()){
     setNear(null);
     humanMove(hit.edge);
   }
@@ -1323,6 +1399,12 @@ for(var di=0;di<diffBtns.length;di++){
     audio();sfx("tap");buzz(14);setDifficulty(this.dataset.diff);
   });
 }
+var sizeBtns=document.querySelectorAll(".size-btn");
+for(var si=0;si<sizeBtns.length;si++){
+  sizeBtns[si].addEventListener("click",function(){
+    audio();sfx("tap");buzz(14);setBoardSize(this.dataset.size);
+  });
+}
 [2,3,4].forEach(function(n){
   $("mode"+n+"p").addEventListener("click",function(){
     audio();sfx("coin");buzz(25);startGame("pp",n);
@@ -1366,12 +1448,18 @@ buildBoard();
 buildHud();
 paintBoard();
 renderDifficulty();
+renderBoardSize();
 paintHud();
 /* Small hook so QA can set forced positions and ask the computer. */
 window.__dots={
   cpuChoose:function(){return cpuChoose();},
   setDifficulty:setDifficulty,
   getDifficulty:function(){return difficulty;},
+  setBoardSize:setBoardSize,
+  getBoardSize:function(){return boardSize;},
+  getN:function(){return N;},
+  scores:function(){return scores();},
+  startGame:startGame,
   setup:function(edges){
     freshBoard();
     edges.forEach(function(e){setEdge(e,1);});

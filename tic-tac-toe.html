@@ -493,6 +493,16 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
   box-shadow:0 3px 0 #5e3f00}
 .diff-btn:active{transform:translateY(2px)}
 .diff-note{grid-column:1/-1;text-align:center;font-size:12.5px;font-weight:600;color:var(--dim);min-height:16px}
+.mode-nav{display:flex;gap:10px;justify-content:center;flex:none}
+.home-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+  padding:9px 16px;border:2px solid var(--line);border-radius:12px;
+  background:rgba(3,14,22,.85);color:var(--dim);text-decoration:none;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+.home-link:active{transform:translateY(2px);color:#fff;border-color:#fff}
+.home-link.top{min-height:36px;padding:7px 10px;font-size:11px;letter-spacing:.08em}
+a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:340px){.home-link.top{font-size:10px;padding:6px 7px}
+  .util{font-size:11px;letter-spacing:.06em;padding:7px 8px;white-space:nowrap}}
 .diff-box{grid-template-columns:1fr;gap:5px}
 .diff-label{text-align:center}
 @media(max-height:660px){
@@ -532,7 +542,7 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
       <span class="t-icon" data-icon="o"></span>
       <span class="t-icon" data-icon="x"></span>
     </div>
-    <div class="tagline">First to <b>5</b> wins the match</div>
+    <div class="tagline">First to <b>5</b> wins. 11 rounds max.</div>
     <button class="big-btn pulse" id="startBtn" type="button">▶ PRESS START</button>
     <div class="credit">1 Credit · Free Play</div>
     <div class="bulbs" aria-hidden="true"></div>
@@ -545,7 +555,7 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
     <button class="mode-card" id="modeCpu" type="button">
       <span class="m-kicker">★ 1 Player</span>
       <span class="m-name">VS COMPUTER</span>
-      <span class="m-sub">You are X. The machine is O. 3x3 board, three in a row. First to 5 takes the crown.</span><span class="m-versus" aria-hidden="true"><span class="v1">X</span> <span class="vv">VS</span> <span class="vg">O</span></span>
+      <span class="m-sub">You are X. The machine is O. 3x3 board, three in a row. First to 5, or the leader after 11 rounds.</span><span class="m-versus" aria-hidden="true"><span class="v1">X</span> <span class="vv">VS</span> <span class="vg">O</span></span>
     </button>
     <div class="diff-box">
       <div class="diff-label" id="diffLabel">Computer strength</div>
@@ -580,13 +590,17 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
       <span><b>3 to 4 players</b> play 5x5, four in a row</span>
       <span><b>First move</b> rotates each round</span>
       <span><b>First to 5</b> takes it</span>
+      <span><b>11 rounds max.</b> Leader at the cap wins. Tied top is a match draw.</span>
     </div>
-    <button class="ghost-btn" id="modeBack" type="button">← Back</button>
+    <div class="mode-nav">
+      <button class="ghost-btn" id="modeBack" type="button">← Back</button>
+      <a class="home-link" href="index.html">← Back to all games</a>
+    </div>
   </section>
   <section class="screen" id="screen-game" aria-label="Game">
     <div class="topbar">
       <button class="util" id="menuBtn" type="button">≡ Menu</button>
-      <div class="credit-mid">★ Free Play ★</div>
+      <a class="home-link top" href="index.html" aria-label="Back to all games">← All games</a>
       <button class="util" id="soundBtn" type="button" aria-label="Toggle sound">Sound: On</button>
     </div>
     <div class="hud" id="hud" aria-label="Scoreboard">
@@ -620,7 +634,7 @@ body.active-p4 .score.p4{box-shadow:0 0 0 3px var(--p4),0 0 26px rgba(255,200,31
       </div>
       <div class="verdict" aria-live="polite">
         <div class="verdict-main" id="verdictMain">Your move!</div>
-        <div class="verdict-sub" id="verdictSub">First to 5 wins the match.</div>
+        <div class="verdict-sub" id="verdictSub">First to 5 wins. 11 rounds max.</div>
       </div>
     </div>
     <div class="history" id="historyRow"><span class="h-empty">No rounds yet</span></div>
@@ -667,6 +681,21 @@ document.querySelectorAll("[data-icon]").forEach(function(el){
 
 /* ===== state ===== */
 var TARGET=5;
+var MAX_ROUNDS=11;
+/* Match end rule, every mode and board: first to 5 wins at once. If 11
+   rounds finish first, the sole leader wins. A tied top score at the cap
+   is a match draw. Returns {champ:player or 0, draw:bool, cap:bool}. */
+function matchOutcome(scores,playerCount,roundsPlayed){
+  var best=0,leaders=[],n;
+  for(n=1;n<=playerCount;n++){
+    if(scores[n-1]>best){best=scores[n-1];leaders=[n];}
+    else if(scores[n-1]===best)leaders.push(n);}
+  if(best>=TARGET&&leaders.length===1)
+    return{champ:leaders[0],draw:false,cap:false};
+  if(roundsPlayed>=MAX_ROUNDS){
+    if(leaders.length===1)return{champ:leaders[0],draw:false,cap:true};
+    return{champ:0,draw:true,cap:true};}
+  return{champ:0,draw:false,cap:false};}
 var DIFFS={
   easy:{label:"Easy",bestRate:0.25,note:"Easy: a gentle computer. Good for learning."},
   normal:{label:"Normal",bestRate:0.68,note:"Normal: a fair fight. The classic computer."},
@@ -862,8 +891,12 @@ function paintScore(){
           (state.playerCount>2?" on-p"+player:player===1?" on-l":" on-r"):"");});
     })(n);
   }
-  $("roundLabel").textContent="ROUND "+(state.round+1);
-  $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+" · first to "+TARGET;
+  $("roundLabel").textContent="ROUND "+Math.min(state.round+1,MAX_ROUNDS)+" OF "+MAX_ROUNDS;
+  var roundsLeft=MAX_ROUNDS-Math.min(state.round+1,MAX_ROUNDS)+1;
+  $("drawsLabel").textContent=state.draws+(state.draws===1?" draw":" draws")+
+    " · first to "+TARGET+
+    (state.round>=MAX_ROUNDS?" · cap reached":
+     roundsLeft<=4?" · "+roundsLeft+(roundsLeft===1?" round":" rounds")+" left":"");
   var st=$("streakLabel");
   if(state.streak>=2&&(state.mode==="pp"||state.streakSide===1)){
     st.textContent=(state.mode==="pp"?"P"+state.streakSide+" ":"")+"🔥 "+state.streak+" IN A ROW";
@@ -1085,9 +1118,9 @@ async function endRound(w){var gen=state.gen;
   state.starter=state.starter%state.playerCount+1;
   await wait(reduced?500:1900);
   if(gen!==state.gen||state.screen!=="game")return;
-  for(var n=1;n<=state.playerCount;n++)
-    if(state.scores[n-1]>=TARGET)champ=n;
-  if(champ){
+  var outcome=matchOutcome(state.scores,state.playerCount,state.round);
+  champ=outcome.champ;
+  if(champ||outcome.draw){
     state.matchOver=true;
     var title=$("matchTitle");
     var scoreText=state.mode==="pp"?
@@ -1099,22 +1132,33 @@ async function endRound(w){var gen=state.gen;
       (state.mode==="pp"?
         ". Best streak: Player "+state.bestSide+", "+state.bestStreak+" in a row.":
         ". Your best streak: "+state.bestStreak+" in a row."):".";
-    if(state.mode==="pp"){
+    var capText=outcome.cap?
+      ". "+MAX_ROUNDS+" rounds played. "+
+      (outcome.draw?"Nobody reached "+TARGET+" and the top score is tied":
+       "Leader at the cap wins"):"";
+    if(outcome.draw){
+      title.textContent="MATCH DRAW";
+      title.className="o-big chrome chrome-gold";
+      $("matchSub").textContent="Final score: "+scoreText+drawText+capText+streakText;
+      setBanner("DEAD HEAT","MATCH DRAW","Tap rematch to run it back","cpu",
+        "MATCH DRAW",true);
+    }else if(state.mode==="pp"){
       title.textContent="PLAYER "+champ+" WINS!";
       title.className="o-big chrome chrome-p"+champ;
-      $("matchSub").textContent="Final score: "+scoreText+drawText+streakText;
+      $("matchSub").textContent="Final score: "+scoreText+drawText+capText+streakText;
       setBanner("PLAYER "+champ,"WINS THE MATCH!","Tap rematch to run it back",
         "p"+champ,"PLAYER "+champ+" WINS THE MATCH",true);
     }else{
       title.textContent=champ===1?"YOU WIN!":"CPU WINS";
       title.className="o-big chrome chrome-gold";
-      $("matchSub").textContent="Final score: "+scoreText+drawText+streakText;
+      $("matchSub").textContent="Final score: "+scoreText+drawText+capText+streakText;
       setBanner(champ===1?"YOU":"COMPUTER",champ===1?"WIN THE MATCH!":"WINS THE MATCH!",
         "Tap rematch to run it back",champ===1?"p1":"cpu",
         (champ===1?"YOU WIN":"COMPUTER WINS")+" THE MATCH",true);
     }
     matchOverEl.classList.add("on");
-    if(champ===1||state.mode==="pp"){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
+    if(outcome.draw){sfx.tie();buzz([25,40,25]);}
+    else if(champ===1||state.mode==="pp"){sfx.fanfare();confetti();buzz([40,50,40,50,90]);}
     else sfx.lose();
     setTimeout(function(){$("againBtn").focus();},60);
   }else{
@@ -1156,6 +1200,7 @@ document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:
 state.board=new Array(9).fill(null);
 applyLabels();buildBoard();paintBoard(-1);paintScore();bannerTurn();
 window.__tttTest={cpuPick:cpuPick,winnerOf:winnerOf,empties:empties,state:state,
+  matchOutcome:matchOutcome,MAX_ROUNDS:MAX_ROUNDS,TARGET:TARGET,paintScore:paintScore,
   selectDifficulty:selectDifficulty,getDifficulty:function(){return difficulty;}};
 })();
 </script>

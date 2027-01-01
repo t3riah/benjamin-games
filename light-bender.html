@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Light Bender - No 13th Floor Games</title>
+<meta name="theme-color" content="#0b0a1e">
+<meta name="description" content="Rotate the mirrors. Guide the beam to the crystal. Seven hand-built levels.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#f5f3ff; --dim:#b6b0d8; --panel:rgba(24,20,54,.85); --line:#3d3575;
+  --beam:#ffd93d; --crystal:#ffb020; --cyan:#67e8f9; --violet:#a78bfa;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink);background:#0b0a1e;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+#cab{
+  position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 12px) calc(var(--sal) + 14px);
+  background:
+    radial-gradient(110% 55% at 85% -10%, rgba(167,139,250,.28) 0%, transparent 55%),
+    radial-gradient(100% 50% at 10% 112%, rgba(103,232,249,.16) 0%, transparent 55%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+    #0b0a1e;
+}
+.topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;width:100%;max-width:480px;margin:0 auto}
+.back{color:var(--dim);text-decoration:none;font-weight:700;font-size:14px;padding:8px 2px}
+.back:active{color:var(--ink)}
+.lab-tag{color:var(--cyan);font-weight:800;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;margin:0 auto}
+h1{
+  flex:none;text-align:center;font-size:clamp(34px,10vw,52px);line-height:1;font-weight:900;letter-spacing:.03em;
+  background:linear-gradient(100deg,#ffffff 0%,#fef08a 30%,#fbbf24 52%,#a78bfa 82%,#67e8f9 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(5,4,24,.9)) drop-shadow(0 6px 18px rgba(251,191,36,.28));
+}
+.hud{flex:none;display:flex;gap:8px;justify-content:center}
+.pill{
+  background:var(--panel);border:2px solid var(--line);border-radius:14px;
+  padding:6px 14px;font-weight:800;font-size:15px;text-align:center;white-space:nowrap;
+}
+.pill small{color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:block}
+#status{
+  flex:none;text-align:center;font-weight:800;font-size:16px;min-height:24px;color:var(--dim);
+}
+#status.win{color:var(--beam)}
+#board-wrap{flex:1;min-height:0;display:grid;place-items:center}
+#board-frame{position:relative;margin-left:20px}
+#emitter{
+  position:absolute;left:-24px;width:20px;height:26px;transform:translateY(-50%);z-index:3;
+  background:linear-gradient(90deg,#475569,#cbd5e1);
+  clip-path:polygon(0 18%,62% 18%,100% 50%,62% 82%,0 82%);
+  filter:drop-shadow(0 0 6px rgba(255,217,61,.8));
+}
+#board{
+  position:relative;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);
+  width:min(calc(100vw - 76px),52dvh,440px);aspect-ratio:1;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(167,139,250,.10), transparent 70%),
+    rgba(15,13,40,.88);
+  border:2px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 0 40px rgba(76,29,149,.25);
+}
+.cell{position:relative;border:1px solid rgba(109,100,190,.16);display:grid;place-items:center}
+.cell::after{content:"";width:5px;height:5px;border-radius:50%;background:rgba(182,176,216,.28)}
+.cell.wall{
+  background:repeating-linear-gradient(45deg,#2e2a55 0 7px,#211d42 7px 14px);
+}
+.cell.wall::after{display:none}
+.cell.crystal{font-size:clamp(26px,8vw,40px);color:var(--crystal);line-height:1}
+.cell.crystal::after{display:none}
+.cell.crystal span{filter:drop-shadow(0 0 7px rgba(255,176,32,.55));transition:transform .25s}
+.cell.crystal.lit span{transform:scale(1.3);filter:drop-shadow(0 0 18px rgba(255,217,61,1))}
+.mirror{
+  font:inherit;border:none;background:none;cursor:pointer;width:100%;height:100%;
+  display:grid;place-items:center;position:relative;z-index:2;padding:0;
+}
+.mirror::after{display:none}
+.mirror .bar{
+  width:80%;height:8px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(180deg,#ffffff,#a5f3fc 45%,#38bdf8 70%,#e0f2fe);
+  box-shadow:0 0 10px rgba(103,232,249,.65),0 3px 5px rgba(0,0,0,.5);
+  transition:transform .18s ease;
+}
+.mirror[data-orient="/"] .bar{transform:rotate(-45deg)}
+.mirror[data-orient="\\"] .bar{transform:rotate(45deg)}
+.mirror .hub{
+  position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;
+  background:#1e1b4b;border:3px solid var(--cyan);
+}
+.mirror.hinted{animation:hintpulse .55s ease-in-out 3}
+@keyframes hintpulse{50%{background:rgba(255,217,61,.35);border-radius:12px}}
+.mirror:focus-visible{outline:3px solid var(--beam);outline-offset:-3px;border-radius:10px}
+#beam{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#beam .glow{fill:none;stroke:rgba(255,176,32,.4);stroke-width:17;stroke-linejoin:round;stroke-linecap:round}
+#beam .core{fill:none;stroke:var(--beam);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+#beam .hot{fill:none;stroke:#fff7d6;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.controls{flex:none;display:flex;gap:10px}
+.btn{
+  font:inherit;flex:1;border:none;cursor:pointer;border-radius:14px;padding:14px 8px;
+  font-size:15px;font-weight:900;letter-spacing:.05em;color:#171233;
+  background:linear-gradient(180deg,#e9e5ff,#b6b0d8);
+  box-shadow:0 5px 0 rgba(0,0,0,.5);transition:transform .06s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.btn.primary{background:linear-gradient(180deg,#fef08a,var(--beam) 55%,#e8a400)}
+.btn[hidden]{display:none}
+#levels{flex:none;display:flex;gap:7px;justify-content:center}
+.lvl{
+  font:inherit;width:40px;height:40px;border-radius:50%;cursor:pointer;font-weight:900;font-size:15px;
+  color:var(--dim);background:var(--panel);border:2px solid var(--line);
+}
+.lvl.on{color:#171233;background:var(--beam);border-color:var(--beam)}
+.lvl.done{color:var(--cyan);border-color:var(--cyan)}
+.lvl.on.done{color:#171233}
+.howto{flex:none;text-align:center;color:var(--dim);font-size:13.5px;line-height:1.45}
+.howto b{color:var(--ink)}
+@media (max-height:640px){
+  h1{font-size:32px}
+  .howto{display:none}
+  #board{width:min(calc(100vw - 76px),48dvh,440px)}
+}
+</style>
+</head>
+<body>
+<div id="cab">
+  <div class="topbar">
+    <a class="back" href="index.html">&larr; Back to all games</a>
+    <span class="lab-tag">Prism Lab</span>
+  </div>
+  <main>
+    <h1>LIGHT BENDER</h1>
+    <div class="hud">
+      <div class="pill"><small>Level</small><span id="level-num">1 of 7</span></div>
+      <div class="pill"><small>Name</small><span id="level-name">First light</span></div>
+      <div class="pill"><small>Moves</small><span id="moves-num">0</span></div>
+    </div>
+    <div id="status" role="status">Tap a mirror to turn it. Light the crystal.</div>
+    <div id="board-wrap">
+      <div id="board-frame">
+        <div id="emitter" aria-hidden="true"></div>
+        <div id="board" aria-label="Mirror board"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btn-reset" type="button">RESET</button>
+      <button class="btn" id="btn-hint" type="button">HINT</button>
+      <button class="btn primary" id="btn-next" type="button" hidden>NEXT LEVEL</button>
+    </div>
+    <div id="levels" aria-label="Choose a level"></div>
+    <p class="howto">The beam leaves the emitter on the left. <b>Tap a mirror</b> to flip it between / and \. Walls stop the beam.</p>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const SIZE = 6;
+// Mirrors carry the orientation that solves the level (sol) and the
+// orientation the level starts in (init). Beam enters heading east.
+const LEVELS = [
+  { name: "First light", emitter: 2, crystal: [2, 0], walls: [],
+    mirrors: [{ x: 2, y: 2, sol: "/", init: "\\" }] },
+  { name: "Two corners", emitter: 1, crystal: [5, 4], walls: [[5, 1], [1, 3]],
+    mirrors: [{ x: 3, y: 1, sol: "\\", init: "\\" }, { x: 3, y: 4, sol: "\\", init: "/" }] },
+  { name: "Around the bend", emitter: 5, crystal: [4, 5], walls: [[3, 4], [0, 2]],
+    mirrors: [{ x: 1, y: 5, sol: "/", init: "/" }, { x: 1, y: 2, sol: "/", init: "/" },
+              { x: 4, y: 2, sol: "\\", init: "/" }] },
+  { name: "Crossback", emitter: 0, crystal: [1, 5], walls: [[2, 4], [5, 4]],
+    mirrors: [{ x: 4, y: 0, sol: "\\", init: "\\" }, { x: 4, y: 2, sol: "/", init: "\\" },
+              { x: 1, y: 2, sol: "/", init: "/" }] },
+  { name: "Zigzag", emitter: 5, crystal: [5, 4], walls: [[2, 3], [5, 2], [0, 0]],
+    mirrors: [{ x: 1, y: 5, sol: "/", init: "/" }, { x: 1, y: 1, sol: "/", init: "\\" },
+              { x: 3, y: 1, sol: "\\", init: "\\" }, { x: 3, y: 4, sol: "\\", init: "/" }] },
+  { name: "The loop", emitter: 2, crystal: [3, 3], walls: [[4, 2], [0, 4], [3, 5]],
+    mirrors: [{ x: 2, y: 2, sol: "/", init: "/" }, { x: 2, y: 0, sol: "/", init: "\\" },
+              { x: 5, y: 0, sol: "\\", init: "\\" }, { x: 5, y: 3, sol: "/", init: "\\" }] },
+  { name: "Home beam", emitter: 0, crystal: [0, 1], walls: [[3, 0], [2, 5], [5, 4]],
+    mirrors: [{ x: 1, y: 0, sol: "\\", init: "\\" }, { x: 1, y: 3, sol: "\\", init: "\\" },
+              { x: 4, y: 3, sol: "/", init: "\\" }, { x: 4, y: 1, sol: "\\", init: "/" }] },
+];
+const DIRS = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+const TURN = {
+  "/": { E: "N", N: "E", W: "S", S: "W" },
+  "\\": { E: "S", S: "E", W: "N", N: "W" },
+};
+
+let levelIdx = 0;
+let orient = [];
+let moves = 0;
+let won = false;
+const doneLevels = new Set();
+
+function trace(level, orientations) {
+  const mirrorAt = new Map(level.mirrors.map((m, i) => [m.x + "," + m.y, i]));
+  const wallAt = new Set(level.walls.map(([x, y]) => x + "," + y));
+  let x = -1, y = level.emitter, dir = "E";
+  const points = [[-0.35, y]];
+  const seen = new Set();
+  let hit = false;
+  for (let step = 0; step < 200; step++) {
+    const [dx, dy] = DIRS[dir];
+    x += dx; y += dy;
+    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) {
+      points.push([x, y]);
+      break;
+    }
+    if (wallAt.has(x + "," + y)) {
+      points.push([x - dx * 0.42, y - dy * 0.42]);
+      break;
+    }
+    if (x === level.crystal[0] && y === level.crystal[1]) {
+      points.push([x, y]);
+      hit = true;
+      break;
+    }
+    const mi = mirrorAt.get(x + "," + y);
+    if (mi !== undefined) {
+      points.push([x, y]);
+      dir = TURN[orientations[mi]][dir];
+      const key = x + "," + y + "," + dir;
+      if (seen.has(key)) break;
+      seen.add(key);
+    }
+  }
+  return { points, hit };
+}
+
+function render() {
+  const level = LEVELS[levelIdx];
+  const board = $("board");
+  board.innerHTML = "";
+  const mirrorAt = new Map(level.mirrors.map((m, i) => [m.x + "," + m.y, i]));
+  const wallAt = new Set(level.walls.map(([x, y]) => x + "," + y));
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const key = x + "," + y;
+      if (mirrorAt.has(key)) {
+        const i = mirrorAt.get(key);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cell mirror";
+        btn.dataset.mirror = i;
+        btn.dataset.orient = orient[i];
+        btn.setAttribute("aria-label", "Mirror " + (i + 1) + ", currently " + orient[i] + ". Tap to turn.");
+        btn.innerHTML = '<span class="bar"></span><span class="hub"></span>';
+        btn.addEventListener("click", () => rotate(i));
+        board.appendChild(btn);
+      } else if (x === level.crystal[0] && y === level.crystal[1]) {
+        const cell = document.createElement("div");
+        cell.className = "cell crystal" + (won ? " lit" : "");
+        cell.id = "crystal-cell";
+        cell.innerHTML = "<span>&#9670;</span>";
+        cell.setAttribute("aria-label", "Crystal");
+        board.appendChild(cell);
+      } else {
+        const cell = document.createElement("div");
+        cell.className = "cell" + (wallAt.has(key) ? " wall" : "");
+        board.appendChild(cell);
+      }
+    }
+  }
+  const { points } = trace(level, orient);
+  const pts = points.map(([x, y]) => ((x + 0.5) * 100) + "," + ((y + 0.5) * 100)).join(" ");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.id = "beam";
+  svg.setAttribute("viewBox", "0 0 600 600");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<polyline class="glow" points="' + pts + '"></polyline>' +
+    '<polyline class="core" points="' + pts + '"></polyline>' +
+    '<polyline class="hot" points="' + pts + '"></polyline>';
+  board.appendChild(svg);
+  $("emitter").style.top = ((level.emitter + 0.5) / SIZE * 100) + "%";
+  $("level-num").textContent = (levelIdx + 1) + " of " + LEVELS.length;
+  $("level-name").textContent = level.name;
+  $("moves-num").textContent = moves;
+  const status = $("status");
+  if (won) {
+    status.textContent = levelIdx === LEVELS.length - 1
+      ? "Every crystal lit. You bent all the light."
+      : "Crystal lit in " + moves + (moves === 1 ? " move." : " moves.");
+    status.className = "win";
+  } else {
+    status.textContent = "Tap a mirror to turn it. Light the crystal.";
+    status.className = "";
+  }
+  $("btn-next").hidden = !won;
+  $("btn-next").textContent = levelIdx === LEVELS.length - 1 ? "PLAY AGAIN" : "NEXT LEVEL";
+  [...$("levels").children].forEach((el, i) => {
+    el.classList.toggle("on", i === levelIdx);
+    el.classList.toggle("done", doneLevels.has(i));
+  });
+}
+function checkWin() {
+  const { hit } = trace(LEVELS[levelIdx], orient);
+  won = hit;
+  if (won) doneLevels.add(levelIdx);
+}
+function rotate(i) {
+  if (won) return;
+  orient[i] = orient[i] === "/" ? "\\" : "/";
+  moves++;
+  checkWin();
+  render();
+}
+function loadLevel(idx) {
+  levelIdx = idx;
+  orient = LEVELS[idx].mirrors.map((m) => m.init);
+  moves = 0;
+  won = false;
+  checkWin();
+  render();
+}
+$("btn-reset").addEventListener("click", () => loadLevel(levelIdx));
+$("btn-next").addEventListener("click", () => {
+  loadLevel(levelIdx === LEVELS.length - 1 ? 0 : levelIdx + 1);
+});
+$("btn-hint").addEventListener("click", () => {
+  if (won) return;
+  const level = LEVELS[levelIdx];
+  const i = level.mirrors.findIndex((m, j) => orient[j] !== m.sol);
+  if (i < 0) return;
+  const btn = document.querySelector('[data-mirror="' + i + '"]');
+  if (!btn) return;
+  btn.classList.remove("hinted");
+  void btn.offsetWidth;
+  btn.classList.add("hinted");
+  $("status").textContent = "Try turning the flashing mirror.";
+});
+LEVELS.forEach((level, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "lvl";
+  btn.textContent = i + 1;
+  btn.setAttribute("aria-label", "Level " + (i + 1) + ", " + level.name);
+  btn.addEventListener("click", () => loadLevel(i));
+  $("levels").appendChild(btn);
+});
+loadLevel(0);
+
+// Small handle for automated QA.
+window.__bender = {
+  get level() { return levelIdx; },
+  get moves() { return moves; },
+  get won() { return won; },
+  orientations: () => orient.slice(),
+  levelData: (i) => JSON.parse(JSON.stringify(LEVELS[i === undefined ? levelIdx : i])),
+  levelCount: LEVELS.length,
+  setLevel: loadLevel,
+  rotate,
+};
+</script>
+</body>
+</html>

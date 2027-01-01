@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>No 13th Floor Games</title>
-<meta name="description" content="Ten small games. Pick one and play.">
+<meta name="description" content="Twelve small games. Pick one and play.">
 <style>
   :root {
     --void: #020205;
@@ -58,11 +58,72 @@
     line-height: 1.5;
     max-width: 40ch;
   }
+  .daily {
+    margin-top: 20px;
+    background: linear-gradient(150deg, #1a1405, var(--obsidian) 60%);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .daily .kicker {
+    margin: 0;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .daily h2 {
+    margin: 6px 0 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+  .daily .goal {
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .filter {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--obsidian);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 15px;
+    min-height: 40px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter[aria-pressed="true"] {
+    color: #0a0a16;
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .filter:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .count {
+    margin: 12px 2px 0;
+    color: var(--ink-faint);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
   .games {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    margin-top: 20px;
+    margin-top: 14px;
   }
   .card {
     background: var(--obsidian);
@@ -71,6 +132,7 @@
     border-radius: 16px;
     padding: 20px;
   }
+  .card[hidden] { display: none; }
   .card h2 {
     margin: 0;
     font-size: 22px;
@@ -79,6 +141,14 @@
   }
   .card h2 .dot {
     color: var(--accent, var(--gold));
+  }
+  .card .tags {
+    margin: 7px 0 0;
+    color: var(--accent, var(--gold));
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
   .card .desc {
     margin: 8px 0 0;
@@ -122,11 +192,14 @@
     outline: 3px solid var(--accent, var(--gold));
     outline-offset: 3px;
   }
+  .daily .play { --accent: var(--gold); }
   .card.mazes { --accent: var(--gold); }
   .card.gumdrops { --accent: var(--pink); }
   .card.gumdrops .play { color: #fff; }
   .card.buttons { --accent: var(--green); }
   .card.buttons .play { color: #fff; }
+  .card.echo { --accent: var(--teal); }
+  .card.bender { --accent: #FBBF24; }
   .card.rps { --accent: var(--violet); }
   .card.rps .play { color: #fff; }
   .card.ttt { --accent: var(--cyan); }
@@ -151,78 +224,179 @@
 <div class="wrap">
   <header>
     <h1>No <span class="no13">13</span>th Floor Games</h1>
-    <p>Ten small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
+    <p>Twelve small games. Each one is a hands-on way to feel an idea: resonance, pattern, light, chance.</p>
   </header>
 
+  <section class="daily" aria-labelledby="daily-title">
+    <p class="kicker">Daily challenge &middot; <span id="daily-date"></span></p>
+    <h2 id="daily-title">Today: <span id="daily-name"></span></h2>
+    <p class="goal" id="daily-goal"></p>
+    <a class="play" id="daily-play" href="#">Play today&rsquo;s challenge &rarr;</a>
+  </section>
+
+  <nav class="filters" aria-label="Filter games">
+    <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+    <button class="filter" type="button" data-filter="solo" aria-pressed="false">Solo</button>
+    <button class="filter" type="button" data-filter="multiplayer" aria-pressed="false">Multiplayer</button>
+    <button class="filter" type="button" data-filter="kids" aria-pressed="false">Little kids</button>
+    <button class="filter" type="button" data-filter="computer" aria-pressed="false">Vs computer</button>
+  </nav>
+  <p class="count" id="filter-count" role="status"></p>
+
   <main class="games">
-    <section class="card mazes" aria-labelledby="mazes-title">
+    <section class="card mazes" data-tags="solo" aria-labelledby="mazes-title">
       <h2 id="mazes-title">Monromi&rsquo;s Mazes <span class="dot">&bull;</span></h2>
-      <p class="desc">Twist through hand-built mazes, grab the stars, and find the way out.</p>
-      <p class="how"><strong>How to play:</strong> Arrow keys or swipe to move. Reach the exit to win.</p>
-      <a class="play" href="mazes.html" target="_blank" rel="noopener">Play Mazes &rarr;</a>
+      <p class="tags">Solo</p>
+      <p class="desc">Generated mazes, new every run. Collect &phi;, c, and &#8463;, grab the key, then reach the gateway.</p>
+      <p class="how"><strong>How to play:</strong> Swipe or use arrow keys to move. Glide to steer, or switch to Step for one square at a time.</p>
+      <a class="play" href="mazes.html">Play Mazes &rarr;</a>
     </section>
 
-    <section class="card gumdrops" aria-labelledby="gumdrops-title">
+    <section class="card gumdrops" data-tags="solo kids" aria-labelledby="gumdrops-title">
       <h2 id="gumdrops-title">Gabriella&rsquo;s Gumdrops <span class="dot">&bull;</span></h2>
+      <p class="tags">Solo &middot; Little kids</p>
       <p class="desc">Catch falling crystals in your basket. Chain same-color catches for big combos, and dodge the sours.</p>
       <p class="how"><strong>How to play:</strong> Move with arrows, mouse, or touch. Same color in a row builds a combo. Three lives, no timer.</p>
       <a class="play" href="gumdrops.html">Play Gumdrops &rarr;</a>
     </section>
 
-    <section class="card buttons" aria-labelledby="buttons-title">
+    <section class="card buttons" data-tags="solo" aria-labelledby="buttons-title">
       <h2 id="buttons-title">Benjamin&rsquo;s Buttons <span class="dot">&bull;</span></h2>
+      <p class="tags">Solo</p>
       <p class="desc">A Lights Out puzzle. Light the constellation, one tile at a time.</p>
       <p class="how"><strong>How to play:</strong> Turn every tile off. Fewer moves is better.</p>
       <a class="play" href="buttons.html">Play Buttons &rarr;</a>
     </section>
 
-    <section class="card rps" aria-labelledby="rps-title">
+    <section class="card echo" data-tags="solo multiplayer kids" aria-labelledby="echo-title">
+      <h2 id="echo-title">Echo <span class="dot">&bull;</span></h2>
+      <p class="tags">Solo &middot; 2 players &middot; Little kids</p>
+      <p class="desc">Watch the rings, listen to the tones, repeat the pattern. It grows by one every round.</p>
+      <p class="how"><strong>How to play:</strong> Tap the pads back in order. Three hearts, and a miss replays the pattern. Works with the sound off.</p>
+      <a class="play" href="echo.html">Play Echo &rarr;</a>
+    </section>
+
+    <section class="card bender" data-tags="solo" aria-labelledby="bender-title">
+      <h2 id="bender-title">Light Bender <span class="dot">&bull;</span></h2>
+      <p class="tags">Solo</p>
+      <p class="desc">Rotate mirrors to guide a beam of light to the crystal. Seven hand-built levels.</p>
+      <p class="how"><strong>How to play:</strong> Tap a mirror to flip it between / and \. Walls stop the beam. Fewer moves is better.</p>
+      <a class="play" href="light-bender.html">Play Light Bender &rarr;</a>
+    </section>
+
+    <section class="card rps" data-tags="multiplayer computer kids" aria-labelledby="rps-title">
       <h2 id="rps-title">Rock, Paper, Scissors <span class="dot">&bull;</span></h2>
-      <p class="desc">First to 5 wins the match. Rock smashes scissors, scissors cut paper, and paper covers rock, each with its own animation.</p>
-      <p class="how"><strong>How to play:</strong> Tap Rock, Paper, or Scissors, or press 1, 2, 3 or R, P, S. Two players can pass the phone back and forth.</p>
+      <p class="tags">2 to 4 players &middot; Vs computer &middot; Little kids</p>
+      <p class="desc">First to 5 wins the match. Rock smashes scissors, scissors cut paper, and paper covers rock.</p>
+      <p class="how"><strong>How to play:</strong> Tap Rock, Paper, or Scissors. Play the computer on Easy, Normal, or Hard, or pass the phone with up to 4 players.</p>
       <a class="play" href="rock-paper-scissors.html">Play Rock, Paper, Scissors &rarr;</a>
     </section>
 
-    <section class="card ttt" aria-labelledby="ttt-title">
+    <section class="card ttt" data-tags="multiplayer computer kids" aria-labelledby="ttt-title">
       <h2 id="ttt-title">Tic Tac Toe <span class="dot">&bull;</span></h2>
-      <p class="desc">The arcade cabinet next to Rock, Paper, Scissors. Three in a row wins the round, first to 5 wins the match.</p>
-      <p class="how"><strong>How to play:</strong> Tap a square, or press 1 to 9. Play vs the computer, or pass the phone back and forth.</p>
+      <p class="tags">2 to 4 players &middot; Vs computer &middot; Little kids</p>
+      <p class="desc">Three in a row wins the round, first to 5 wins the match. Three and four players use a bigger board, four in a row.</p>
+      <p class="how"><strong>How to play:</strong> Tap a square. Play the computer on Easy, Normal, or Hard, or pass the phone with up to 4 players.</p>
       <a class="play" href="tic-tac-toe.html">Play Tic Tac Toe &rarr;</a>
     </section>
 
-    <section class="card dots" aria-labelledby="dots-title">
+    <section class="card dots" data-tags="multiplayer computer" aria-labelledby="dots-title">
       <h2 id="dots-title">Dots and Boxes <span class="dot">&bull;</span></h2>
-      <p class="desc">The third arcade cabinet. Draw lines, claim boxes, most boxes wins.</p>
-      <p class="how"><strong>How to play:</strong> Tap a line between two dots. Complete a box to claim it and go again. Play vs the computer, or pass the phone back and forth.</p>
+      <p class="tags">2 to 4 players &middot; Vs computer</p>
+      <p class="desc">Draw lines, claim boxes, most boxes wins.</p>
+      <p class="how"><strong>How to play:</strong> Tap a line between two dots. Complete a box to claim it and go again. Play the computer on Easy, Normal, or Hard, or pass the phone with up to 4 players.</p>
       <a class="play" href="dots-and-boxes.html">Play Dots and Boxes &rarr;</a>
     </section>
-    <section class="card nim" aria-labelledby="nim-title">
+
+    <section class="card nim" data-tags="multiplayer computer" aria-labelledby="nim-title">
       <h2 id="nim-title">Nim <span class="dot">&bull;</span></h2>
+      <p class="tags">2 to 4 players &middot; Vs computer</p>
       <p class="desc">The thinking cabinet. Three piles of gems, take from one pile, last gem wins.</p>
-      <p class="how"><strong>How to play:</strong> Tap gems to mark your take, then hit TAKE. First to 5 rounds. Play vs the computer, or pass the phone back and forth.</p>
+      <p class="how"><strong>How to play:</strong> Tap gems to mark your take, then hit TAKE. First to 5 rounds. Play the computer on Easy, Normal, or Hard, or pass the phone with up to 4 players.</p>
       <a class="play" href="nim.html">Play Nim &rarr;</a>
     </section>
-    <section class="card muncher" aria-labelledby="muncher-title">
+
+    <section class="card muncher" data-tags="solo multiplayer" aria-labelledby="muncher-title">
       <h2 id="muncher-title">Maze Muncher <span class="dot">&bull;</span></h2>
-      <p class="desc">The big cabinet. Eat every pellet, dodge four critters with four different brains, turn the tables with power pellets.</p>
-      <p class="how"><strong>How to play:</strong> Swipe or use the D-pad to steer. Eat a power pellet to hunt the critters. Two players alternate lives, pass the phone on death.</p>
+      <p class="tags">1 to 4 players</p>
+      <p class="desc">Eat every pellet, dodge four critters with four different brains, turn the tables with power pellets.</p>
+      <p class="how"><strong>How to play:</strong> Swipe or use the D-pad to steer. Eat a power pellet to hunt the critters. Up to 4 players alternate lives, pass the phone on death.</p>
       <a class="play" href="maze-muncher.html">Play Maze Muncher &rarr;</a>
     </section>
-    <section class="card memory" aria-labelledby="memory-title">
+
+    <section class="card memory" data-tags="solo multiplayer computer kids" aria-labelledby="memory-title">
       <h2 id="memory-title">Memory <span class="dot">&bull;</span></h2>
-      <p class="desc">Flip two cards, match the pair, go again. Most pairs wins the round.</p>
-      <p class="how"><strong>How to play:</strong> Memorize the opening peek, then tap cards to flip them. Play vs the computer, or pass the phone back and forth.</p>
+      <p class="tags">Solo &middot; 2 to 4 players &middot; Vs computer &middot; Little kids</p>
+      <p class="desc">Flip two cards, match the pair, go again. Eight tile sets, three board sizes, most pairs wins the round.</p>
+      <p class="how"><strong>How to play:</strong> Memorize the opening peek, then tap cards to flip them. Play solo, vs the computer, or pass the phone with 2 to 4 players.</p>
       <a class="play" href="memory.html">Play Memory &rarr;</a>
     </section>
-    <section class="card checkers" aria-labelledby="checkers-title">
+
+    <section class="card checkers" data-tags="multiplayer computer" aria-labelledby="checkers-title">
       <h2 id="checkers-title">Checkers <span class="dot">&bull;</span></h2>
+      <p class="tags">2 players &middot; Vs computer</p>
       <p class="desc">Forced jumps, multi-jump chains, king me. Standard or flying kings. First to 3 games.</p>
-      <p class="how"><strong>How to play:</strong> Tap a piece, tap a glowing square. Jumps are forced. Play vs the computer, or pass the phone back and forth.</p>
+      <p class="how"><strong>How to play:</strong> Tap a piece, tap a glowing square. Jumps are forced. Play the computer on Easy, Normal, or Hard, or pass the phone back and forth.</p>
       <a class="play" href="checkers.html">Play Checkers &rarr;</a>
     </section>
   </main>
 
   <footer>Saved on your device only. No accounts, no ads.</footer>
 </div>
+
+<script>
+"use strict";
+// One challenge per day, picked by the local date so everyone on the
+// same day sees the same game. Rotates through all twelve.
+const DAILY = [
+  { name: "Monromi's Mazes", href: "mazes.html", goal: "Finish a maze with all three constants and the key." },
+  { name: "Gabriella's Gumdrops", href: "gumdrops.html", goal: "Chain five same-color catches in a row." },
+  { name: "Benjamin's Buttons", href: "buttons.html", goal: "Clear a board in the fewest moves you can." },
+  { name: "Echo", href: "echo.html", goal: "Reach round 8 without losing a heart." },
+  { name: "Light Bender", href: "light-bender.html", goal: "Light the crystal on level 5 or higher." },
+  { name: "Rock, Paper, Scissors", href: "rock-paper-scissors.html", goal: "Win a match against the Hard computer." },
+  { name: "Tic Tac Toe", href: "tic-tac-toe.html", goal: "Take a round off the Hard computer, or force three draws." },
+  { name: "Dots and Boxes", href: "dots-and-boxes.html", goal: "Claim four boxes in one turn." },
+  { name: "Nim", href: "nim.html", goal: "Beat the Hard computer in a full match." },
+  { name: "Maze Muncher", href: "maze-muncher.html", goal: "Clear the first maze without losing a life." },
+  { name: "Memory", href: "memory.html", goal: "Clear the Medium board solo with no wasted flips at the end." },
+  { name: "Checkers", href: "checkers.html", goal: "Win a game with a multi-jump chain." },
+];
+function dailyIndex(date) {
+  const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  return ((days % DAILY.length) + DAILY.length) % DAILY.length;
+}
+const now = new Date();
+const pick = DAILY[dailyIndex(now)];
+document.getElementById("daily-date").textContent =
+  now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+document.getElementById("daily-name").textContent = pick.name;
+document.getElementById("daily-goal").textContent = pick.goal;
+document.getElementById("daily-play").href = pick.href;
+
+const cards = [...document.querySelectorAll(".card")];
+const filterBtns = [...document.querySelectorAll(".filter")];
+const countEl = document.getElementById("filter-count");
+function applyFilter(name) {
+  let shown = 0;
+  for (const card of cards) {
+    const show = name === "all" || card.dataset.tags.split(" ").includes(name);
+    card.hidden = !show;
+    if (show) shown++;
+  }
+  for (const btn of filterBtns) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.filter === name));
+  }
+  countEl.textContent = "Showing " + shown + (shown === 1 ? " game" : " games");
+  return shown;
+}
+for (const btn of filterBtns) {
+  btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
+}
+applyFilter("all");
+
+// Small handle for automated QA.
+window.__hub = { dailyIndex, daily: DAILY, applyFilter };
+</script>
 </body>
 </html>
