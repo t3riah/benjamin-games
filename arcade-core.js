@@ -1,8 +1,10 @@
 /* No 13th Floor Arcade core.
    Initials, records, points, leaderboard. Stored twice on this device:
    localStorage arcade.v1 and an IndexedDB mirror, plus an export code
-   you can carry to another device. No account, no server yet. A cloud
-   sync layer can sit on top of data() and importCode() later. */
+   you can carry to another device. Cloud sync sits on top: initials
+   plus a 4-digit PIN claim the profile, records post in the background,
+   offline records queue and retry, and the global board merges in.
+   Gameplay never waits on the network. */
 (function () {
   "use strict";
   var LS_KEY = "arcade.v1";
@@ -124,7 +126,11 @@
     } else if (hasPlayers(data)) {
       return idbPut();
     }
-  }).catch(function () { /* mirror is best effort */ });
+  }).catch(function () { /* mirror is best effort */ }).then(function () {
+    // Background only: retry queued records, pull the global board.
+    flushQueue().then(function () { return refreshGlobal(); })
+      .catch(function () {});
+  });
 
   function ensurePlayer(ini) {
     if (!data.players[ini]) {
@@ -177,6 +183,9 @@
       ? opts.detail.slice(0, 200) : result;
     g.lastAt = Date.now();
     save();
+    postRecord(data.current, gameId, result, difficulty,
+      typeof opts.score === "number" && isFinite(opts.score) ? opts.score : null,
+      g.lastResult);
     return earned;
   }
 
@@ -261,6 +270,183 @@
     return true;
   }
 
+  /* ---------- Cloud sync (Cloudflare Worker) ---------- */
+  var API = "https://arcade-sync.t3riah.workers.dev";
+  var TOKENS_KEY = "arcade.tokens", QUEUE_KEY = "arcade.queue",
+      GLOBAL_KEY = "arcade.global";
+  var syncState = "local"; // local | synced | offline
+  var globalCache = null;
+  try { globalCache = JSON.parse(localStorage.getItem(GLOBAL_KEY) || "null"); }
+  catch (e) { globalCache = null; }
+  if (!isObj(globalCache)) globalCache = null;
+
+  function lsGet(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key) || "null");
+      return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function lsSet(key, v) {
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+  }
+  function tokens() { var t = lsGet(TOKENS_KEY, {}); return isObj(t) ? t : {}; }
+  function tokenFor(ini) { var t = tokens()[ini];
+    return typeof t === "string" && t ? t : null; }
+  function queue() { var q = lsGet(QUEUE_KEY, []);
+    return Array.isArray(q) ? q.filter(isObj) : []; }
+  function setQueue(q) { lsSet(QUEUE_KEY, q.slice(-200)); }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+    var init = { method: opts.method || "GET", headers: {} };
+    if (ctrl) init.signal = ctrl.signal;
+    if (opts.body !== undefined) {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    if (opts.token) init.headers["Authorization"] = "Bearer " + opts.token;
+    return fetch(API + path, init).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        return { ok: r.ok, status: r.status, body: body };
+      });
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+
+  function mergeServerPlayer(sp) {
+    if (!isObj(sp)) return;
+    var ini = validInitials(sp.initials);
+    if (!ini) return;
+    var dst = ensurePlayer(ini);
+    if (isObj(sp.games)) {
+      Object.keys(sp.games).forEach(function (gid) {
+        var g = sanitizeGame(sp.games[gid]);
+        if (!g) return;
+        dst.games[gid] = dst.games[gid] ? mergeGame(dst.games[gid], g) : g;
+      });
+    }
+    var summed = 0;
+    Object.keys(dst.games).forEach(function (gid) { summed += dst.games[gid].points; });
+    dst.points = Math.max(summed, dst.points, Math.floor(num(sp.points)));
+    save();
+  }
+
+  function postRecord(ini, gameId, result, difficulty, score, detail) {
+    var entry = { initials: ini, gameId: gameId, result: result,
+      difficulty: difficulty, score: score, detail: detail, at: Date.now() };
+    var token = tokenFor(ini);
+    if (!token) { // not claimed yet: /sync merge on claim carries the totals
+      return;
+    }
+    api("/record", { method: "POST", token: token, body: {
+      gameId: gameId, result: result, difficulty: difficulty,
+      score: score, detail: detail } }).then(function (r) {
+      if (r.ok) { syncState = "synced"; mergeServerPlayer(r.body.player); }
+      else if (r.status === 401) { dropToken(ini); queuePush(entry); }
+      else { syncState = "offline"; queuePush(entry); }
+    }).catch(function () { syncState = "offline"; queuePush(entry); });
+  }
+  function queuePush(entry) { var q = queue(); q.push(entry); setQueue(q); }
+  function dropToken(ini) { var t = tokens(); delete t[ini];
+    lsSet(TOKENS_KEY, t); if (syncState === "synced") syncState = "local"; }
+
+  function flushQueue() {
+    var q = queue();
+    if (!q.length) return Promise.resolve(true);
+    var remaining = [], chain = Promise.resolve();
+    q.forEach(function (entry) {
+      chain = chain.then(function () {
+        var token = tokenFor(entry.initials);
+        if (!token) { remaining.push(entry); return; }
+        return api("/record", { method: "POST", token: token, body: {
+          gameId: entry.gameId, result: entry.result,
+          difficulty: entry.difficulty, score: entry.score,
+          detail: entry.detail } }).then(function (r) {
+          if (r.ok) { syncState = "synced"; mergeServerPlayer(r.body.player); }
+          else { if (r.status === 401) dropToken(entry.initials);
+                 remaining.push(entry); }
+        }).catch(function () { syncState = "offline"; remaining.push(entry); });
+      });
+    });
+    return chain.then(function () {
+      setQueue(remaining);
+      return remaining.length === 0;
+    });
+  }
+
+  function syncUp(ini) {
+    var token = tokenFor(ini);
+    if (!token || !data.players[ini]) return Promise.resolve(false);
+    return api("/sync", { method: "POST", token: token,
+      body: { games: data.players[ini].games } }).then(function (r) {
+      if (r.ok) { syncState = "synced"; mergeServerPlayer(r.body.player);
+        return true; }
+      if (r.status === 401) dropToken(ini); else syncState = "offline";
+      return false;
+    }).catch(function () { syncState = "offline"; return false; });
+  }
+
+  function refreshGlobal() {
+    return Promise.all([
+      api("/leaderboard").catch(function () { return null; }),
+      api("/champions").catch(function () { return null; })
+    ]).then(function (rs) {
+      if (rs[0] && rs[0].ok && Array.isArray(rs[0].body.leaderboard)) {
+        globalCache = { at: Date.now(),
+          leaderboard: rs[0].body.leaderboard,
+          champions: rs[1] && rs[1].ok && isObj(rs[1].body.champions)
+            ? rs[1].body.champions : (globalCache && globalCache.champions) || {} };
+        lsSet(GLOBAL_KEY, globalCache);
+        if (data.current && tokenFor(data.current)) syncState = "synced";
+        return true;
+      }
+      if (data.current && tokenFor(data.current)) syncState = "offline";
+      return false;
+    });
+  }
+
+  function claim(initials, pin) {
+    var ini = validInitials(typeof initials === "string" ? initials.trim() : initials);
+    if (!ini) return Promise.resolve({ ok: false,
+      error: "Initials must be 3 letters or numbers." });
+    if (!/^[0-9]{4}$/.test(String(pin || "")))
+      return Promise.resolve({ ok: false, error: "PIN must be 4 digits." });
+    return api("/claim", { method: "POST",
+      body: { initials: ini, pin: String(pin) } }).then(function (r) {
+      if (r.status === 403) return { ok: false, status: 403,
+        error: "Those initials are taken and that PIN does not match. " +
+          "Try your PIN again, or pick different initials." };
+      if (!r.ok || !r.body.token) return { ok: false, status: r.status,
+        error: (r.body && r.body.error) || "Sign in failed. Try again." };
+      var t = tokens(); t[ini] = r.body.token; lsSet(TOKENS_KEY, t);
+      setPlayer(ini);
+      mergeServerPlayer(r.body.player); // server records merge down
+      syncState = "synced";
+      // Flush queued records first, then merge local totals up, so a
+      // queued record is never counted twice.
+      return flushQueue().then(function (flushed) {
+        return flushed ? syncUp(ini) : false;
+      }).then(function () { return refreshGlobal(); })
+        .then(function () { return { ok: true, created: !!r.body.created }; });
+    }).catch(function () {
+      // Offline: sign in on this device, records stay safe, claim again
+      // with the same PIN when back online to sync.
+      setPlayer(ini);
+      syncState = "offline";
+      return { ok: true, offline: true };
+    });
+  }
+
+  function syncStatus() {
+    var ini = data.current;
+    var claimed = !!(ini && tokenFor(ini));
+    return { state: claimed ? syncState : (syncState === "offline" && ini
+        ? "offline" : "local"),
+      claimed: claimed, queued: queue().length,
+      global: !!globalCache };
+  }
+
+
   window.Arcade = {
     player: player,
     setPlayer: setPlayer,
@@ -270,6 +456,16 @@
     importCode: importCode,
     leaderboard: leaderboard,
     gameChampions: gameChampions,
+    claim: claim,
+    syncStatus: syncStatus,
+    flushQueue: flushQueue,
+    refreshGlobal: refreshGlobal,
+    globalLeaderboard: function () {
+      return globalCache && Array.isArray(globalCache.leaderboard)
+        ? globalCache.leaderboard.slice() : null; },
+    globalChampions: function () {
+      return globalCache && isObj(globalCache.champions)
+        ? globalCache.champions : null; },
     ready: ready
   };
 })();

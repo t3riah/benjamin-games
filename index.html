@@ -246,6 +246,13 @@
   .slot.active { border-color: var(--gold); box-shadow: 0 0 16px rgba(245,158,11,.55); }
   .slot:focus-visible, .tab:focus-visible, .chip-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .insert .hint { margin: 10px 0 0; color: var(--ink-faint); font-size: 12.5px; }
+  .pin-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+  .pin-row label { color: var(--ink-soft); font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+  .pin-input { width: 104px; min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #05050d; color: #fff; font: inherit; font-size: 24px; font-weight: 900; letter-spacing: .42em; text-align: center; text-indent: .42em; }
+  .pin-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .insert .msg { margin: 10px 0 0; color: #fda4af; font-size: 13.5px; min-height: 18px; }
+  .sync-line { margin: 10px auto 0; color: var(--ink-faint); font-size: 12.5px; text-align: center; }
+  .start-btn[disabled] { opacity: .55; }
   .start-btn { margin-top: 14px; width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #fbbf24, var(--gold)); color: #1a1002; font: inherit; font-size: 17px; font-weight: 900; letter-spacing: .14em; cursor: pointer; box-shadow: 0 6px 0 #92400e, 0 10px 22px rgba(0,0,0,.5); transition: transform .08s ease; }
   .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #92400e; }
   .player-chip { display: none; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
@@ -309,6 +316,13 @@
         <button class="slot" type="button" data-slot="2" aria-label="Third initial">A</button>
       </div>
       <p class="hint">Tap a letter to cycle it, or type. Records save under your initials.</p>
+      <div class="pin-row">
+        <label for="pin-input">PIN</label>
+        <input class="pin-input" id="pin-input" type="password" inputmode="numeric"
+          pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4 digit PIN">
+      </div>
+      <p class="hint">Pick a 4-digit PIN. It brings your records back on a new phone. Same initials and PIN, same player, everywhere.</p>
+      <p class="msg" id="insert-msg" role="status"></p>
       <button class="start-btn" id="start-btn" type="button">START</button>
     </div>
 
@@ -317,6 +331,7 @@
       <button class="chip-btn" id="switch-btn" type="button">Switch player</button>
       <button class="chip-btn" id="music-btn" type="button" aria-pressed="false">Music on</button>
     </div>
+    <p class="sync-line" id="sync-line" role="status"></p>
     <div class="marquee" aria-hidden="true" style="margin-top:18px"></div>
   </header>
 
@@ -488,6 +503,7 @@
     <div class="scores-head">
       <h2>All-Time High Scores</h2>
       <p>Every cabinet feeds this board. Hard wins pay 300, Normal 200, Easy 100.</p>
+      <p id="board-source"></p>
     </div>
     <div class="board" id="leaderboard"></div>
     <h3 class="section-title">Cabinet champions</h3>
@@ -502,7 +518,7 @@
     <div id="records-wrap"></div>
     <h3 class="section-title">Carry your records</h3>
     <div class="code-box">
-      <p>Records live on this device, saved twice so a browser clear cannot take them quietly. Copy this code to move them to another phone or keep a spare.</p>
+      <p>Records sync to the cloud under your initials and PIN, and live on this device too. This code is a spare copy. You should never need it.</p>
       <textarea id="export-code" readonly aria-label="Your records code"></textarea>
       <div class="code-row">
         <button class="chip-btn" id="copy-code" type="button">Copy my code</button>
@@ -516,7 +532,7 @@
     </div>
   </section>
 
-  <footer>Records save on this device, twice over, and travel by code. No accounts, no ads.</footer>
+  <footer>Initials and a PIN keep your records synced everywhere. No email, no ads.</footer>
 </div>
 
 <script>
@@ -691,13 +707,29 @@ window.__hub = { dailyIndex, daily: DAILY, applyFilter };
     return slots.map(function (s) { return s.textContent; }).join("");
   }
   document.getElementById("start-btn").addEventListener("click", function () {
-    if (window.Arcade && Arcade.setPlayer(initialsFromSlots())) {
+    var btn = this, msg = document.getElementById("insert-msg");
+    var pin = document.getElementById("pin-input").value.trim();
+    if (!window.Arcade) return;
+    if (!/^[0-9]{4}$/.test(pin)) {
+      msg.textContent = "PIN must be 4 digits. It brings your records back on a new phone.";
+      document.getElementById("pin-input").focus();
+      return;
+    }
+    btn.disabled = true; btn.textContent = "SIGNING IN";
+    msg.textContent = "";
+    Arcade.claim(initialsFromSlots(), pin).then(function (r) {
+      btn.disabled = false; btn.textContent = "START";
+      if (!r.ok) { msg.textContent = r.error; blip(196); return; }
+      document.getElementById("pin-input").value = "";
       blip(523); setTimeout(function () { blip(784); }, 90);
       setTimeout(function () { blip(1047); }, 180);
       startMusic();
       renderAll();
       document.getElementById("panel-play").scrollIntoView({ behavior: "smooth" });
-    }
+    });
+  });
+  document.getElementById("pin-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("start-btn").click();
   });
   document.getElementById("switch-btn").addEventListener("click", function () {
     document.getElementById("insert-box").hidden = false;
@@ -716,7 +748,11 @@ window.__hub = { dailyIndex, daily: DAILY, applyFilter };
       t.setAttribute("aria-selected", String(on));
       document.getElementById("panel-" + t.id.slice(4)).hidden = !on;
     });
-    if (name !== "play") renderAll();
+    if (name !== "play") {
+      renderAll();
+      if (window.Arcade && Arcade.refreshGlobal)
+        Arcade.refreshGlobal().then(renderAll);
+    }
   }
   tabs.forEach(function (t) {
     t.addEventListener("click", function () { blip(700); showTab(t.id.slice(4)); });
@@ -738,10 +774,40 @@ window.__hub = { dailyIndex, daily: DAILY, applyFilter };
       document.getElementById("player-who").textContent =
         who + " · " + (me ? me.points : 0) + " PTS";
     }
+    var line = document.getElementById("sync-line");
+    if (!who || !window.Arcade || !Arcade.syncStatus) { line.textContent = ""; }
+    else {
+      var st = Arcade.syncStatus();
+      line.textContent = st.claimed
+        ? (st.state === "offline"
+            ? "Offline. Records are safe on this device and sync when you are back."
+            : "Synced. Your records follow your initials and PIN.")
+        : "Not synced yet. Switch player and add a PIN to sync your records.";
+    }
+  }
+  function mergedBoard() {
+    var byIni = {};
+    (window.Arcade ? Arcade.leaderboard() : []).forEach(function (r) {
+      byIni[r.initials] = r;
+    });
+    var global = window.Arcade && Arcade.globalLeaderboard
+      ? Arcade.globalLeaderboard() : null;
+    if (global) global.forEach(function (r) {
+      var cur = byIni[r.initials];
+      if (!cur || r.points >= cur.points) byIni[r.initials] = r;
+    });
+    return { rows: Object.keys(byIni).map(function (k) { return byIni[k]; })
+      .filter(function (r) { return r.plays > 0; })
+      .sort(function (a, b) { return b.points - a.points || b.wins - a.wins; })
+      .slice(0, 10), global: !!global };
   }
   function renderScores() {
     var board = document.getElementById("leaderboard");
-    var rows = window.Arcade ? Arcade.leaderboard().slice(0, 10) : [];
+    var merged = mergedBoard();
+    var rows = merged.rows;
+    document.getElementById("board-source").textContent = merged.global
+      ? "Global board. Every player, every device."
+      : "This device only. The global board loads when you are online.";
     if (!rows.length || rows.every(function (r) { return r.plays === 0; })) {
       board.innerHTML = '<div class="empty"><span class="big">No scores yet</span>' +
         "The board is dark and waiting. Insert your initials, win a cabinet, " +
@@ -756,6 +822,12 @@ window.__hub = { dailyIndex, daily: DAILY, applyFilter };
       }).join("");
     }
     var champs = window.Arcade ? Arcade.gameChampions() : {};
+    var gChamps = window.Arcade && Arcade.globalChampions
+      ? Arcade.globalChampions() : null;
+    if (gChamps) Object.keys(gChamps).forEach(function (gid) {
+      if (!champs[gid] || gChamps[gid].points >= champs[gid].points)
+        champs[gid] = gChamps[gid];
+    });
     document.getElementById("champions").innerHTML =
       Object.keys(GAME_NAMES).map(function (gid) {
         var c = champs[gid];
@@ -820,7 +892,10 @@ window.__hub = { dailyIndex, daily: DAILY, applyFilter };
   });
 
   renderAll();
-  if (window.Arcade && Arcade.ready) Arcade.ready.then(renderAll);
+  if (window.Arcade && Arcade.ready) Arcade.ready.then(function () {
+    renderAll();
+    if (Arcade.refreshGlobal) Arcade.refreshGlobal().then(renderAll);
+  });
   window.__arcadeHub = { showTab: showTab, renderAll: renderAll };
 })();
 </script>
