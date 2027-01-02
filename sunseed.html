@@ -376,8 +376,8 @@ function air(s){for(const c of chunks)if(c.jump&&s>c.a-3&&s<c.b){if(s<c.a)return
 const S={mode:'menu',demo:true,level:1,endless:false,s:0,u:0,tu:0,i:0,is:0,v:0};
 let arcadeRecorded=false;
 function arcadeRecord(score,detail){if(arcadeRecorded||S.demo)return;arcadeRecorded=true;try{if(window.Arcade)Arcade.record('sunseed',{result:'solo',score,detail})}catch{}}
-const lenOf=l=>l===1?144:l<5?233:377;                       // Fibonacci lengths, so each gate lands on one too (89, 144, 233)
-const need=p=>Math.max(3,Math.round(p*(.8+clamp((S.level-4)*.02,0,.12)+clamp((S.level-6)*.012,0,.1))));
+const lenOf=l=>Math.min(987,288+(l-1)*89);                 // twice as long, growing by 89 a level to the 987 cap; gates land near 178, 233, 288, 610
+const need=p=>Math.max(3,Math.round(p*(.8+clamp((S.level-4)*.015,0,.08)+clamp((S.level-6)*.008,0,.06))));
 function start(level,endless,demo){
   for(const it of items)it.tex&&(it.tex.map.dispose(),it.tex.dispose());
   world.traverse(o=>{if(o.geometry&&![ballG,flat,ringG,thornG,thornB].includes(o.geometry))o.geometry.dispose()});scene.remove(world);world=new THREE.Group();scene.add(world);
@@ -445,7 +445,7 @@ function paint(k){if(!cur)cur=palette(S.tone,false);for(const n in want)if(n==='
 function step(dt){
   S.t+=dt;S.inv-=dt;S.ct-=dt;if(S.ct<0)S.chain=0;
   if(S.fall>0){S.fall+=dt;S.h-=S.fall*26*dt;S.s+=S.v*.6*dt;S.u+=Math.sign(S.u)*3*dt;if(S.fall>.75)die('Off the edge','Flashing edges have no rail.');return}
-  const goal=(S.endless?13.5+Math.min(11,S.s/150):12.5+Math.min(8.5,S.level*.55+Math.max(0,S.level-6)*.4))*(S.golden?1.1:1);S.v=lerp(S.v,goal,1-Math.exp(-1.6*dt));
+  const goal=(S.endless?13.5+Math.min(11,S.s/150):10.8+Math.min(9.3,S.level*.55+Math.max(0,S.level-6)*.4))*(S.golden?1.1:1);S.v=lerp(S.v,goal,1-Math.exp(-1.6*dt));
   const s0=S.s,u0=S.u;S.s+=S.v*dt;grow();
   const r=radius(S.i,S.is),hw=halfW(S.s);S.r=r;
   const ch=chunks.find(c=>S.s>=c.s0&&S.s<c.s1),lim=ch?.open?99:hw-r*.72;
@@ -477,7 +477,7 @@ function step(dt){
 function bot(skill=1){let best=null,bs=1e9;for(const it of items){if(it.x||it.s<S.s+.3||it.s>S.s+15)continue;const d=it.s-S.s;
     if(it.k==='b'&&fits(S.i,it.j)){const c=d+Math.abs(it.u-S.u)*1.6-(it.j>S.i?2:0);if(Math.abs(it.u-S.u)<d*.9+.6&&c<bs){bs=c;best=it}}}
   let u=best?best.u:S.tu*.97;for(const it of items)if(!it.x&&(it.k==='t'||it.k==='w'&&!it.golden&&it.need>S.i)&&it.s>S.s&&it.s<S.s+6){const a=it.k==='t'?it.u-1.6:it.u0-1,b=it.k==='t'?it.u+1.6:it.u1+1;if(u>a&&u<b)u=b>W-.4?a:a<-W+.4?b:(u-a<b-u?a:b)}
-  const hw=halfW(S.s+2);S.tu+=(clamp(u,-hw+.7,hw-.7)-S.tu)*.16*skill}
+  const hw=halfW(S.s+2);S.tu+=(clamp(u,-hw+.7,hw-.7)-S.tu)*.16*skill*skill}
 
 /* ---------- drawing ---------- */
 const pp=V3(),look=V3(),cp=V3(),axis=V3(),dq=new THREE.Quaternion();let lastP=null,asp=1,camYaw=0;
